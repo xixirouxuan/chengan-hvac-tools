@@ -87,9 +87,9 @@ const TOOLS_DATA = [
     url: "./tools/空調風量與風管風速計算器.html",
     openInNewTab: false,
     icon: "gauge",
-    description: "支援矩形（W×H）與圓形（ØD）風管風速、相當圓管 De、壓損估算、清單累計與 Excel（.xlsx / .csv）匯入匯出。",
-    tags: ["矩形 / 圓形", "清單累計", "Excel 匯入匯出", "靜音風速檢核"],
-    keywords: "風量 風速 計算器 速算器 CMH CFM m/s 主風管 支風管 矩形 圓形 圓管 螺旋管 噪音 相當圓管 Excel CSV 壓損"
+    description: "支援矩形（W×H）與圓形（ØD）風速檢核、數位風管尺（等摩擦法反查整排尺寸）、Pa/m・mmAq/m・in.wg/100ft 多單位壓損、ASHRAE/Trane 粗糙度切換與 Excel 匯入匯出。",
+    tags: ["數位風管尺", "等摩擦法反查", "壓損多單位", "Excel 匯入匯出"],
+    keywords: "風量 風速 計算器 速算器 風管尺 等摩擦法 CMH CFM m/s 主風管 支風管 矩形 圓形 圓管 螺旋管 噪音 相當圓管 Excel CSV 壓損 mmAq Pa in.wg Trane ASHRAE"
   },
 
   // --------------------------------------------------------------------------

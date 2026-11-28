@@ -403,6 +403,202 @@
       .schedule-table tbody tr:not(.empty-row) td:nth-child(9)::before { content: var(--label-9); }
     }
 
+    /* Digital Ductulator Equivalent Table (Modern Web Guidance: responsive-table) */
+    .ductulator-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.78rem;
+      --label-2: "斷面積 A";
+      --label-3: "實際風速 / 判讀";
+      --label-4: "相當圓管 De";
+      --label-5: "實際壓損";
+      --label-6: "長寬比 W:H";
+      --label-7: "套用尺寸";
+    }
+
+    .ductulator-table caption {
+      caption-side: top;
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      background-color: var(--subtle);
+    }
+
+    .ductulator-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background-color: var(--subtle);
+    }
+
+    .ductulator-table thead th {
+      padding: 0.6rem 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      background-color: var(--subtle);
+    }
+
+    .ductulator-table tbody th,
+    .ductulator-table tbody td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .ductulator-table tbody tr:last-child th,
+    .ductulator-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .ductulator-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background-color: var(--card);
+      text-align: left;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .ductulator-table tbody tr:hover th,
+    .ductulator-table tbody tr:hover td {
+      background-color: var(--subtle);
+    }
+
+    .ductulator-table tbody tr.recommended-row th,
+    .ductulator-table tbody tr.recommended-row td {
+      background-color: var(--accent-soft);
+    }
+
+    @container (width < 620px) {
+      .ductulator-table,
+      .ductulator-table thead,
+      .ductulator-table tbody,
+      .ductulator-table tr,
+      .ductulator-table th,
+      .ductulator-table td {
+        display: block;
+      }
+
+      .ductulator-table thead {
+        display: none;
+      }
+
+      .ductulator-table tbody {
+        padding: 0.5rem;
+      }
+
+      .ductulator-table tbody tr {
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        margin-block-end: 0.75rem;
+        overflow: hidden;
+        background-color: var(--card);
+      }
+
+      .ductulator-table tbody tr.empty-row {
+        border: 0;
+        margin-block-end: 0;
+      }
+
+      .ductulator-table tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background-color: var(--subtle);
+        border-bottom: 1px solid var(--border);
+        padding: 0.55rem 0.75rem;
+      }
+
+      .ductulator-table tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        text-align: right;
+        padding: 0.4rem 0.75rem;
+      }
+
+      .ductulator-table tbody tr.empty-row td {
+        display: block;
+        text-align: center;
+      }
+
+      .ductulator-table tbody td::before {
+        font-weight: 600;
+        color: var(--muted);
+        text-align: left;
+        flex-shrink: 0;
+      }
+
+      .ductulator-table tbody tr:not(.empty-row) td:nth-child(2)::before { content: var(--label-2); }
+      .ductulator-table tbody tr:not(.empty-row) td:nth-child(3)::before { content: var(--label-3); }
+      .ductulator-table tbody tr:not(.empty-row) td:nth-child(4)::before { content: var(--label-4); }
+      .ductulator-table tbody tr:not(.empty-row) td:nth-child(5)::before { content: var(--label-5); }
+      .ductulator-table tbody tr:not(.empty-row) td:nth-child(6)::before { content: var(--label-6); }
+      .ductulator-table tbody tr:not(.empty-row) td:nth-child(7)::before { content: var(--label-7); }
+    }
+
+    /* Brand-consistent range slider (Modern Web Guidance: brand-consistent-forms) */
+    .duct-range {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    @supports not (accent-color: auto) {
+      .duct-range {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+      }
+
+      .duct-range::-webkit-slider-runnable-track {
+        width: 100%;
+        height: 8px;
+        background: linear-gradient(to right, var(--accent) var(--progress, 23%), var(--border) var(--progress, 23%));
+        border-radius: 4px;
+      }
+
+      .duct-range::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 16px;
+        width: 16px;
+        border-radius: 50%;
+        background: var(--accent);
+        cursor: pointer;
+        margin-top: -4px;
+      }
+
+      .duct-range::-moz-range-track {
+        width: 100%;
+        height: 8px;
+        background: var(--border);
+        border-radius: 4px;
+      }
+
+      .duct-range::-moz-range-thumb {
+        height: 16px;
+        width: 16px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--accent);
+        cursor: pointer;
+      }
+
+      .duct-range::-moz-range-progress {
+        background-color: var(--accent);
+        height: 8px;
+        border-radius: 4px;
+      }
+    }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -436,14 +632,14 @@
             <span>返回工具箱</span>
           </a>
           <span class="text-xs font-medium px-2 py-0.5 rounded-md" style="background-color: var(--accent-soft); color: var(--accent);">
-            矩形 &amp; 圓形風管｜Excel 匯入匯出
+            矩形 &amp; 圓形風管｜數位風管尺｜Excel 匯入匯出
           </span>
         </div>
         <h1 class="text-xl font-bold tracking-tight" style="color: var(--ink);">
           空調風量與風管風速計算器
         </h1>
         <p class="text-xs" style="color: var(--muted);">
-          支援矩形（W×H）與圓形（ØD）風管即時風速檢核、相當圓管 De、摩擦壓損估算、全案風量累計及 Excel（.xlsx / .csv）雙向匯入匯出
+          支援矩形（W×H）與圓形（ØD）即時風速檢核、數位風管尺等摩擦法反查、Pa/m・mmAq/m・in.wg/100ft 多單位壓損、全案累計及 Excel 匯入匯出
         </p>
       </div>
 
@@ -523,11 +719,11 @@
           </table>
         </div>
         <div class="text-xs space-y-2 leading-relaxed" style="color: var(--muted);">
-          <p class="font-semibold" style="color: var(--ink);">計算公式基準（標準空氣 20°C，ρ = 1.20 kg/m³，鍍鋅鋼板 ε = 0.09 mm）</p>
+          <p class="font-semibold" style="color: var(--ink);">計算公式基準（標準空氣 20°C，ρ = 1.20 kg/m³，鍍鋅鋼板 ε = 0.09 mm / Trane 尺 0.15 mm 可切換）</p>
           <p><strong style="color: var(--ink);">1. 風量換算：</strong>1 CFM = 1.6990108 CMH，Q (m³/s) = CMH ÷ 3600</p>
           <p><strong style="color: var(--ink);">2. 矩形斷面積 &amp; 相當圓管：</strong>A = W × H (m²)，De = 1.30 × (W·H)⁰·⁶²⁵ ÷ (W + H)⁰·²⁵（Huebscher 公式）</p>
           <p><strong style="color: var(--ink);">3. 圓形斷面積 &amp; 管徑：</strong>A = π × (D/2)² (m²)，De = D</p>
-          <p><strong style="color: var(--ink);">4. 風速、動壓與摩擦壓損：</strong>v = Q ÷ A (m/s)，Pv = 0.5 × ρ × v² (Pa)，單位壓損 ΔP/L 依 ASHRAE 等摩擦法（Darcy-Weisbach + Haaland 摩擦係數）計算，商辦設計參考值約 0.8 ~ 1.2 Pa/m。</p>
+          <p><strong style="color: var(--ink);">4. 壓損與風管尺換算：</strong>ΔP/L 依 ASHRAE 等摩擦法（Darcy-Weisbach + Colebrook-White 精確迭代）計算；1 mmAq/m = 9.807 Pa/m，1 in.wg/100ft = 8.172 Pa/m，商辦設計參考值約 0.8 ~ 1.0 Pa/m（0.08 ~ 0.10 mmAq/m）。</p>
         </div>
       </div>
     </section>
@@ -732,8 +928,12 @@
                 </div>
               </div>
               <div class="text-right">
-                <div class="text-[11px]" style="color: var(--muted);">預估摩擦壓損</div>
+                <div class="text-[11px] flex items-center justify-end gap-1.5" style="color: var(--muted);">
+                  <span>預估摩擦壓損</span>
+                  <span id="res-roughness-badge" class="font-mono-num px-1.5 py-0.5 rounded text-[10px]" style="background-color: var(--card); border: 1px solid var(--border);">ε=0.09</span>
+                </div>
                 <div class="font-mono-num text-lg font-bold" id="res-friction" style="color: var(--ink);">0.99 <span class="text-xs font-medium" style="color: var(--muted);">Pa/m</span></div>
+                <div id="res-friction-alt" class="font-mono-num text-[11px] mt-0.5" style="color: var(--muted);">0.101 mmAq/m · 0.121 in.wg/100ft</div>
               </div>
             </div>
 
@@ -786,6 +986,142 @@
           </div>
         </section>
       </div>
+
+      <!-- Digital Ductulator (Equal Friction Sizing & Multi-Unit / Roughness Control) -->
+      <section id="ductulator-section" class="rounded-xl p-4 sm:p-5 space-y-4" style="background-color: var(--card); border: 1px solid var(--border);">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-3 border-b" style="border-color: var(--border);">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm font-semibold inline-flex items-center gap-1.5" style="color: var(--ink);">
+                <i data-lucide="ruler" class="w-4 h-4" style="color: var(--accent);"></i>
+                <span>數位風管尺（等摩擦法反查尺寸）</span>
+              </h2>
+              <span id="ductulator-airflow-badge" class="font-mono-num text-xs font-semibold px-2 py-0.5 rounded-md" style="background-color: var(--accent-soft); color: var(--accent);">
+                連動風量：4,000 CMH（2,354 CFM）
+              </span>
+            </div>
+            <p class="text-xs mt-1" style="color: var(--muted);">
+              依 Colebrook-White 精確等摩擦法與 Huebscher 相當圓管公式反推圓管徑與整排矩形 W×H 對照尺寸，點擊「套用」可直接帶回上方檢核
+            </p>
+          </div>
+
+          <!-- Global Roughness & Friction Unit Switches -->
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px]" style="color: var(--muted);">粗糙度基準：</span>
+              <div id="roughness-group" class="inline-flex gap-1" role="group" aria-label="鍍鋅鐵皮粗糙度基準">
+                <button type="button" data-roughness="ashrae" aria-pressed="true" class="seg-btn px-2 py-1 rounded-md text-xs cursor-pointer" title="ASHRAE 新版鍍鋅鋼板 0.09 mm">ASHRAE 0.09mm</button>
+                <button type="button" data-roughness="trane" aria-pressed="false" class="seg-btn px-2 py-1 rounded-md text-xs cursor-pointer" title="傳統 Trane 風管尺保守值 0.15 mm">Trane 尺 0.15mm</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px]" style="color: var(--muted);">壓損單位：</span>
+              <div id="friction-unit-group" class="inline-flex gap-1" role="group" aria-label="摩擦壓損顯示單位">
+                <button type="button" data-friction-unit="Pa/m" aria-pressed="true" class="seg-btn font-mono-num px-2 py-1 rounded-md text-xs cursor-pointer">Pa/m</button>
+                <button type="button" data-friction-unit="mmAq/m" aria-pressed="false" class="seg-btn font-mono-num px-2 py-1 rounded-md text-xs cursor-pointer">mmAq/m</button>
+                <button type="button" data-friction-unit="in.wg/100ft" aria-pressed="false" class="seg-btn font-mono-num px-2 py-1 rounded-md text-xs cursor-pointer">in.wg/100ft</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target Friction Controls -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center">
+          <div class="lg:col-span-5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="in-target-friction" class="text-xs font-medium" style="color: var(--muted);">
+                目標單位壓損（<span id="target-friction-unit-lbl" class="font-mono-num">Pa/m</span>）
+              </label>
+              <span id="target-friction-equiv" class="font-mono-num text-[11px]" style="color: var(--muted);">
+                0.082 mmAq/m · 0.098 in.wg/100ft
+              </span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <input id="in-target-friction" type="number" inputmode="decimal" min="0.01" step="any" value="0.80"
+                class="field-input font-mono-num w-28 h-10 px-3 rounded-lg text-sm font-semibold shrink-0" />
+              <div class="flex-1 space-y-1">
+                <label for="ductulator-range" class="sr-only">滑動調整目標單位壓損</label>
+                <input id="ductulator-range" type="range" min="0.30" max="2.50" step="0.05" value="0.80"
+                  class="duct-range w-full" />
+                <div class="flex justify-between font-mono-num text-[10px]" style="color: var(--muted);">
+                  <span>0.3 Pa/m</span>
+                  <span>0.8 (商辦標準)</span>
+                  <span>1.5</span>
+                  <span>2.5 Pa/m</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-1.5">
+            <span class="block text-[11px]" style="color: var(--muted);">常用等摩擦設計基準快選：</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-friction-preset="0.6" class="preset-btn font-mono-num text-xs px-2.5 py-1.5 rounded-lg cursor-pointer">0.6 Pa/m（醫院/靜音）</button>
+              <button type="button" data-friction-preset="0.8" class="preset-btn font-mono-num text-xs px-2.5 py-1.5 rounded-lg cursor-pointer">0.8 Pa/m（0.10 in.wg）</button>
+              <button type="button" data-friction-preset="1.0" class="preset-btn font-mono-num text-xs px-2.5 py-1.5 rounded-lg cursor-pointer">1.0 Pa/m（0.10 mmAq）</button>
+              <button type="button" data-friction-preset="1.2" class="preset-btn font-mono-num text-xs px-2.5 py-1.5 rounded-lg cursor-pointer">1.2 Pa/m（緊湊支管）</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 space-y-1.5">
+            <span class="block text-[11px]" style="color: var(--muted);">矩形進位模數：</span>
+            <div id="rect-step-group" class="grid grid-cols-2 gap-1" role="group" aria-label="矩形寬度進位模數">
+              <button type="button" data-rect-step="50" aria-pressed="true" class="seg-btn font-mono-num py-1.5 rounded-lg text-xs cursor-pointer">50 mm</button>
+              <button type="button" data-rect-step="25" aria-pressed="false" class="seg-btn font-mono-num py-1.5 rounded-lg text-xs cursor-pointer">25 mm</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ductulator Summary Cards (Theoretical De + Recommended Round + Benchmark) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="rounded-xl p-3.5 space-y-1" style="background-color: var(--subtle); border: 1px solid var(--border);">
+            <div class="text-xs" style="color: var(--muted);">理論相當圓管直徑 De</div>
+            <div id="duct-res-de" class="font-mono-num text-xl font-bold" style="color: var(--accent);">—</div>
+            <div id="duct-res-de-sub" class="font-mono-num text-xs" style="color: var(--muted);">—</div>
+          </div>
+
+          <div class="rounded-xl p-3.5 flex items-center justify-between gap-2" style="background-color: var(--subtle); border: 1px solid var(--border);">
+            <div class="space-y-1 min-w-0">
+              <div class="text-xs" style="color: var(--muted);">推薦標準圓管（壓損 ≤ 目標）</div>
+              <div id="duct-res-round" class="font-mono-num text-xl font-bold" style="color: var(--ink);">—</div>
+              <div id="duct-res-round-sub" class="font-mono-num text-xs truncate" style="color: var(--muted);">—</div>
+            </div>
+            <button id="btn-apply-duct-round" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 cursor-pointer"
+              style="background-color: var(--accent); color: var(--accent-ink);">
+              套用圓管
+            </button>
+          </div>
+
+          <div class="rounded-xl p-3.5 space-y-1" style="background-color: var(--subtle); border: 1px solid var(--border);">
+            <div class="text-xs" style="color: var(--muted);">計算條件（對應實體風管尺）</div>
+            <div id="duct-res-benchmark" class="font-mono-num text-sm font-bold" style="color: var(--ink);">ASHRAE ε = 0.09 mm</div>
+            <div id="duct-res-benchmark-sub" class="font-mono-num text-xs" style="color: var(--muted);">ρ = 1.20 kg/m³ · Colebrook-White</div>
+          </div>
+        </div>
+
+        <!-- Equivalent Rectangular Sizing Table (Responsive Table) -->
+        <div tabindex="0" role="region" aria-labelledby="ductulator-table-caption" class="table-wrapper">
+          <table class="ductulator-table">
+            <caption id="ductulator-table-caption">同壓損等效矩形風管（W × H）對照表 — 依目前風量與目標壓損自動換算（高亮列為建議長寬比 1.5~2.5:1）</caption>
+            <thead>
+              <tr>
+                <th scope="col">矩形尺寸 W × H</th>
+                <th scope="col" class="text-right">斷面積 A</th>
+                <th scope="col" class="text-right">實際風速 / 判讀</th>
+                <th scope="col" class="text-right">相當圓管 De</th>
+                <th scope="col" class="text-right">實際壓損</th>
+                <th scope="col" class="text-right">長寬比 W:H</th>
+                <th scope="col" class="text-center">套用尺寸</th>
+              </tr>
+            </thead>
+            <tbody id="ductulator-tbody" class="font-mono-num">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <!-- Aggregated Project List & Excel Import/Export Section -->
       <section class="rounded-xl p-4 sm:p-5 space-y-4" style="background-color: var(--card); border: 1px solid var(--border);">
@@ -964,9 +1300,22 @@
       const CFM_TO_CMH = 1.6990108;
       const AIR_RHO = 1.2; // kg/m^3 at 20C
       const AIR_NU = 1.51e-5; // m^2/s
-      const DUCT_ROUGHNESS_M = 0.00009; // 0.09 mm galvanized steel
+      const PA_PER_MMAQ = 9.80665; // 1 mmAq/m = 9.80665 Pa/m
+      const PA_PER_INWG100FT = 8.1722; // 1 in.wg/100ft = 8.1722 Pa/m
 
-      const STANDARD_ROUND_MM = [100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 900, 1000, 1100, 1200];
+      const ROUGHNESS_MODES = {
+        ashrae: { label: "ASHRAE 0.09mm", short: "ε=0.09", full: "ASHRAE 新版鍍鋅 ε = 0.09 mm", m: 0.00009 },
+        trane:  { label: "Trane 尺 0.15mm", short: "ε=0.15", full: "傳統 Trane 風管尺 ε = 0.15 mm", m: 0.00015 }
+      };
+
+      const FRICTION_UNITS = {
+        "Pa/m":        { label: "Pa/m",        digits: 2, paFactor: 1 },
+        "mmAq/m":      { label: "mmAq/m",      digits: 3, paFactor: PA_PER_MMAQ },
+        "in.wg/100ft": { label: "in.wg/100ft", digits: 3, paFactor: PA_PER_INWG100FT }
+      };
+
+      const STANDARD_ROUND_MM = [100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600];
+      const RECT_HEIGHT_CANDIDATES_MM = [150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 800, 900, 1000, 1100, 1200];
 
       const DUCT_ZONES = {
         main:   { label: "主風管",   short: "主風管",   low: 5.0, idealMax: 8.0,  warnMax: 10.0, scaleMax: 12.5, marks: ["0", "5.0", "8.0", "10.0+ m/s"] },
@@ -979,16 +1328,21 @@
 
       // App state
       let state = {
-        shape: "rect",       // "rect" | "round"
-        ductType: "main",    // "main" | "branch" | "runout" | "riser"
-        airflowUnit: "CMH",  // "CMH" | "CFM"
-        dimUnit: "mm",       // "mm" | "cm" | "in"
-        filter: "all",       // "all" | "rect" | "round" | "alert"
+        shape: "rect",          // "rect" | "round"
+        ductType: "main",       // "main" | "branch" | "runout" | "riser"
+        airflowUnit: "CMH",     // "CMH" | "CFM"
+        dimUnit: "mm",          // "mm" | "cm" | "in"
+        roughnessMode: "ashrae",// "ashrae" (0.09mm) | "trane" (0.15mm)
+        frictionUnit: "Pa/m",   // "Pa/m" | "mmAq/m" | "in.wg/100ft"
+        targetFrictionPaM: 0.8, // Equal-friction target in Pa/m
+        rectStepMm: 50,         // 50 or 25 mm
+        filter: "all",          // "all" | "rect" | "round" | "alert"
         items: []
       };
 
       let editingId = null;
       let lastSuggestion = null;
+      let lastDuctulatorRoundMm = null;
       let lastSingleSummary = "";
       let toastTimer = null;
 
@@ -1014,7 +1368,9 @@
 
         liveStatusPill: document.getElementById("live-status-pill"),
         resVelocity: document.getElementById("res-velocity"),
+        resRoughnessBadge: document.getElementById("res-roughness-badge"),
         resFriction: document.getElementById("res-friction"),
+        resFrictionAlt: document.getElementById("res-friction-alt"),
         resMeterMarker: document.getElementById("res-meter-marker"),
         resScaleLabels: document.getElementById("res-scale-labels"),
         resAdvice: document.getElementById("res-advice"),
@@ -1026,6 +1382,21 @@
         svgTitle: document.getElementById("svg-title"),
         svgDimSummary: document.getElementById("svg-dim-summary"),
         ductSvg: document.getElementById("duct-svg"),
+
+        // Digital Ductulator refs
+        ductulatorAirflowBadge: document.getElementById("ductulator-airflow-badge"),
+        inTargetFriction: document.getElementById("in-target-friction"),
+        targetFrictionUnitLbl: document.getElementById("target-friction-unit-lbl"),
+        targetFrictionEquiv: document.getElementById("target-friction-equiv"),
+        ductulatorRange: document.getElementById("ductulator-range"),
+        ductResDe: document.getElementById("duct-res-de"),
+        ductResDeSub: document.getElementById("duct-res-de-sub"),
+        ductResRound: document.getElementById("duct-res-round"),
+        ductResRoundSub: document.getElementById("duct-res-round-sub"),
+        btnApplyDuctRound: document.getElementById("btn-apply-duct-round"),
+        ductResBenchmark: document.getElementById("duct-res-benchmark"),
+        ductResBenchmarkSub: document.getElementById("duct-res-benchmark-sub"),
+        ductulatorTbody: document.getElementById("ductulator-tbody"),
 
         summaryGrid: document.getElementById("summary-grid"),
         scheduleTbody: document.getElementById("schedule-tbody"),
@@ -1151,7 +1522,37 @@
         return Math.round(mm);
       }
 
-      function calcFrictionPaPerM(qM3s, deMm) {
+      function getRoughnessInfo() {
+        return ROUGHNESS_MODES[state.roughnessMode] ?? ROUGHNESS_MODES.ashrae;
+      }
+
+      function getFrictionUnitInfo(unit = state.frictionUnit) {
+        return FRICTION_UNITS[unit] ?? FRICTION_UNITS["Pa/m"];
+      }
+
+      function fromPaPerM(paM, unit = state.frictionUnit) {
+        const info = getFrictionUnitInfo(unit);
+        return paM / info.paFactor;
+      }
+
+      function toPaPerM(val, unit = state.frictionUnit) {
+        const n = Number(val);
+        if (!(n > 0)) return 0;
+        const info = getFrictionUnitInfo(unit);
+        return n * info.paFactor;
+      }
+
+      function formatFrictionValue(paM, unit = state.frictionUnit) {
+        const info = getFrictionUnitInfo(unit);
+        return fromPaPerM(paM, unit).toFixed(info.digits);
+      }
+
+      function formatFrictionSecondary(paM, primaryUnit = state.frictionUnit) {
+        const units = ["Pa/m", "mmAq/m", "in.wg/100ft"].filter((u) => u !== primaryUnit);
+        return units.map((u) => `${formatFrictionValue(paM, u)} ${u}`).join(" · ");
+      }
+
+      function calcFrictionPaPerM(qM3s, deMm, roughnessM = getRoughnessInfo().m) {
         if (!(qM3s > 0 && deMm > 0)) return 0;
         const dM = deMm / 1000;
         const areaEq = Math.PI * Math.pow(dM / 2, 2);
@@ -1162,11 +1563,44 @@
         if (re < 2300) {
           f = 64 / re;
         } else {
-          // Haaland explicit Colebrook-White approximation
-          const term = Math.pow((DUCT_ROUGHNESS_M / dM) / 3.7, 1.11) + 6.9 / re;
+          // Exact Colebrook-White iterative solver seeded by Haaland approximation
+          const relRough = roughnessM / dM;
+          const term = Math.pow(relRough / 3.7, 1.11) + 6.9 / re;
           f = Math.pow(-1.8 * Math.log10(term), -2);
+          for (let i = 0; i < 8; i++) {
+            const rhs = -2 * Math.log10(relRough / 3.7 + 2.51 / (re * Math.sqrt(f)));
+            f = 1 / (rhs * rhs);
+          }
         }
         return f * (1 / dM) * (0.5 * AIR_RHO * vEq * vEq);
+      }
+
+      // Binary-search equivalent circular diameter De (mm) for a given airflow & target friction (Pa/m)
+      function solveEqualFrictionDeMm(qM3s, targetPaM) {
+        if (!(qM3s > 0 && targetPaM > 0)) return 0;
+        let lo = 25;
+        let hi = 5000;
+        for (let i = 0; i < 48; i++) {
+          const mid = (lo + hi) / 2;
+          const dp = calcFrictionPaPerM(qM3s, mid);
+          if (dp > targetPaM) lo = mid;
+          else hi = mid;
+        }
+        return (lo + hi) / 2;
+      }
+
+      // Given De (mm) and fixed height H (mm), solve Huebscher equation for exact width W (mm)
+      function solveRectWidthForDe(deMm, hMm) {
+        if (!(deMm > 0 && hMm > 0)) return 0;
+        let lo = hMm * 0.25;
+        let hi = Math.max(hMm * 12, deMm * 10);
+        for (let i = 0; i < 48; i++) {
+          const mid = (lo + hi) / 2;
+          const deMid = (1.3 * Math.pow(mid * hMm, 0.625)) / Math.pow(mid + hMm, 0.25);
+          if (deMid < deMm) lo = mid;
+          else hi = mid;
+        }
+        return (lo + hi) / 2;
       }
 
       function evaluateItem(item) {
@@ -1418,6 +1852,27 @@
         };
       }
 
+      function syncRangeFallbackProgress() {
+        if (!el.ductulatorRange) return;
+        const min = Number(el.ductulatorRange.min);
+        const max = Number(el.ductulatorRange.max);
+        const val = Number(el.ductulatorRange.value);
+        const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+        el.ductulatorRange.style.setProperty("--progress", `${pct.toFixed(1)}%`);
+      }
+
+      function syncTargetFrictionInputs(skipNumericInput = false) {
+        const unitInfo = getFrictionUnitInfo();
+        el.targetFrictionUnitLbl.textContent = unitInfo.label;
+        if (!skipNumericInput) {
+          el.inTargetFriction.value = formatFrictionValue(state.targetFrictionPaM, state.frictionUnit);
+        }
+        el.targetFrictionEquiv.textContent = formatFrictionSecondary(state.targetFrictionPaM, state.frictionUnit);
+        const clamped = Math.max(0.3, Math.min(2.5, state.targetFrictionPaM));
+        el.ductulatorRange.value = clamped.toFixed(2);
+        syncRangeFallbackProgress();
+      }
+
       function syncControls() {
         for (const btn of document.querySelectorAll("[data-shape]")) {
           btn.setAttribute("aria-pressed", String(btn.dataset.shape === state.shape));
@@ -1437,14 +1892,188 @@
         for (const lbl of document.querySelectorAll(".dim-unit-lbl")) {
           lbl.textContent = DIM_UNIT_LABELS[state.dimUnit];
         }
+        for (const btn of document.querySelectorAll("[data-roughness]")) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.roughness === state.roughnessMode));
+        }
+        for (const btn of document.querySelectorAll("[data-friction-unit]")) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.frictionUnit === state.frictionUnit));
+        }
+        for (const btn of document.querySelectorAll("[data-rect-step]")) {
+          btn.setAttribute("aria-pressed", String(Number(btn.dataset.rectStep) === state.rectStepMm));
+        }
         for (const btn of document.querySelectorAll("[data-filter]")) {
           btn.setAttribute("aria-pressed", String(btn.dataset.filter === state.filter));
         }
+        syncTargetFrictionInputs();
+      }
+
+      function renderDuctulator(calc) {
+        const rough = getRoughnessInfo();
+        const unitInfo = getFrictionUnitInfo();
+        const targetPaM = state.targetFrictionPaM;
+
+        el.ductResBenchmark.textContent = rough.full;
+        el.ductResBenchmarkSub.textContent = `目標 ${formatFrictionValue(targetPaM)} ${unitInfo.label}（${formatFrictionSecondary(targetPaM)}）`;
+
+        if (!(calc.cmh > 0 && targetPaM > 0)) {
+          el.ductulatorAirflowBadge.textContent = "連動風量：請輸入大於 0 的風量";
+          el.ductResDe.textContent = "—";
+          el.ductResDeSub.textContent = "—";
+          el.ductResRound.textContent = "—";
+          el.ductResRoundSub.textContent = "—";
+          lastDuctulatorRoundMm = null;
+          el.btnApplyDuctRound.disabled = true;
+          el.ductulatorTbody.innerHTML = `
+            <tr class="empty-row">
+              <td colspan="7" class="py-6 text-center font-sans text-xs" style="color: var(--muted);">
+                請於上方輸入大於 0 的設計風量與目標單位壓損，系統將自動反查同壓損圓管與矩形對照尺寸。
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        const qM3s = calc.cmh / 3600;
+        el.ductulatorAirflowBadge.textContent = `連動風量：${fmtInt(calc.cmh)} CMH（${fmtInt(calc.cfm)} CFM）`;
+
+        // 1. Theoretical De (mm)
+        const deExactMm = solveEqualFrictionDeMm(qM3s, targetPaM);
+        const deIn = deExactMm / 25.4;
+        const vExact = qM3s / (Math.PI * Math.pow(deExactMm / 2000, 2));
+        el.ductResDe.textContent = `${deExactMm.toFixed(1)} mm (${deIn.toFixed(1)}")`;
+        el.ductResDeSub.textContent = `等效圓管風速 ${vExact.toFixed(2)} m/s (${fmtInt(vExact * 196.8504)} FPM)`;
+
+        // 2. Recommended Standard Circular Duct (friction <= targetPaM)
+        const roundMm = STANDARD_ROUND_MM.find((d) => d >= deExactMm) ?? Math.ceil(deExactMm / 50) * 50;
+        lastDuctulatorRoundMm = roundMm;
+        el.btnApplyDuctRound.disabled = false;
+        const roundEval = evaluateItem({
+          shape: "round",
+          ductType: state.ductType,
+          airflow: calc.cmh,
+          airflowUnit: "CMH",
+          d: roundMm,
+          dimUnit: "mm",
+          qty: 1
+        });
+        el.ductResRound.textContent = `Ø${roundMm} mm (${(roundMm / 25.4).toFixed(1)}")`;
+        el.ductResRoundSub.textContent = `風速 ${roundEval.velocity.toFixed(2)} m/s · 壓損 ${formatFrictionValue(roundEval.frictionPaM)} ${unitInfo.label}`;
+
+        // 3. Equivalent Rectangular Sizing Table (W x H)
+        const step = state.rectStepMm === 25 ? 25 : 50;
+        const seen = new Set();
+        const rows = [];
+
+        for (const hMm of RECT_HEIGHT_CANDIDATES_MM) {
+          if (hMm > deExactMm * 1.15) continue;
+          const wExact = solveRectWidthForDe(deExactMm, hMm);
+          if (!(wExact > 0)) continue;
+          const wMm = Math.max(hMm, Math.ceil(wExact / step) * step);
+          const ratio = wMm / hMm;
+          if (ratio > 4.5) continue;
+          const key = `${wMm}x${hMm}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+
+          const itemEval = evaluateItem({
+            shape: "rect",
+            ductType: state.ductType,
+            airflow: calc.cmh,
+            airflowUnit: "CMH",
+            w: wMm,
+            h: hMm,
+            dimUnit: "mm",
+            qty: 1
+          });
+          rows.push({ wMm, hMm, ratio, eval: itemEval });
+        }
+
+        // Ensure at least one square/near-square candidate if airflow is tiny or huge
+        if (rows.length === 0) {
+          const side = Math.max(150, Math.ceil((deExactMm / 1.093) / step) * step);
+          const itemEval = evaluateItem({
+            shape: "rect",
+            ductType: state.ductType,
+            airflow: calc.cmh,
+            airflowUnit: "CMH",
+            w: side,
+            h: side,
+            dimUnit: "mm",
+            qty: 1
+          });
+          rows.push({ wMm: side, hMm: side, ratio: 1, eval: itemEval });
+        }
+
+        // Sort by height ascending (compact flat -> taller square)
+        rows.sort((a, b) => a.hMm - b.hMm);
+
+        // Pick best recommended row (aspect ratio closest to 2.0 and <= 3.0)
+        let bestIdx = -1;
+        let bestScore = Infinity;
+        rows.forEach((r, idx) => {
+          const score = Math.abs(r.ratio - 2.0) + (r.ratio > 3.0 ? 5 : 0);
+          if (score < bestScore) {
+            bestScore = score;
+            bestIdx = idx;
+          }
+        });
+
+        el.ductulatorTbody.innerHTML = rows
+          .map((r, idx) => {
+            const isBest = idx === bestIdx;
+            const c = r.eval;
+            const dimPrimary = state.dimUnit === "mm"
+              ? `${r.wMm} × ${r.hMm} mm`
+              : `${fromMm(r.wMm, state.dimUnit)} × ${fromMm(r.hMm, state.dimUnit)} ${DIM_UNIT_LABELS[state.dimUnit]}`;
+            const dimSub = state.dimUnit === "mm"
+              ? `${(r.wMm / 25.4).toFixed(0)}" × ${(r.hMm / 25.4).toFixed(0)}"`
+              : `${r.wMm} × ${r.hMm} mm`;
+            const ratioColor = r.ratio > 4.0 ? "var(--warn)" : (r.ratio <= 2.5 ? "var(--ok)" : "var(--ink-sec)");
+            const bestBadge = isBest
+              ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold font-sans" style="background-color: var(--accent); color: var(--accent-ink);">推薦</span>`
+              : "";
+
+            return `
+              <tr class="${isBest ? "recommended-row" : ""}">
+                <th scope="row">
+                  <div>${dimPrimary}${bestBadge}</div>
+                  <div class="text-[11px] font-normal" style="color: var(--muted);">${dimSub}</div>
+                </th>
+                <td class="text-right whitespace-nowrap">${c.areaM2.toFixed(3)} m²</td>
+                <td class="text-right whitespace-nowrap">
+                  <div class="font-bold" style="color: ${c.colorVar};">${c.velocity.toFixed(2)} m/s</div>
+                  <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold font-sans mt-0.5" style="background-color: ${c.bgVar}; color: ${c.colorVar};">
+                    ${escapeHtml(c.statusShort)}
+                  </span>
+                </td>
+                <td class="text-right whitespace-nowrap">${Math.round(c.deMm)} mm</td>
+                <td class="text-right whitespace-nowrap">
+                  <div class="font-bold">${formatFrictionValue(c.frictionPaM)} ${unitInfo.label}</div>
+                  <div class="text-[10px]" style="color: var(--muted);">${formatFrictionSecondary(c.frictionPaM)}</div>
+                </td>
+                <td class="text-right whitespace-nowrap font-semibold" style="color: ${ratioColor};">
+                  ${r.ratio.toFixed(1)} : 1
+                </td>
+                <td class="text-center whitespace-nowrap font-sans">
+                  <button type="button" data-apply-rect="${r.wMm},${r.hMm}"
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer"
+                    style="background-color: var(--card); border: 1px solid var(--border); color: var(--accent);">
+                    套用
+                  </button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
       }
 
       function renderLivePreview() {
         const draft = getCurrentDraft();
         const calc = evaluateItem(draft);
+        const rough = getRoughnessInfo();
+        const unitInfo = getFrictionUnitInfo();
+
+        el.resRoughnessBadge.textContent = rough.short;
 
         // Converted airflow hint
         if (calc.cmh > 0) {
@@ -1480,7 +2109,8 @@
         if (!calc.valid) {
           el.resVelocity.textContent = "—";
           el.resVelocity.style.color = "var(--muted)";
-          el.resFriction.innerHTML = `— <span class="text-xs font-medium" style="color: var(--muted);">Pa/m</span>`;
+          el.resFriction.innerHTML = `— <span class="text-xs font-medium" style="color: var(--muted);">${unitInfo.label}</span>`;
+          el.resFrictionAlt.textContent = "—";
           el.resArea.textContent = "—";
           el.resDe.textContent = "—";
           el.resPv.textContent = "—";
@@ -1489,12 +2119,14 @@
           el.resMeterMarker.style.left = "2%";
           lastSingleSummary = "";
           renderCrossSectionSvg(calc);
+          renderDuctulator(calc);
           return;
         }
 
         el.resVelocity.textContent = calc.velocity.toFixed(2);
         el.resVelocity.style.color = calc.colorVar;
-        el.resFriction.innerHTML = `${calc.frictionPaM.toFixed(2)} <span class="text-xs font-medium" style="color: var(--muted);">Pa/m</span>`;
+        el.resFriction.innerHTML = `${formatFrictionValue(calc.frictionPaM)} <span class="text-xs font-medium" style="color: var(--muted);">${unitInfo.label}</span>`;
+        el.resFrictionAlt.textContent = formatFrictionSecondary(calc.frictionPaM);
         el.resArea.textContent = `${calc.areaM2.toFixed(3)} m²`;
         el.resDe.textContent = `${Math.round(calc.deMm)} mm`;
         el.resPv.textContent = `${calc.pvPa.toFixed(1)} Pa`;
@@ -1503,15 +2135,16 @@
         el.resMeterMarker.style.left = `${calc.meterPct.toFixed(1)}%`;
 
         lastSingleSummary = [
-          `【呈安工程｜風管風速檢核】`,
+          `【呈安工程｜風管風速檢核（${rough.label}）】`,
           draft.note ? `段別：${draft.note}` : null,
           `類型：${calc.zone.label}（${calc.shape === "round" ? "圓形" : "矩形"}｜建議 ${calc.zone.low.toFixed(1)}–${calc.zone.idealMax.toFixed(1)} m/s）`,
           `風量：${fmtInt(calc.cmh)} CMH（${fmtInt(calc.cfm)} CFM）${calc.qty > 1 ? ` × ${calc.qty} 支 ＝ 小計 ${fmtInt(calc.totalCmh)} CMH` : ""}`,
           `尺寸：${calc.dimLabel}（斷面積 ${calc.areaM2.toFixed(3)} m²、De ${Math.round(calc.deMm)} mm）`,
-          `結果：風速 ${calc.velocity.toFixed(2)} m/s｜動壓 ${calc.pvPa.toFixed(1)} Pa｜預估壓損 ${calc.frictionPaM.toFixed(2)} Pa/m → ${calc.statusText}`
+          `結果：風速 ${calc.velocity.toFixed(2)} m/s｜動壓 ${calc.pvPa.toFixed(1)} Pa｜預估壓損 ${calc.frictionPaM.toFixed(2)} Pa/m（${formatFrictionValue(calc.frictionPaM, "mmAq/m")} mmAq/m / ${formatFrictionValue(calc.frictionPaM, "in.wg/100ft")} in.wg/100ft）→ ${calc.statusText}`
         ].filter(Boolean).join("\n");
 
         renderCrossSectionSvg(calc);
+        renderDuctulator(calc);
       }
 
       function renderSchedule() {
@@ -1593,7 +2226,7 @@
                 ${maxVel > 0 ? maxVel.toFixed(2) : "—"} <span class="text-xs font-medium" style="color: var(--muted);">m/s</span>
               </span>
               <span class="font-mono-num text-xs font-semibold" style="color: var(--muted);">
-                ${maxFriction > 0 ? `${maxFriction.toFixed(2)} Pa/m` : "—"}
+                ${maxFriction > 0 ? `${formatFrictionValue(maxFriction)} ${state.frictionUnit}` : "—"}
               </span>
             </div>
             <div class="text-xs truncate" style="color: var(--muted);">最高段別：${escapeHtml(maxVelLabel)}</div>
@@ -1668,7 +2301,7 @@
                 </td>
                 <td class="text-right whitespace-nowrap">
                   <div>De ${Math.round(calc.deMm)} mm</div>
-                  <div class="text-[11px]" style="color: var(--muted);">${calc.frictionPaM.toFixed(2)} Pa/m</div>
+                  <div class="text-[11px]" style="color: var(--muted);">${formatFrictionValue(calc.frictionPaM)} ${state.frictionUnit}</div>
                 </td>
                 <td class="text-center whitespace-nowrap font-sans">
                   <div class="inline-flex items-center gap-1">
@@ -1708,6 +2341,10 @@
               ductType: DUCT_ZONES[parsed.ductType] ? parsed.ductType : "main",
               airflowUnit: parsed.airflowUnit === "CFM" ? "CFM" : "CMH",
               dimUnit: DIM_UNIT_LABELS[parsed.dimUnit] ? parsed.dimUnit : "mm",
+              roughnessMode: ROUGHNESS_MODES[parsed.roughnessMode] ? parsed.roughnessMode : "ashrae",
+              frictionUnit: FRICTION_UNITS[parsed.frictionUnit] ? parsed.frictionUnit : "Pa/m",
+              targetFrictionPaM: Number(parsed.targetFrictionPaM) > 0 ? Number(parsed.targetFrictionPaM) : 0.8,
+              rectStepMm: Number(parsed.rectStepMm) === 25 ? 25 : 50,
               filter: ["all", "rect", "round", "alert"].includes(parsed.filter) ? parsed.filter : "all",
               items: parsed.items
             };
@@ -1844,7 +2481,7 @@
           "序號", "段別名稱/備註", "風管區段類型", "風管形狀",
           "單支風量", "風量單位", "寬度W", "高度H", "管徑D", "尺寸單位",
           "數量", "小計風量(CMH)", "小計風量(CFM)", "斷面積(m²)",
-          "風速(m/s)", "相當圓管De(mm)", "動壓(Pa)", "預估壓損(Pa/m)", "風速判讀"
+          "風速(m/s)", "相當圓管De(mm)", "動壓(Pa)", "預估壓損(Pa/m)", "壓損(mmAq/m)", "壓損(in.wg/100ft)", "風速判讀"
         ];
         const rows = [header];
         let totalQty = 0, totalCmh = 0, totalCfm = 0;
@@ -1873,6 +2510,8 @@
             Math.round(c.deMm),
             Number(c.pvPa.toFixed(1)),
             Number(c.frictionPaM.toFixed(2)),
+            Number(fromPaPerM(c.frictionPaM, "mmAq/m").toFixed(3)),
+            Number(fromPaPerM(c.frictionPaM, "in.wg/100ft").toFixed(3)),
             c.statusShort
           ]);
         });
@@ -1881,7 +2520,7 @@
           "合計", "", "", `共 ${state.items.length} 段`,
           "", "", "", "", "", "",
           totalQty, Math.round(totalCmh), Math.round(totalCfm),
-          "", "", "", "", "", ""
+          "", "", "", "", "", "", "", ""
         ]);
 
         return rows;
@@ -2525,6 +3164,88 @@
         setEditMode(null);
         updateAll();
         showToast("已清空累計清單");
+      });
+
+      // Digital Ductulator controls (Roughness, Friction Unit, Target Friction, Step, Apply)
+      for (const btn of document.querySelectorAll("[data-roughness]")) {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.roughness;
+          if (!ROUGHNESS_MODES[next] || next === state.roughnessMode) return;
+          state.roughnessMode = next;
+          updateAll();
+          showToast(`已切換粗糙度基準：${ROUGHNESS_MODES[next].full}`);
+        });
+      }
+
+      for (const btn of document.querySelectorAll("[data-friction-unit]")) {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.frictionUnit;
+          if (!FRICTION_UNITS[next] || next === state.frictionUnit) return;
+          state.frictionUnit = next;
+          updateAll();
+        });
+      }
+
+      for (const btn of document.querySelectorAll("[data-rect-step]")) {
+        btn.addEventListener("click", () => {
+          const step = Number(btn.dataset.rectStep) === 25 ? 25 : 50;
+          if (step === state.rectStepMm) return;
+          state.rectStepMm = step;
+          updateAll();
+        });
+      }
+
+      for (const btn of document.querySelectorAll("[data-friction-preset]")) {
+        btn.addEventListener("click", () => {
+          const paM = Number(btn.dataset.frictionPreset);
+          if (!(paM > 0)) return;
+          state.targetFrictionPaM = paM;
+          saveState();
+          syncTargetFrictionInputs();
+          renderLivePreview();
+        });
+      }
+
+      el.inTargetFriction.addEventListener("input", () => {
+        const paM = toPaPerM(el.inTargetFriction.value, state.frictionUnit);
+        if (paM > 0) {
+          state.targetFrictionPaM = paM;
+          saveState();
+          syncTargetFrictionInputs(true);
+          renderLivePreview();
+        }
+      });
+
+      el.ductulatorRange.addEventListener("input", () => {
+        const paM = Number(el.ductulatorRange.value);
+        if (paM > 0) {
+          state.targetFrictionPaM = paM;
+          saveState();
+          syncTargetFrictionInputs();
+          renderLivePreview();
+        }
+      });
+
+      el.btnApplyDuctRound.addEventListener("click", () => {
+        if (!(lastDuctulatorRoundMm > 0)) return;
+        state.shape = "round";
+        el.inD.value = fromMm(lastDuctulatorRoundMm, state.dimUnit);
+        updateAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showToast(`已套用等摩擦推薦圓管 Ø${lastDuctulatorRoundMm} mm`);
+      });
+
+      el.ductulatorTbody.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-apply-rect]");
+        if (!btn) return;
+        const [wMm, hMm] = btn.dataset.applyRect.split(",").map(Number);
+        if (!(wMm > 0 && hMm > 0)) return;
+        state.shape = "rect";
+        el.inW.value = fromMm(wMm, state.dimUnit);
+        el.inH.value = fromMm(hMm, state.dimUnit);
+        updateAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showToast(`已套用等效矩形風管 ${wMm} × ${hMm} mm`);
       });
 
       // Initialize
