@@ -5,12 +5,6 @@
          card / dialog / light-dismiss-a-dialog / prevent-page-scroll-under-modal-dialog）
    ========================================================================== */
 
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
-
 :root {
   /* ------------------------------------------------------------------------
      雙主題原始色票（Light = 工地強光高對比模式 / Dark = 辦公室護眼深色模式）
