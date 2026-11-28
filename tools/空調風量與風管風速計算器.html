@@ -1,0 +1,2539 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>空調風量與風管風速計算器｜呈安工程</title>
+  <meta name="description" content="呈安工程空調風量與風管風速計算器：支援矩形與圓形風管即時風速、相當圓管直徑 De、摩擦壓損估算、工程清單累計，以及 Excel (.xlsx / .csv) 與 JSON 檔案匯入匯出。" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+
+  <!-- SheetJS (xlsx) CDN for native Excel .xlsx import/export (with built-in CSV/JSON offline fallback) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --bg-light: #f1f5f9;
+      --bg-dark: #0f172a;
+      --card-light: #ffffff;
+      --card-dark: #162032;
+      --subtle-light: #f8fafc;
+      --subtle-dark: #1e293b;
+      --border-light: #cbd5e1;
+      --border-dark: #2a3950;
+      --ink-light: #0f172a;
+      --ink-dark: #f1f5f9;
+      --ink-sec-light: #334155;
+      --ink-sec-dark: #cbd5e1;
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+      --accent-light: #0284c7;
+      --accent-dark: #38bdf8;
+      --accent-ink-light: #ffffff;
+      --accent-ink-dark: #082032;
+      --accent-soft-light: rgba(2, 132, 199, 0.12);
+      --accent-soft-dark: rgba(56, 189, 248, 0.16);
+      --ok-light: #15803d;
+      --ok-dark: #4ade80;
+      --ok-soft-light: rgba(21, 128, 61, 0.12);
+      --ok-soft-dark: rgba(74, 222, 128, 0.15);
+      --warn-light: #d97706;
+      --warn-dark: #fbbf24;
+      --warn-soft-light: rgba(217, 119, 6, 0.13);
+      --warn-soft-dark: rgba(251, 191, 36, 0.16);
+      --danger-light: #dc2626;
+      --danger-dark: #f87171;
+      --danger-soft-light: rgba(220, 38, 38, 0.12);
+      --danger-soft-dark: rgba(248, 113, 113, 0.16);
+
+      /* Fallbacks before light-dark() */
+      --bg: var(--bg-light);
+      --card: var(--card-light);
+      --subtle: var(--subtle-light);
+      --border: var(--border-light);
+      --ink: var(--ink-light);
+      --ink-sec: var(--ink-sec-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-ink: var(--accent-ink-light);
+      --accent-soft: var(--accent-soft-light);
+      --ok: var(--ok-light);
+      --ok-soft: var(--ok-soft-light);
+      --warn: var(--warn-light);
+      --warn-soft: var(--warn-soft-light);
+      --danger: var(--danger-light);
+      --danger-soft: var(--danger-soft-light);
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --card: var(--card-dark);
+        --subtle: var(--subtle-dark);
+        --border: var(--border-dark);
+        --ink: var(--ink-dark);
+        --ink-sec: var(--ink-sec-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-ink: var(--accent-ink-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --ok: var(--ok-dark);
+        --ok-soft: var(--ok-soft-dark);
+        --warn: var(--warn-dark);
+        --warn-soft: var(--warn-soft-dark);
+        --danger: var(--danger-dark);
+        --danger-soft: var(--danger-soft-dark);
+      }
+
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --card: light-dark(var(--card-light), var(--card-dark));
+        --subtle: light-dark(var(--subtle-light), var(--subtle-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --ink: light-dark(var(--ink-light), var(--ink-dark));
+        --ink-sec: light-dark(var(--ink-sec-light), var(--ink-sec-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+        --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --ok-soft: light-dark(var(--ok-soft-light), var(--ok-soft-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --warn-soft: light-dark(var(--warn-soft-light), var(--warn-soft-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --danger-soft: light-dark(var(--danger-soft-light), var(--danger-soft-dark));
+      }
+    }
+
+    /* Two-state theme toggle branch */
+    .theme-option-light { display: none; }
+    .theme-option-dark { display: inline-flex; }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-option-dark { display: none; }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-option-light { display: inline-flex; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-dark { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-light { display: inline-flex; }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+    }
+
+    .font-mono-num {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seg-btn {
+      background-color: var(--subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-sec);
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+    }
+
+    .zone-btn {
+      background-color: var(--subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-sec);
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .zone-btn[aria-pressed="true"] {
+      background-color: var(--accent-soft);
+      border: 1.5px solid var(--accent);
+      color: var(--ink);
+    }
+
+    .preset-btn {
+      background-color: var(--subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-sec);
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .field-input {
+      background-color: var(--subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .field-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 0;
+    }
+
+    .velocity-meter-track {
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        var(--accent) 0%,
+        var(--accent) 22%,
+        var(--ok) 22%,
+        var(--ok) 58%,
+        var(--warn) 58%,
+        var(--warn) 78%,
+        var(--danger) 78%,
+        var(--danger) 100%
+      );
+    }
+
+    .velocity-meter-marker {
+      position: absolute;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background-color: var(--card);
+      border: 3px solid var(--ink);
+      transform: translate(-50%, -50%);
+      transition: left 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    .dropzone-active {
+      border-color: var(--accent) !important;
+      background-color: var(--accent-soft) !important;
+    }
+
+    /* Modern Web Guidance: Responsive Table with Container Query */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 72vh);
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background-color: var(--card);
+    }
+
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .schedule-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.78rem;
+      --label-2: "區段 / 形狀";
+      --label-3: "單支風量";
+      --label-4: "風管尺寸";
+      --label-5: "數量";
+      --label-6: "小計風量";
+      --label-7: "風速 / 判讀";
+      --label-8: "De / 壓損";
+      --label-9: "操作";
+    }
+
+    .schedule-table caption {
+      caption-side: top;
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      background-color: var(--subtle);
+    }
+
+    .schedule-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background-color: var(--subtle);
+    }
+
+    .schedule-table thead th {
+      padding: 0.65rem 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      background-color: var(--subtle);
+    }
+
+    .schedule-table tbody th,
+    .schedule-table tbody td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .schedule-table tbody tr:last-child th,
+    .schedule-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .schedule-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background-color: var(--card);
+      text-align: left;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .schedule-table tbody tr:hover th,
+    .schedule-table tbody tr:hover td {
+      background-color: var(--subtle);
+    }
+
+    .schedule-table tbody tr.editing-row th,
+    .schedule-table tbody tr.editing-row td {
+      background-color: var(--warn-soft);
+    }
+
+    @container (width < 720px) {
+      .schedule-table,
+      .schedule-table thead,
+      .schedule-table tbody,
+      .schedule-table tr,
+      .schedule-table th,
+      .schedule-table td {
+        display: block;
+      }
+
+      .schedule-table thead {
+        display: none;
+      }
+
+      .schedule-table tbody {
+        padding: 0.5rem;
+      }
+
+      .schedule-table tbody tr {
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        margin-block-end: 0.75rem;
+        overflow: hidden;
+        background-color: var(--card);
+      }
+
+      .schedule-table tbody tr.empty-row {
+        border: 0;
+        margin-block-end: 0;
+      }
+
+      .schedule-table tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background-color: var(--subtle);
+        border-bottom: 1px solid var(--border);
+        padding: 0.6rem 0.75rem;
+      }
+
+      .schedule-table tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        text-align: right;
+        padding: 0.45rem 0.75rem;
+      }
+
+      .schedule-table tbody tr.empty-row td {
+        display: block;
+        text-align: center;
+      }
+
+      .schedule-table tbody td::before {
+        font-weight: 600;
+        color: var(--muted);
+        text-align: left;
+        flex-shrink: 0;
+      }
+
+      .schedule-table tbody tr:not(.empty-row) td:nth-child(2)::before { content: var(--label-2); }
+      .schedule-table tbody tr:not(.empty-row) td:nth-child(3)::before { content: var(--label-3); }
+      .schedule-table tbody tr:not(.empty-row) td:nth-child(4)::before { content: var(--label-4); }
+      .schedule-table tbody tr:not(.empty-row) td:nth-child(5)::before { content: var(--label-5); }
+      .schedule-table tbody tr:not(.empty-row) td:nth-child(6)::before { content: var(--label-6); }
+      .schedule-table tbody tr:not(.empty-row) td:nth-child(7)::before { content: var(--label-7); }
+      .schedule-table tbody tr:not(.empty-row) td:nth-child(8)::before { content: var(--label-8); }
+      .schedule-table tbody tr:not(.empty-row) td:nth-child(9)::before { content: var(--label-9); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      background-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-dvh">
+  <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b" style="border-color: var(--border);">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="../index.html"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors"
+            style="background-color: var(--card); border: 1px solid var(--border); color: var(--ink-sec);">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            <span>返回工具箱</span>
+          </a>
+          <span class="text-xs font-medium px-2 py-0.5 rounded-md" style="background-color: var(--accent-soft); color: var(--accent);">
+            矩形 &amp; 圓形風管｜Excel 匯入匯出
+          </span>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight" style="color: var(--ink);">
+          空調風量與風管風速計算器
+        </h1>
+        <p class="text-xs" style="color: var(--muted);">
+          支援矩形（W×H）與圓形（ØD）風管即時風速檢核、相當圓管 De、摩擦壓損估算、全案風量累計及 Excel（.xlsx / .csv）雙向匯入匯出
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-toggle-theme" type="button" data-theme-toggle
+          class="px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+          style="background-color: var(--card); border: 1px solid var(--border); color: var(--ink);">
+          <span class="theme-option-dark items-center gap-1.5">
+            <i data-lucide="moon" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+            <span>深色模式</span>
+          </span>
+          <span class="theme-option-light items-center gap-1.5">
+            <i data-lucide="sun" class="w-3.5 h-3.5" style="color: var(--warn);"></i>
+            <span>工地淺色</span>
+          </span>
+        </button>
+
+        <button id="btn-toggle-ref" type="button" aria-expanded="false" aria-controls="ref-panel"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+          style="background-color: var(--card); border: 1px solid var(--border); color: var(--ink);">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>靜音風速與公式對照表</span>
+        </button>
+
+        <button id="btn-load-sample" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+          style="background-color: var(--card); border: 1px solid var(--border); color: var(--ink);">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+          <span>載入範例工程</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Collapsible Reference Panel -->
+    <section id="ref-panel" hidden class="rounded-xl p-4 space-y-4" style="background-color: var(--card); border: 1px solid var(--border);">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold" style="color: var(--ink);">台灣空調風管建議靜音風速規範與工程公式</h2>
+        <button id="btn-close-ref" type="button" class="text-xs cursor-pointer" style="color: var(--muted);">收合</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b text-left" style="border-color: var(--border); color: var(--muted);">
+                <th class="py-1.5 pr-3 font-medium">風管區段類型</th>
+                <th class="py-1.5 pr-3 font-medium">理想靜音區間</th>
+                <th class="py-1.5 pr-3 font-medium">偏高警戒上限</th>
+                <th class="py-1.5 font-medium">適用說明</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono-num">
+              <tr class="border-b" style="border-color: var(--border);">
+                <td class="py-1.5 pr-3 font-semibold font-sans">主風管 Main</td>
+                <td class="py-1.5 pr-3" style="color: var(--ok);">5.0 ~ 8.0 m/s</td>
+                <td class="py-1.5 pr-3" style="color: var(--warn);">10.0 m/s</td>
+                <td class="py-1.5 font-sans" style="color: var(--muted);">商辦／醫院／住宅主幹</td>
+              </tr>
+              <tr class="border-b" style="border-color: var(--border);">
+                <td class="py-1.5 pr-3 font-semibold font-sans">支風管 Branch</td>
+                <td class="py-1.5 pr-3" style="color: var(--ok);">3.0 ~ 5.0 m/s</td>
+                <td class="py-1.5 pr-3" style="color: var(--warn);">6.5 m/s</td>
+                <td class="py-1.5 font-sans" style="color: var(--muted);">各房間分歧支風管</td>
+              </tr>
+              <tr class="border-b" style="border-color: var(--border);">
+                <td class="py-1.5 pr-3 font-semibold font-sans">末端風口 Runout</td>
+                <td class="py-1.5 pr-3" style="color: var(--ok);">2.0 ~ 3.5 m/s</td>
+                <td class="py-1.5 pr-3" style="color: var(--warn);">4.5 m/s</td>
+                <td class="py-1.5 font-sans" style="color: var(--muted);">出回風口接管／軟管</td>
+              </tr>
+              <tr>
+                <td class="py-1.5 pr-3 font-semibold font-sans">立管 / 主幹 Riser</td>
+                <td class="py-1.5 pr-3" style="color: var(--ok);">6.0 ~ 10.0 m/s</td>
+                <td class="py-1.5 pr-3" style="color: var(--warn);">12.0 m/s</td>
+                <td class="py-1.5 font-sans" style="color: var(--muted);">機房立管／管道間主幹</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="text-xs space-y-2 leading-relaxed" style="color: var(--muted);">
+          <p class="font-semibold" style="color: var(--ink);">計算公式基準（標準空氣 20°C，ρ = 1.20 kg/m³，鍍鋅鋼板 ε = 0.09 mm）</p>
+          <p><strong style="color: var(--ink);">1. 風量換算：</strong>1 CFM = 1.6990108 CMH，Q (m³/s) = CMH ÷ 3600</p>
+          <p><strong style="color: var(--ink);">2. 矩形斷面積 &amp; 相當圓管：</strong>A = W × H (m²)，De = 1.30 × (W·H)⁰·⁶²⁵ ÷ (W + H)⁰·²⁵（Huebscher 公式）</p>
+          <p><strong style="color: var(--ink);">3. 圓形斷面積 &amp; 管徑：</strong>A = π × (D/2)² (m²)，De = D</p>
+          <p><strong style="color: var(--ink);">4. 風速、動壓與摩擦壓損：</strong>v = Q ÷ A (m/s)，Pv = 0.5 × ρ × v² (Pa)，單位壓損 ΔP/L 依 ASHRAE 等摩擦法（Darcy-Weisbach + Haaland 摩擦係數）計算，商辦設計參考值約 0.8 ~ 1.2 Pa/m。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="space-y-5">
+
+      <!-- Top Calculator Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left: Input Form (7 cols) -->
+        <section class="lg:col-span-7 rounded-xl p-4 sm:p-5 space-y-4" style="background-color: var(--card); border: 1px solid var(--border);">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold" style="color: var(--ink);">單段風管參數輸入</h2>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px]" style="color: var(--muted);">尺寸單位：</span>
+              <div id="dim-unit-group" class="inline-flex gap-1" role="group" aria-label="尺寸單位">
+                <button type="button" data-dim-unit="mm" aria-pressed="true" class="seg-btn px-2 py-0.5 rounded-md text-xs cursor-pointer">mm</button>
+                <button type="button" data-dim-unit="cm" aria-pressed="false" class="seg-btn px-2 py-0.5 rounded-md text-xs cursor-pointer">cm</button>
+                <button type="button" data-dim-unit="in" aria-pressed="false" class="seg-btn px-2 py-0.5 rounded-md text-xs cursor-pointer">英吋</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shape Toggle: Rectangular vs Circular -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-medium" style="color: var(--muted);">風管斷面形狀</span>
+            <div id="shape-group" class="grid grid-cols-2 gap-2" role="group" aria-label="風管斷面形狀">
+              <button type="button" data-shape="rect" aria-pressed="true"
+                class="seg-btn py-2.5 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="rectangle-horizontal" class="w-4 h-4"></i>
+                <span>矩形風管（寬 W × 高 H）</span>
+              </button>
+              <button type="button" data-shape="round" aria-pressed="false"
+                class="seg-btn py-2.5 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="circle" class="w-4 h-4"></i>
+                <span>圓形風管（直徑 ØD）</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Duct Zone Selector -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-medium" style="color: var(--muted);">風管區段類型（決定靜音建議風速基準）</span>
+            <div id="zone-group" class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="group" aria-label="風管區段類型">
+              <button type="button" data-duct-type="main" aria-pressed="true" class="zone-btn py-2 px-2.5 rounded-xl text-left cursor-pointer">
+                <div class="text-xs font-semibold">主風管 Main</div>
+                <div class="font-mono-num text-[11px] opacity-80 mt-0.5">5.0~8.0 m/s</div>
+              </button>
+              <button type="button" data-duct-type="branch" aria-pressed="false" class="zone-btn py-2 px-2.5 rounded-xl text-left cursor-pointer">
+                <div class="text-xs font-semibold">支風管 Branch</div>
+                <div class="font-mono-num text-[11px] opacity-80 mt-0.5">3.0~5.0 m/s</div>
+              </button>
+              <button type="button" data-duct-type="runout" aria-pressed="false" class="zone-btn py-2 px-2.5 rounded-xl text-left cursor-pointer">
+                <div class="text-xs font-semibold">末端風口</div>
+                <div class="font-mono-num text-[11px] opacity-80 mt-0.5">2.0~3.5 m/s</div>
+              </button>
+              <button type="button" data-duct-type="riser" aria-pressed="false" class="zone-btn py-2 px-2.5 rounded-xl text-left cursor-pointer">
+                <div class="text-xs font-semibold">立管 / 主幹</div>
+                <div class="font-mono-num text-[11px] opacity-80 mt-0.5">6.0~10.0 m/s</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Airflow + Unit + Qty -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-6 space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="in-airflow" class="text-xs font-medium" style="color: var(--muted);">單支設計風量</label>
+                <span id="live-airflow-converted" class="font-mono-num text-xs font-medium" style="color: var(--accent);">≈ 2,354 CFM</span>
+              </div>
+              <div class="flex gap-1.5">
+                <input id="in-airflow" type="number" inputmode="decimal" min="0" step="any" value="4000"
+                  class="field-input font-mono-num flex-1 h-11 px-3 rounded-lg text-sm font-semibold" />
+                <div class="grid grid-cols-2 rounded-lg p-1 shrink-0" style="background-color: var(--subtle); border: 1px solid var(--border);">
+                  <button type="button" data-airflow-unit="CMH" aria-pressed="true" class="seg-btn px-2.5 rounded-md text-xs font-mono-num cursor-pointer" style="border: 0;">CMH</button>
+                  <button type="button" data-airflow-unit="CFM" aria-pressed="false" class="seg-btn px-2.5 rounded-md text-xs font-mono-num cursor-pointer" style="border: 0;">CFM</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sm:col-span-2 space-y-1">
+              <label for="in-qty" class="block text-xs font-medium" style="color: var(--muted);">數量 (支)</label>
+              <input id="in-qty" type="number" inputmode="numeric" min="1" step="1" value="1"
+                class="field-input font-mono-num w-full h-11 px-3 rounded-lg text-sm font-semibold" />
+            </div>
+
+            <div class="sm:col-span-4 space-y-1">
+              <label for="in-note" class="block text-xs font-medium" style="color: var(--muted);">段別名稱 / 備註（選填）</label>
+              <input id="in-note" type="text" placeholder="例：1F 辦公區主送風 SA-1"
+                class="field-input w-full h-11 px-3 rounded-lg text-xs" />
+            </div>
+          </div>
+
+          <!-- Dimension Inputs (Rectangular vs Circular) -->
+          <div id="rect-inputs" class="space-y-2">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="in-w" class="block text-xs font-medium mb-1" style="color: var(--muted);">
+                  矩形寬度 W (<span class="dim-unit-lbl">mm</span>)
+                </label>
+                <input id="in-w" type="number" inputmode="decimal" min="0" step="any" value="600"
+                  class="field-input font-mono-num w-full h-11 px-3 rounded-lg text-sm font-semibold" />
+              </div>
+              <div>
+                <label for="in-h" class="block text-xs font-medium mb-1" style="color: var(--muted);">
+                  矩形高度 H (<span class="dim-unit-lbl">mm</span>)
+                </label>
+                <input id="in-h" type="number" inputmode="decimal" min="0" step="any" value="300"
+                  class="field-input font-mono-num w-full h-11 px-3 rounded-lg text-sm font-semibold" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px]" style="color: var(--muted);">常見矩形 (mm)：</span>
+              <button type="button" data-rect-preset="400,250" class="preset-btn font-mono-num text-xs px-2.5 py-1 rounded-lg cursor-pointer">400×250</button>
+              <button type="button" data-rect-preset="600,300" class="preset-btn font-mono-num text-xs px-2.5 py-1 rounded-lg cursor-pointer">600×300</button>
+              <button type="button" data-rect-preset="800,400" class="preset-btn font-mono-num text-xs px-2.5 py-1 rounded-lg cursor-pointer">800×400</button>
+              <button type="button" data-rect-preset="1000,500" class="preset-btn font-mono-num text-xs px-2.5 py-1 rounded-lg cursor-pointer">1000×500</button>
+              <button type="button" data-rect-preset="1200,600" class="preset-btn font-mono-num text-xs px-2.5 py-1 rounded-lg cursor-pointer">1200×600</button>
+            </div>
+          </div>
+
+          <div id="round-inputs" hidden class="space-y-2">
+            <div>
+              <label for="in-d" class="block text-xs font-medium mb-1" style="color: var(--muted);">
+                圓形風管內徑 ØD (<span class="dim-unit-lbl">mm</span>)
+              </label>
+              <input id="in-d" type="number" inputmode="decimal" min="0" step="any" value="400"
+                class="field-input font-mono-num w-full sm:w-1/2 h-11 px-3 rounded-lg text-sm font-semibold" />
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px]" style="color: var(--muted);">常見圓管規格 (mm)：</span>
+              <button type="button" data-round-preset="150" class="preset-btn font-mono-num text-xs px-2.5 py-1 rounded-lg cursor-pointer">Ø150 (6")</button>
+              <button type="button" data-round-preset="200" class="preset-btn font-mono-num text-xs px-2.5 py-1 rounded-lg cursor-pointer">Ø200 (8")</button>
+              <button type="button" data-round-preset="250" class="preset-btn font-mono-num text-xs px-2.5 py-1 rounded-lg cursor-pointer">Ø250 (10")</button>
+              <button type="button" data-round-preset="300" class="preset-btn font-mono-num text-xs px-2.5 py-1 rounded-lg cursor-pointer">Ø300 (12")</button>
+              <button type="button" data-round-preset="350" class="preset-btn font-mono-num text-xs px-2.5 py-1 rounded-lg cursor-pointer">Ø350 (14")</button>
+              <button type="button" data-round-preset="400" class="preset-btn font-mono-num text-xs px-2.5 py-1 rounded-lg cursor-pointer">Ø400 (16")</button>
+              <button type="button" data-round-preset="500" class="preset-btn font-mono-num text-xs px-2.5 py-1 rounded-lg cursor-pointer">Ø500 (20")</button>
+              <button type="button" data-round-preset="600" class="preset-btn font-mono-num text-xs px-2.5 py-1 rounded-lg cursor-pointer">Ø600 (24")</button>
+            </div>
+          </div>
+
+          <!-- Smart Size Suggestion Strip -->
+          <div class="rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs" style="background-color: var(--subtle); border: 1px solid var(--border);">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="wand-sparkles" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+              <span id="size-suggestion-text" style="color: var(--ink-sec);">依目前風量與區段建議尺寸：—</span>
+            </div>
+            <button id="btn-apply-suggest" type="button"
+              class="px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 cursor-pointer"
+              style="background-color: var(--accent-soft); color: var(--accent);">
+              套用建議尺寸
+            </button>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="flex flex-wrap items-center gap-2.5 pt-1 border-t" style="border-color: var(--border);">
+            <button id="btn-add-item" type="button"
+              class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              style="background-color: var(--accent); color: var(--accent-ink);">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span id="btn-add-label">加入累計清單</span>
+            </button>
+            <button id="btn-cancel-edit" type="button" hidden
+              class="px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
+              style="border: 1px solid var(--warn); background-color: var(--warn-soft); color: var(--warn);">
+              取消編輯
+            </button>
+            <button id="btn-copy-single" type="button"
+              class="px-4 py-2.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+              style="background-color: var(--subtle); border: 1px solid var(--border); color: var(--ink);">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>複製單筆結果</span>
+            </button>
+            <button id="btn-reset-input" type="button"
+              class="px-3.5 py-2.5 rounded-xl text-xs font-medium cursor-pointer"
+              style="background-color: var(--subtle); border: 1px solid var(--border); color: var(--muted);">
+              重設
+            </button>
+            <span id="form-action-hint" class="text-[11px] ml-auto hidden sm:inline" style="color: var(--muted);">
+              按 Enter 可快速加入清單
+            </span>
+          </div>
+        </section>
+
+        <!-- Right: Live Calculation Output & Cross-Section SVG (5 cols) -->
+        <section class="lg:col-span-5 rounded-xl p-4 sm:p-5 space-y-4" style="background-color: var(--card); border: 1px solid var(--border);">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold" style="color: var(--ink);">單段即時檢核結果</h2>
+            <span id="live-status-pill" class="px-3 py-1 rounded-full text-xs font-bold shrink-0">靜音建議區間 ✓</span>
+          </div>
+
+          <!-- Primary Velocity Display + Gauge -->
+          <div class="rounded-xl p-4 space-y-3" style="background-color: var(--subtle); border: 1px solid var(--border);">
+            <div class="flex items-end justify-between gap-2">
+              <div>
+                <div class="text-xs" style="color: var(--muted);">風管內計算風速</div>
+                <div class="flex items-baseline gap-1.5 mt-0.5">
+                  <span id="res-velocity" class="font-mono-num text-4xl font-bold tracking-tight">6.17</span>
+                  <span class="font-mono-num text-sm font-semibold" style="color: var(--muted);">m/s</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px]" style="color: var(--muted);">預估摩擦壓損</div>
+                <div class="font-mono-num text-lg font-bold" id="res-friction" style="color: var(--ink);">0.99 <span class="text-xs font-medium" style="color: var(--muted);">Pa/m</span></div>
+              </div>
+            </div>
+
+            <!-- Velocity Meter -->
+            <div class="pt-1 space-y-1.5">
+              <div class="relative">
+                <div class="velocity-meter-track"></div>
+                <div id="res-meter-marker" class="velocity-meter-marker" style="left: 40%;"></div>
+              </div>
+              <div id="res-scale-labels" class="flex justify-between font-mono-num text-[11px]" style="color: var(--muted);">
+                <span>0</span><span>5.0</span><span>8.0</span><span>10.0+ m/s</span>
+              </div>
+            </div>
+
+            <p id="res-advice" class="text-xs leading-relaxed" style="color: var(--ink-sec);">—</p>
+          </div>
+
+          <!-- 4 Engineering Metrics -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 text-xs">
+            <div class="rounded-xl p-2.5" style="background-color: var(--subtle); border: 1px solid var(--border);">
+              <div style="color: var(--muted);">斷面積 A</div>
+              <div id="res-area" class="font-mono-num text-sm font-bold mt-0.5">0.180 m²</div>
+            </div>
+            <div class="rounded-xl p-2.5" style="background-color: var(--subtle); border: 1px solid var(--border);">
+              <div style="color: var(--muted);">相當圓管 De</div>
+              <div id="res-de" class="font-mono-num text-sm font-bold mt-0.5">459 mm</div>
+            </div>
+            <div class="rounded-xl p-2.5" style="background-color: var(--subtle); border: 1px solid var(--border);">
+              <div style="color: var(--muted);">動壓 Pv</div>
+              <div id="res-pv" class="font-mono-num text-sm font-bold mt-0.5">22.9 Pa</div>
+            </div>
+            <div class="rounded-xl p-2.5" style="background-color: var(--subtle); border: 1px solid var(--border);">
+              <div style="color: var(--muted);">長寬比 W:H</div>
+              <div id="res-ratio" class="font-mono-num text-sm font-bold mt-0.5">2.0 : 1</div>
+            </div>
+          </div>
+
+          <div id="res-ratio-warning" hidden class="rounded-xl px-3 py-2 text-xs flex items-center gap-2" style="background-color: var(--warn-soft); color: var(--warn);">
+            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+            <span>矩形長寬比超過 4:1，摩擦阻力與鐵皮耗量偏高，建議適度加大高度 H 或改用多支並聯。</span>
+          </div>
+
+          <!-- Live Cross-Section SVG Blueprint (Rectangular or Circular) -->
+          <div class="rounded-xl p-3" style="background-color: var(--subtle); border: 1px solid var(--border);">
+            <div class="flex items-center justify-between text-xs mb-1.5" style="color: var(--muted);">
+              <span id="svg-title">矩形風管斷面示意</span>
+              <span id="svg-dim-summary" class="font-mono-num font-semibold" style="color: var(--ink);">600 × 300 mm</span>
+            </div>
+            <svg id="duct-svg" viewBox="0 0 360 144" class="w-full h-36 block" role="img" aria-label="風管斷面尺寸示意圖"></svg>
+          </div>
+        </section>
+      </div>
+
+      <!-- Aggregated Project List & Excel Import/Export Section -->
+      <section class="rounded-xl p-4 sm:p-5 space-y-4" style="background-color: var(--card); border: 1px solid var(--border);">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold" style="color: var(--ink);">工程風量與風速檢核累計清單</h2>
+            <p class="text-xs mt-0.5" style="color: var(--muted);">
+              累計多段矩形／圓形風管自動加總全案風量，並支援匯出／匯入 Excel（.xlsx / .csv）與 JSON 專案檔
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-toggle-import" type="button" aria-expanded="false" aria-controls="import-panel"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              style="background-color: var(--accent); color: var(--accent-ink);">
+              <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
+              <span>匯入 Excel / CSV</span>
+            </button>
+            <button id="btn-export-xlsx" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              style="background-color: var(--ok-soft); border: 1px solid var(--ok); color: var(--ok);">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+              <span>匯出 Excel (.xlsx)</span>
+            </button>
+            <button id="btn-export-csv" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+              style="background-color: var(--subtle); border: 1px solid var(--border); color: var(--ink);">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>匯出 CSV</span>
+            </button>
+            <button id="btn-export-json" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+              style="background-color: var(--subtle); border: 1px solid var(--border); color: var(--ink);">
+              <i data-lucide="file-json" class="w-3.5 h-3.5"></i>
+              <span>專案檔 (.json)</span>
+            </button>
+            <button id="btn-copy-summary" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+              style="background-color: var(--subtle); border: 1px solid var(--border); color: var(--ink);">
+              <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+              <span>複製摘要</span>
+            </button>
+            <button id="btn-clear-list" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
+              style="background-color: var(--subtle); border: 1px solid var(--border); color: var(--danger);">
+              清空清單
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Excel / CSV / JSON Import Panel -->
+        <div id="import-panel" hidden class="rounded-xl p-4 space-y-3.5" style="background-color: var(--subtle); border: 1px solid var(--border);">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border);">
+            <div>
+              <h3 class="text-xs font-semibold" style="color: var(--ink);">
+                匯入風量風速清單（支援 Excel .xlsx / .xls、CSV、JSON 專案檔，或直接從 Excel 複製貼上）
+              </h3>
+              <p class="text-xs mt-0.5" style="color: var(--muted);">
+                同時辨識矩形（寬×高）與圓形（管徑 ØD）欄位，並自動相容 UTF-8 與台灣 Excel Big5 編碼 CSV
+              </p>
+            </div>
+            <button id="btn-close-import" type="button" class="text-xs cursor-pointer" style="color: var(--muted);">收合</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 text-xs">
+            <span class="font-medium" style="color: var(--muted);">匯入方式：</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="import-mode" value="replace" checked style="accent-color: var(--accent);" />
+              <span>覆蓋目前清單</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="import-mode" value="append" style="accent-color: var(--accent);" />
+              <span>附加至目前清單</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Method 1: File Upload / Drag & Drop -->
+            <div id="import-dropzone"
+              class="rounded-xl border border-dashed p-4 flex flex-col items-center justify-center text-center gap-2.5 transition-colors"
+              style="border-color: var(--border); background-color: var(--card);">
+              <i data-lucide="upload-cloud" class="w-6 h-6" style="color: var(--accent);"></i>
+              <div class="text-xs font-semibold" style="color: var(--ink);">方式一：選擇或拖曳檔案（.xlsx / .xls / .csv / .json）</div>
+              <p class="text-xs" style="color: var(--muted);">把之前匯出的 Excel 估表或範本拖曳到這裡，匯入後可直接在清單編輯</p>
+              <input id="in-import-file" type="file" accept=".xlsx,.xls,.csv,.json,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/json" class="hidden" />
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button id="btn-pick-file" type="button"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer"
+                  style="background-color: var(--accent); color: var(--accent-ink);">
+                  選擇 Excel / CSV / JSON 檔案
+                </button>
+                <button id="btn-download-template" type="button"
+                  class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
+                  style="background-color: var(--subtle); border: 1px solid var(--border); color: var(--ink);">
+                  下載 Excel 匯入範本 (.xlsx)
+                </button>
+              </div>
+            </div>
+
+            <!-- Method 2: Direct Paste from Excel -->
+            <div class="rounded-xl p-3.5 flex flex-col gap-2" style="background-color: var(--card); border: 1px solid var(--border);">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold" style="color: var(--ink);">方式二：直接從 Excel 複製貼上</span>
+                <span class="text-[11px]" style="color: var(--muted);">支援矩形 W×H 或圓形 ØD</span>
+              </div>
+              <textarea id="in-paste-text" rows="4"
+                placeholder="可直接從 Excel 選取欄位複製貼上，例：&#10;1F主送風管&#9;主風管&#9;矩形&#9;4500&#9;CMH&#9;700&#9;350&#9;&#9;mm&#9;1&#10;會議室圓支管&#9;支風管&#9;圓形&#9;1100&#9;CMH&#9;&#9;&#9;300&#9;mm&#9;2"
+                class="field-input w-full px-2.5 py-2 rounded-lg text-xs font-mono-num resize-y"></textarea>
+              <div class="flex items-center justify-end gap-2">
+                <button id="btn-clear-paste" type="button" class="px-2.5 py-1 rounded-lg text-xs cursor-pointer" style="color: var(--muted);">清除</button>
+                <button id="btn-import-paste" type="button"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer"
+                  style="background-color: var(--accent); color: var(--accent-ink);">
+                  解析並匯入貼上資料
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary KPI Cards -->
+        <div id="summary-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Quick Filter Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div id="shape-filter-group" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="篩選風管形狀">
+            <span style="color: var(--muted);">篩選：</span>
+            <button type="button" data-filter="all" aria-pressed="true" class="seg-btn px-2.5 py-1 rounded-lg text-xs cursor-pointer">全部</button>
+            <button type="button" data-filter="rect" aria-pressed="false" class="seg-btn px-2.5 py-1 rounded-lg text-xs cursor-pointer">僅矩形</button>
+            <button type="button" data-filter="round" aria-pressed="false" class="seg-btn px-2.5 py-1 rounded-lg text-xs cursor-pointer">僅圓形</button>
+            <button type="button" data-filter="alert" aria-pressed="false" class="seg-btn px-2.5 py-1 rounded-lg text-xs cursor-pointer">僅偏高／超標</button>
+          </div>
+          <span id="filter-count-hint" class="font-mono-num" style="color: var(--muted);">共 0 筆</span>
+        </div>
+
+        <!-- Responsive Data Table (Modern Web Guidance `responsive-table`) -->
+        <div tabindex="0" role="region" aria-labelledby="schedule-caption" class="table-wrapper">
+          <table class="schedule-table">
+            <caption id="schedule-caption">風管風量累計與靜音風速檢核明細表（點擊「編輯」可載回上方修改）</caption>
+            <thead>
+              <tr>
+                <th scope="col"># / 段別名稱</th>
+                <th scope="col">區段 / 形狀</th>
+                <th scope="col" class="text-right">單支風量</th>
+                <th scope="col">風管尺寸</th>
+                <th scope="col" class="text-right">數量</th>
+                <th scope="col" class="text-right">小計風量</th>
+                <th scope="col" class="text-right">風速 / 判讀</th>
+                <th scope="col" class="text-right">De / 壓損</th>
+                <th scope="col" class="text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-tbody" class="font-mono-num">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pt-3 border-t text-xs flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border); color: var(--muted);">
+      <span>© 呈安工程｜空調風量與風管風速計算器</span>
+      <span class="font-mono-num">LocalStorage 自動儲存 · Excel (.xlsx / .csv) 雙向匯入匯出</span>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="toast px-3.5 py-2 rounded-xl text-xs font-semibold shadow-lg"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "chengan_airflow_calc_v1";
+      const THEME_STORAGE_KEY = "color-scheme";
+      const CFM_TO_CMH = 1.6990108;
+      const AIR_RHO = 1.2; // kg/m^3 at 20C
+      const AIR_NU = 1.51e-5; // m^2/s
+      const DUCT_ROUGHNESS_M = 0.00009; // 0.09 mm galvanized steel
+
+      const STANDARD_ROUND_MM = [100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 900, 1000, 1100, 1200];
+
+      const DUCT_ZONES = {
+        main:   { label: "主風管",   short: "主風管",   low: 5.0, idealMax: 8.0,  warnMax: 10.0, scaleMax: 12.5, marks: ["0", "5.0", "8.0", "10.0+ m/s"] },
+        branch: { label: "支風管",   short: "支風管",   low: 3.0, idealMax: 5.0,  warnMax: 6.5,  scaleMax: 8.5,  marks: ["0", "3.0", "5.0", "6.5+ m/s"] },
+        runout: { label: "末端風口", short: "末端風口", low: 2.0, idealMax: 3.5,  warnMax: 4.5,  scaleMax: 6.5,  marks: ["0", "2.0", "3.5", "4.5+ m/s"] },
+        riser:  { label: "立管主幹", short: "立管主幹", low: 6.0, idealMax: 10.0, warnMax: 12.0, scaleMax: 15.0, marks: ["0", "6.0", "10.0", "12.0+ m/s"] }
+      };
+
+      const DIM_UNIT_LABELS = { mm: "mm", cm: "cm", in: "英吋" };
+
+      // App state
+      let state = {
+        shape: "rect",       // "rect" | "round"
+        ductType: "main",    // "main" | "branch" | "runout" | "riser"
+        airflowUnit: "CMH",  // "CMH" | "CFM"
+        dimUnit: "mm",       // "mm" | "cm" | "in"
+        filter: "all",       // "all" | "rect" | "round" | "alert"
+        items: []
+      };
+
+      let editingId = null;
+      let lastSuggestion = null;
+      let lastSingleSummary = "";
+      let toastTimer = null;
+
+      // DOM refs
+      const el = {
+        inAirflow: document.getElementById("in-airflow"),
+        inQty: document.getElementById("in-qty"),
+        inNote: document.getElementById("in-note"),
+        inW: document.getElementById("in-w"),
+        inH: document.getElementById("in-h"),
+        inD: document.getElementById("in-d"),
+        rectInputs: document.getElementById("rect-inputs"),
+        roundInputs: document.getElementById("round-inputs"),
+        liveAirflowConverted: document.getElementById("live-airflow-converted"),
+        sizeSuggestionText: document.getElementById("size-suggestion-text"),
+        btnApplySuggest: document.getElementById("btn-apply-suggest"),
+        btnAddItem: document.getElementById("btn-add-item"),
+        btnAddLabel: document.getElementById("btn-add-label"),
+        btnCancelEdit: document.getElementById("btn-cancel-edit"),
+        btnCopySingle: document.getElementById("btn-copy-single"),
+        btnResetInput: document.getElementById("btn-reset-input"),
+        formActionHint: document.getElementById("form-action-hint"),
+
+        liveStatusPill: document.getElementById("live-status-pill"),
+        resVelocity: document.getElementById("res-velocity"),
+        resFriction: document.getElementById("res-friction"),
+        resMeterMarker: document.getElementById("res-meter-marker"),
+        resScaleLabels: document.getElementById("res-scale-labels"),
+        resAdvice: document.getElementById("res-advice"),
+        resArea: document.getElementById("res-area"),
+        resDe: document.getElementById("res-de"),
+        resPv: document.getElementById("res-pv"),
+        resRatio: document.getElementById("res-ratio"),
+        resRatioWarning: document.getElementById("res-ratio-warning"),
+        svgTitle: document.getElementById("svg-title"),
+        svgDimSummary: document.getElementById("svg-dim-summary"),
+        ductSvg: document.getElementById("duct-svg"),
+
+        summaryGrid: document.getElementById("summary-grid"),
+        scheduleTbody: document.getElementById("schedule-tbody"),
+        filterCountHint: document.getElementById("filter-count-hint"),
+
+        refPanel: document.getElementById("ref-panel"),
+        btnToggleRef: document.getElementById("btn-toggle-ref"),
+        btnCloseRef: document.getElementById("btn-close-ref"),
+        btnLoadSample: document.getElementById("btn-load-sample"),
+
+        importPanel: document.getElementById("import-panel"),
+        btnToggleImport: document.getElementById("btn-toggle-import"),
+        btnCloseImport: document.getElementById("btn-close-import"),
+        importDropzone: document.getElementById("import-dropzone"),
+        inImportFile: document.getElementById("in-import-file"),
+        btnPickFile: document.getElementById("btn-pick-file"),
+        btnDownloadTemplate: document.getElementById("btn-download-template"),
+        inPasteText: document.getElementById("in-paste-text"),
+        btnClearPaste: document.getElementById("btn-clear-paste"),
+        btnImportPaste: document.getElementById("btn-import-paste"),
+
+        btnExportXlsx: document.getElementById("btn-export-xlsx"),
+        btnExportCsv: document.getElementById("btn-export-csv"),
+        btnExportJson: document.getElementById("btn-export-json"),
+        btnCopySummary: document.getElementById("btn-copy-summary"),
+        btnClearList: document.getElementById("btn-clear-list"),
+
+        toast: document.getElementById("toast")
+      };
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.lucide.createIcons();
+        }
+      }
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2600);
+      }
+
+      function escapeHtml(text) {
+        return String(text ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      function fmt(num, digits = 2) {
+        if (!Number.isFinite(num)) return "—";
+        return num.toLocaleString("zh-TW", {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits
+        });
+      }
+
+      function fmtInt(num) {
+        if (!Number.isFinite(num)) return "—";
+        return Math.round(num).toLocaleString("zh-TW");
+      }
+
+      /* ----------------------------------------------------------------------
+       * 1. Dark Mode Toggle (Modern Web Guidance `dark-mode-toggle`)
+       * ---------------------------------------------------------------------- */
+      const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+      const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getStoredScheme() {
+        try {
+          const val = localStorage.getItem(THEME_STORAGE_KEY);
+          return val === "light" || val === "dark" ? val : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function applyColorScheme(val) {
+        if (colorSchemeMeta) {
+          colorSchemeMeta.content = val ?? "light dark";
+        }
+      }
+
+      function toggleTheme() {
+        const system = systemDarkQuery.matches ? "dark" : "light";
+        const current = getStoredScheme() ?? system;
+        const target = current === "dark" ? "light" : "dark";
+        if (target === system) {
+          try { localStorage.removeItem(THEME_STORAGE_KEY); } catch {}
+          applyColorScheme(null);
+        } else {
+          try { localStorage.setItem(THEME_STORAGE_KEY, target); } catch {}
+          applyColorScheme(target);
+        }
+      }
+
+      for (const btn of document.querySelectorAll("[data-theme-toggle]")) {
+        btn.addEventListener("click", toggleTheme);
+      }
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === THEME_STORAGE_KEY) {
+          applyColorScheme(getStoredScheme());
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+       * 2. Engineering Calculation Core (Rectangular & Circular Ducts)
+       * ---------------------------------------------------------------------- */
+      function toMm(val, unit) {
+        const n = Number(val);
+        if (!(n > 0)) return 0;
+        if (unit === "cm") return n * 10;
+        if (unit === "in") return n * 25.4;
+        return n;
+      }
+
+      function fromMm(mm, unit) {
+        if (unit === "cm") return Number((mm / 10).toFixed(1));
+        if (unit === "in") return Number((mm / 25.4).toFixed(1));
+        return Math.round(mm);
+      }
+
+      function calcFrictionPaPerM(qM3s, deMm) {
+        if (!(qM3s > 0 && deMm > 0)) return 0;
+        const dM = deMm / 1000;
+        const areaEq = Math.PI * Math.pow(dM / 2, 2);
+        const vEq = qM3s / areaEq;
+        const re = (vEq * dM) / AIR_NU;
+        if (!(re > 0)) return 0;
+        let f;
+        if (re < 2300) {
+          f = 64 / re;
+        } else {
+          // Haaland explicit Colebrook-White approximation
+          const term = Math.pow((DUCT_ROUGHNESS_M / dM) / 3.7, 1.11) + 6.9 / re;
+          f = Math.pow(-1.8 * Math.log10(term), -2);
+        }
+        return f * (1 / dM) * (0.5 * AIR_RHO * vEq * vEq);
+      }
+
+      function evaluateItem(item) {
+        const shape = item.shape === "round" ? "round" : "rect";
+        const ductType = DUCT_ZONES[item.ductType] ? item.ductType : "main";
+        const zone = DUCT_ZONES[ductType];
+        const airflowUnit = item.airflowUnit === "CFM" ? "CFM" : "CMH";
+        const dimUnit = DIM_UNIT_LABELS[item.dimUnit] ? item.dimUnit : "mm";
+        const qty = Math.max(1, Math.floor(Number(item.qty) || 1));
+
+        const rawQ = Number(item.airflow);
+        const cmh = airflowUnit === "CMH" ? rawQ : rawQ * CFM_TO_CMH;
+        const cfm = airflowUnit === "CFM" ? rawQ : rawQ / CFM_TO_CMH;
+        const qM3s = cmh > 0 ? cmh / 3600 : 0;
+
+        let wMm = 0, hMm = 0, dMm = 0, areaM2 = 0, deMm = 0, ratio = null;
+        if (shape === "round") {
+          dMm = toMm(item.d, dimUnit);
+          if (dMm > 0) {
+            areaM2 = Math.PI * Math.pow(dMm / 2000, 2);
+            deMm = dMm;
+          }
+        } else {
+          wMm = toMm(item.w, dimUnit);
+          hMm = toMm(item.h, dimUnit);
+          if (wMm > 0 && hMm > 0) {
+            areaM2 = (wMm / 1000) * (hMm / 1000);
+            deMm = (1.3 * Math.pow(wMm * hMm, 0.625)) / Math.pow(wMm + hMm, 0.25);
+            ratio = Math.max(wMm, hMm) / Math.min(wMm, hMm);
+          }
+        }
+
+        const valid = qM3s > 0 && areaM2 > 0;
+        const velocity = valid ? qM3s / areaM2 : 0;
+        const pvPa = valid ? 0.5 * AIR_RHO * velocity * velocity : 0;
+        const frictionPaM = valid ? calcFrictionPaPerM(qM3s, deMm) : 0;
+
+        let statusCode = "idle";
+        let statusText = "等待輸入";
+        let statusShort = "—";
+        let colorVar = "var(--muted)";
+        let bgVar = "var(--subtle)";
+        let advice = "請輸入大於 0 的風量與風管尺寸。";
+
+        if (valid) {
+          if (velocity < zone.low) {
+            statusCode = "low";
+            statusText = "風速偏低（管徑寬裕）";
+            statusShort = "偏低";
+            colorVar = "var(--accent)";
+            bgVar = "var(--accent-soft)";
+            advice = `低於${zone.label}建議下限（${zone.low.toFixed(1)} m/s），極靜音但斷面偏大，可視空間與成本適度縮管。`;
+          } else if (velocity <= zone.idealMax) {
+            statusCode = "ok";
+            statusText = "靜音建議區間 ✓";
+            statusShort = "靜音理想";
+            colorVar = "var(--ok)";
+            bgVar = "var(--ok-soft)";
+            advice = `落於${zone.label}理想靜音區間（${zone.low.toFixed(1)}–${zone.idealMax.toFixed(1)} m/s），兼顧低壓損與靜音表現。`;
+          } else if (velocity <= zone.warnMax) {
+            statusCode = "warn";
+            statusText = "風速偏高（注意噪音）";
+            statusShort = "偏高注意";
+            colorVar = "var(--warn)";
+            bgVar = "var(--warn-soft)";
+            advice = `高於${zone.label}靜音上限（${zone.idealMax.toFixed(1)} m/s），商辦或住宅區域建議加大斷面避免風切聲。`;
+          } else {
+            statusCode = "danger";
+            statusText = "風速超標（高噪高壓損）";
+            statusShort = "超標警示";
+            colorVar = "var(--danger)";
+            bgVar = "var(--danger-soft)";
+            advice = `明顯超過${zone.label}警戒上限（>${zone.warnMax.toFixed(1)} m/s），易產生強烈氣流噪音與高壓損，建議重新選管。`;
+          }
+        }
+
+        let meterPct = 0;
+        if (valid) {
+          if (velocity <= zone.low) {
+            meterPct = (velocity / zone.low) * 22;
+          } else if (velocity <= zone.idealMax) {
+            meterPct = 22 + ((velocity - zone.low) / (zone.idealMax - zone.low)) * 36;
+          } else if (velocity <= zone.warnMax) {
+            meterPct = 58 + ((velocity - zone.idealMax) / (zone.warnMax - zone.idealMax)) * 20;
+          } else {
+            meterPct = 78 + Math.min((velocity - zone.warnMax) / (zone.scaleMax - zone.warnMax), 1) * 20;
+          }
+          meterPct = Math.max(2, Math.min(98, meterPct));
+        }
+
+        const totalCmh = cmh * qty;
+        const totalCfm = cfm * qty;
+        const dimLabel = shape === "round"
+          ? `Ø${item.d} ${DIM_UNIT_LABELS[dimUnit]}`
+          : `${item.w} × ${item.h} ${DIM_UNIT_LABELS[dimUnit]}`;
+
+        return {
+          valid,
+          shape,
+          ductType,
+          zone,
+          airflowUnit,
+          dimUnit,
+          qty,
+          cmh,
+          cfm,
+          totalCmh,
+          totalCfm,
+          wMm,
+          hMm,
+          dMm,
+          areaM2,
+          deMm,
+          ratio,
+          velocity,
+          pvPa,
+          frictionPaM,
+          statusCode,
+          statusText,
+          statusShort,
+          colorVar,
+          bgVar,
+          advice,
+          meterPct,
+          dimLabel
+        };
+      }
+
+      function computeSizeSuggestion(cmh, ductType) {
+        if (!(cmh > 0)) return null;
+        const zone = DUCT_ZONES[ductType] ?? DUCT_ZONES.main;
+        const qM3s = cmh / 3600;
+        const targetV = (zone.low + zone.idealMax) / 2;
+        const reqArea = qM3s / targetV;
+
+        // Nearest standard circular diameter keeping velocity <= idealMax
+        const minRoundMm = Math.sqrt((4 * (qM3s / zone.idealMax)) / Math.PI) * 1000;
+        const targetRoundMm = Math.sqrt((4 * reqArea) / Math.PI) * 1000;
+        let roundMm = STANDARD_ROUND_MM.find((d) => d >= targetRoundMm) ?? Math.ceil(targetRoundMm / 50) * 50;
+        if (roundMm < minRoundMm) {
+          roundMm = STANDARD_ROUND_MM.find((d) => d >= minRoundMm) ?? Math.ceil(minRoundMm / 50) * 50;
+        }
+
+        // Recommended rectangular (approx 2:1 aspect ratio, rounded to 50mm)
+        const hRaw = Math.sqrt(reqArea / 2) * 1000;
+        const hMm = Math.max(150, Math.round(hRaw / 50) * 50);
+        const wRaw = (reqArea / (hMm / 1000)) * 1000;
+        const wMm = Math.max(hMm, Math.ceil(wRaw / 50) * 50);
+
+        return { roundMm, wMm, hMm };
+      }
+
+      /* ----------------------------------------------------------------------
+       * 3. Live Cross-Section SVG Blueprint (Rectangular & Circular)
+       * ---------------------------------------------------------------------- */
+      function renderCrossSectionSvg(calc) {
+        const svg = el.ductSvg;
+        if (calc.shape === "round") {
+          el.svgTitle.textContent = "圓形風管斷面示意（ØD）";
+          el.svgDimSummary.textContent = calc.valid
+            ? `${calc.dimLabel} · 斷面 ${calc.areaM2.toFixed(3)} m²`
+            : "請輸入圓管直徑";
+
+          const r = 46;
+          const cx = 180;
+          const cy = 74;
+          const strokeColor = calc.valid ? calc.colorVar : "var(--muted)";
+          const vLabel = calc.valid ? `${calc.velocity.toFixed(2)} m/s` : "—";
+          const dLabel = calc.dMm > 0 ? `Ø${Math.round(calc.dMm)} mm` : "ØD";
+
+          svg.innerHTML = `
+            <defs>
+              <pattern id="grid-bg" width="16" height="16" patternUnits="userSpaceOnUse">
+                <path d="M 16 0 L 0 0 0 16" fill="none" stroke="var(--border)" stroke-width="0.5" opacity="0.45"/>
+              </pattern>
+            </defs>
+            <rect x="0" y="0" width="360" height="144" fill="url(#grid-bg)" rx="8"/>
+            <line x1="${cx - r - 20}" y1="${cy}" x2="${cx + r + 20}" y2="${cy}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 3" opacity="0.6"/>
+            <line x1="${cx}" y1="${cy - r - 14}" x2="${cx}" y2="${cy + r + 14}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 3" opacity="0.6"/>
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--accent-soft)" stroke="${strokeColor}" stroke-width="3"/>
+            <circle cx="${cx}" cy="${cy}" r="${r - 5}" fill="none" stroke="${strokeColor}" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
+            <line x1="${cx - r}" y1="${cy + r + 14}" x2="${cx + r}" y2="${cy + r + 14}" stroke="var(--ink)" stroke-width="1.2"/>
+            <line x1="${cx - r}" y1="${cy + r + 8}" x2="${cx - r}" y2="${cy + r + 19}" stroke="var(--ink)" stroke-width="1.2"/>
+            <line x1="${cx + r}" y1="${cy + r + 8}" x2="${cx + r}" y2="${cy + r + 19}" stroke="var(--ink)" stroke-width="1.2"/>
+            <text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="${strokeColor}" font-size="14" font-weight="700" font-family="JetBrains Mono, monospace">${escapeHtml(vLabel)}</text>
+            <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="JetBrains Mono, monospace">${escapeHtml(dLabel)}</text>
+            <text x="${cx + r + 26}" y="${cy + 4}" text-anchor="start" fill="var(--ink)" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">${escapeHtml(calc.dimLabel)}</text>
+          `;
+        } else {
+          el.svgTitle.textContent = "矩形風管斷面示意（W × H）";
+          el.svgDimSummary.textContent = calc.valid
+            ? `${calc.dimLabel} · De ${Math.round(calc.deMm)} mm`
+            : "請輸入矩形寬高";
+
+          const maxW = 160;
+          const maxH = 82;
+          const aspect = calc.wMm > 0 && calc.hMm > 0 ? calc.wMm / calc.hMm : 2;
+          let rw, rh;
+          if (aspect >= maxW / maxH) {
+            rw = maxW;
+            rh = Math.max(26, maxW / aspect);
+          } else {
+            rh = maxH;
+            rw = Math.max(36, maxH * aspect);
+          }
+          const x = (360 - rw) / 2;
+          const y = (126 - rh) / 2 + 4;
+          const strokeColor = calc.valid ? calc.colorVar : "var(--muted)";
+          const vLabel = calc.valid ? `${calc.velocity.toFixed(2)} m/s` : "—";
+          const wText = calc.wMm > 0 ? `W = ${Math.round(calc.wMm)} mm` : "W";
+          const hText = calc.hMm > 0 ? `H = ${Math.round(calc.hMm)}` : "H";
+
+          svg.innerHTML = `
+            <defs>
+              <pattern id="grid-bg-rect" width="16" height="16" patternUnits="userSpaceOnUse">
+                <path d="M 16 0 L 0 0 0 16" fill="none" stroke="var(--border)" stroke-width="0.5" opacity="0.45"/>
+              </pattern>
+            </defs>
+            <rect x="0" y="0" width="360" height="144" fill="url(#grid-bg-rect)" rx="8"/>
+            <rect x="${x}" y="${y}" width="${rw}" height="${rh}" rx="4" fill="var(--accent-soft)" stroke="${strokeColor}" stroke-width="3"/>
+            <line x1="${x}" y1="${y + rh + 14}" x2="${x + rw}" y2="${y + rh + 14}" stroke="var(--ink)" stroke-width="1.2"/>
+            <line x1="${x}" y1="${y + rh + 9}" x2="${x}" y2="${y + rh + 19}" stroke="var(--ink)" stroke-width="1.2"/>
+            <line x1="${x + rw}" y1="${y + rh + 9}" x2="${x + rw}" y2="${y + rh + 19}" stroke="var(--ink)" stroke-width="1.2"/>
+            <text x="180" y="${y + rh + 27}" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">${escapeHtml(wText)}</text>
+            <line x1="${x + rw + 14}" y1="${y}" x2="${x + rw + 14}" y2="${y + rh}" stroke="var(--ink)" stroke-width="1.2"/>
+            <line x1="${x + rw + 9}" y1="${y}" x2="${x + rw + 19}" y2="${y}" stroke="var(--ink)" stroke-width="1.2"/>
+            <line x1="${x + rw + 9}" y1="${y + rh}" x2="${x + rw + 19}" y2="${y + rh}" stroke="var(--ink)" stroke-width="1.2"/>
+            <text x="${x + rw + 22}" y="${y + rh / 2 + 4}" text-anchor="start" fill="var(--ink)" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">${escapeHtml(hText)}</text>
+            <text x="180" y="${y + rh / 2 + 5}" text-anchor="middle" fill="${strokeColor}" font-size="14" font-weight="700" font-family="JetBrains Mono, monospace">${escapeHtml(vLabel)}</text>
+          `;
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+       * 4. UI Synchronization & Rendering
+       * ---------------------------------------------------------------------- */
+      function getCurrentDraft() {
+        return {
+          shape: state.shape,
+          ductType: state.ductType,
+          airflow: Number(el.inAirflow.value),
+          airflowUnit: state.airflowUnit,
+          w: Number(el.inW.value),
+          h: Number(el.inH.value),
+          d: Number(el.inD.value),
+          dimUnit: state.dimUnit,
+          qty: Math.max(1, Math.floor(Number(el.inQty.value) || 1)),
+          note: el.inNote.value.trim()
+        };
+      }
+
+      function syncControls() {
+        for (const btn of document.querySelectorAll("[data-shape]")) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.shape === state.shape));
+        }
+        el.rectInputs.hidden = state.shape !== "rect";
+        el.roundInputs.hidden = state.shape !== "round";
+
+        for (const btn of document.querySelectorAll("[data-duct-type]")) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.ductType === state.ductType));
+        }
+        for (const btn of document.querySelectorAll("[data-airflow-unit]")) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.airflowUnit === state.airflowUnit));
+        }
+        for (const btn of document.querySelectorAll("[data-dim-unit]")) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.dimUnit === state.dimUnit));
+        }
+        for (const lbl of document.querySelectorAll(".dim-unit-lbl")) {
+          lbl.textContent = DIM_UNIT_LABELS[state.dimUnit];
+        }
+        for (const btn of document.querySelectorAll("[data-filter]")) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.filter === state.filter));
+        }
+      }
+
+      function renderLivePreview() {
+        const draft = getCurrentDraft();
+        const calc = evaluateItem(draft);
+
+        // Converted airflow hint
+        if (calc.cmh > 0) {
+          el.liveAirflowConverted.textContent =
+            state.airflowUnit === "CMH"
+              ? `≈ ${fmtInt(calc.cfm)} CFM`
+              : `≈ ${fmtInt(calc.cmh)} CMH`;
+        } else {
+          el.liveAirflowConverted.textContent = "請輸入大於 0 的風量";
+        }
+
+        // Scale labels
+        el.resScaleLabels.innerHTML = calc.zone.marks.map((m) => `<span>${m}</span>`).join("");
+
+        // Suggestion
+        lastSuggestion = computeSizeSuggestion(calc.cmh, state.ductType);
+        if (lastSuggestion) {
+          el.sizeSuggestionText.textContent =
+            state.shape === "round"
+              ? `依 ${calc.zone.label} 建議圓管：Ø${lastSuggestion.roundMm} mm（矩形參考 ${lastSuggestion.wMm}×${lastSuggestion.hMm} mm）`
+              : `依 ${calc.zone.label} 建議矩形：${lastSuggestion.wMm}×${lastSuggestion.hMm} mm（圓管參考 Ø${lastSuggestion.roundMm} mm）`;
+          el.btnApplySuggest.disabled = false;
+        } else {
+          el.sizeSuggestionText.textContent = "輸入風量後自動推薦建議尺寸";
+          el.btnApplySuggest.disabled = true;
+        }
+
+        el.liveStatusPill.textContent = calc.statusText;
+        el.liveStatusPill.style.color = calc.colorVar;
+        el.liveStatusPill.style.backgroundColor = calc.bgVar;
+        el.resAdvice.textContent = calc.advice;
+
+        if (!calc.valid) {
+          el.resVelocity.textContent = "—";
+          el.resVelocity.style.color = "var(--muted)";
+          el.resFriction.innerHTML = `— <span class="text-xs font-medium" style="color: var(--muted);">Pa/m</span>`;
+          el.resArea.textContent = "—";
+          el.resDe.textContent = "—";
+          el.resPv.textContent = "—";
+          el.resRatio.textContent = "—";
+          el.resRatioWarning.hidden = true;
+          el.resMeterMarker.style.left = "2%";
+          lastSingleSummary = "";
+          renderCrossSectionSvg(calc);
+          return;
+        }
+
+        el.resVelocity.textContent = calc.velocity.toFixed(2);
+        el.resVelocity.style.color = calc.colorVar;
+        el.resFriction.innerHTML = `${calc.frictionPaM.toFixed(2)} <span class="text-xs font-medium" style="color: var(--muted);">Pa/m</span>`;
+        el.resArea.textContent = `${calc.areaM2.toFixed(3)} m²`;
+        el.resDe.textContent = `${Math.round(calc.deMm)} mm`;
+        el.resPv.textContent = `${calc.pvPa.toFixed(1)} Pa`;
+        el.resRatio.textContent = calc.shape === "round" ? "1.0 : 1（圓形）" : `${calc.ratio.toFixed(1)} : 1`;
+        el.resRatioWarning.hidden = !(calc.shape === "rect" && calc.ratio > 4.0);
+        el.resMeterMarker.style.left = `${calc.meterPct.toFixed(1)}%`;
+
+        lastSingleSummary = [
+          `【呈安工程｜風管風速檢核】`,
+          draft.note ? `段別：${draft.note}` : null,
+          `類型：${calc.zone.label}（${calc.shape === "round" ? "圓形" : "矩形"}｜建議 ${calc.zone.low.toFixed(1)}–${calc.zone.idealMax.toFixed(1)} m/s）`,
+          `風量：${fmtInt(calc.cmh)} CMH（${fmtInt(calc.cfm)} CFM）${calc.qty > 1 ? ` × ${calc.qty} 支 ＝ 小計 ${fmtInt(calc.totalCmh)} CMH` : ""}`,
+          `尺寸：${calc.dimLabel}（斷面積 ${calc.areaM2.toFixed(3)} m²、De ${Math.round(calc.deMm)} mm）`,
+          `結果：風速 ${calc.velocity.toFixed(2)} m/s｜動壓 ${calc.pvPa.toFixed(1)} Pa｜預估壓損 ${calc.frictionPaM.toFixed(2)} Pa/m → ${calc.statusText}`
+        ].filter(Boolean).join("\n");
+
+        renderCrossSectionSvg(calc);
+      }
+
+      function renderSchedule() {
+        const evaluated = state.items.map((item, idx) => ({ item, idx, calc: evaluateItem(item) }));
+
+        let totalCmh = 0;
+        let totalCfm = 0;
+        let totalBranches = 0;
+        let rectCount = 0, rectCmh = 0;
+        let roundCount = 0, roundCmh = 0;
+        let okCount = 0, lowCount = 0, warnCount = 0, dangerCount = 0;
+        let maxVel = 0, maxVelLabel = "—";
+        let maxFriction = 0;
+
+        for (const { item, idx, calc } of evaluated) {
+          totalCmh += calc.totalCmh;
+          totalCfm += calc.totalCfm;
+          totalBranches += calc.qty;
+          if (calc.shape === "round") {
+            roundCount += 1;
+            roundCmh += calc.totalCmh;
+          } else {
+            rectCount += 1;
+            rectCmh += calc.totalCmh;
+          }
+          if (calc.statusCode === "ok") okCount += 1;
+          else if (calc.statusCode === "low") lowCount += 1;
+          else if (calc.statusCode === "warn") warnCount += 1;
+          else if (calc.statusCode === "danger") dangerCount += 1;
+
+          if (calc.velocity > maxVel) {
+            maxVel = calc.velocity;
+            maxVelLabel = item.note || `風管段 ${idx + 1}`;
+          }
+          if (calc.frictionPaM > maxFriction) {
+            maxFriction = calc.frictionPaM;
+          }
+        }
+
+        // Summary KPI Cards
+        el.summaryGrid.innerHTML = `
+          <div class="rounded-xl p-3.5 space-y-1" style="background-color: var(--subtle); border: 1px solid var(--border);">
+            <div class="flex items-center justify-between text-xs" style="color: var(--muted);">
+              <span>全案累計總風量</span>
+              <span class="font-mono-num">${state.items.length} 段 / ${totalBranches} 支</span>
+            </div>
+            <div class="font-mono-num text-2xl font-bold" style="color: var(--accent);">
+              ${fmtInt(totalCmh)} <span class="text-xs font-semibold" style="color: var(--muted);">CMH</span>
+            </div>
+            <div class="font-mono-num text-xs" style="color: var(--muted);">≈ ${fmtInt(totalCfm)} CFM</div>
+          </div>
+
+          <div class="rounded-xl p-3.5 space-y-1.5" style="background-color: var(--subtle); border: 1px solid var(--border);">
+            <div class="text-xs" style="color: var(--muted);">矩形 vs 圓形累計分布</div>
+            <div class="flex items-center justify-between text-xs">
+              <span>矩形風管（${rectCount} 段）</span>
+              <span class="font-mono-num font-bold">${fmtInt(rectCmh)} CMH</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span>圓形風管（${roundCount} 段）</span>
+              <span class="font-mono-num font-bold">${fmtInt(roundCmh)} CMH</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl p-3.5 space-y-1.5" style="background-color: var(--subtle); border: 1px solid var(--border);">
+            <div class="text-xs" style="color: var(--muted);">靜音風速檢核統計</div>
+            <div class="flex flex-wrap gap-1.5 pt-0.5 text-[11px] font-semibold">
+              <span class="px-2 py-0.5 rounded-md font-mono-num" style="background-color: var(--ok-soft); color: var(--ok);">理想 ${okCount}</span>
+              <span class="px-2 py-0.5 rounded-md font-mono-num" style="background-color: var(--accent-soft); color: var(--accent);">偏低 ${lowCount}</span>
+              <span class="px-2 py-0.5 rounded-md font-mono-num" style="background-color: var(--warn-soft); color: var(--warn);">偏高 ${warnCount}</span>
+              <span class="px-2 py-0.5 rounded-md font-mono-num" style="background-color: var(--danger-soft); color: var(--danger);">超標 ${dangerCount}</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl p-3.5 space-y-1" style="background-color: var(--subtle); border: 1px solid var(--border);">
+            <div class="text-xs" style="color: var(--muted);">最高風速 &amp; 最大單位壓損</div>
+            <div class="flex items-baseline justify-between">
+              <span class="font-mono-num text-xl font-bold" style="color: ${maxVel > 0 ? "var(--ink)" : "var(--muted)"};">
+                ${maxVel > 0 ? maxVel.toFixed(2) : "—"} <span class="text-xs font-medium" style="color: var(--muted);">m/s</span>
+              </span>
+              <span class="font-mono-num text-xs font-semibold" style="color: var(--muted);">
+                ${maxFriction > 0 ? `${maxFriction.toFixed(2)} Pa/m` : "—"}
+              </span>
+            </div>
+            <div class="text-xs truncate" style="color: var(--muted);">最高段別：${escapeHtml(maxVelLabel)}</div>
+          </div>
+        `;
+
+        // Filter rows
+        const visible = evaluated.filter(({ calc }) => {
+          if (state.filter === "rect") return calc.shape === "rect";
+          if (state.filter === "round") return calc.shape === "round";
+          if (state.filter === "alert") return calc.statusCode === "warn" || calc.statusCode === "danger";
+          return true;
+        });
+
+        el.filterCountHint.textContent = `顯示 ${visible.length} / 共 ${state.items.length} 筆`;
+
+        if (visible.length === 0) {
+          el.scheduleTbody.innerHTML = `
+            <tr class="empty-row">
+              <td colspan="9" class="py-8 text-center font-sans text-xs" style="color: var(--muted);">
+                ${state.items.length === 0
+                  ? "目前尚未加入任何風管段。請於上方輸入風量與尺寸後點擊「加入累計清單」，或按右上角「載入範例工程」／「匯入 Excel」。"
+                  : "目前篩選條件下沒有符合的風管段。"}
+              </td>
+            </tr>
+          `;
+          refreshIcons();
+          return;
+        }
+
+        el.scheduleTbody.innerHTML = visible
+          .map(({ item, idx, calc }) => {
+            const label = item.note || `風管段 ${idx + 1}`;
+            const shapeBadge = calc.shape === "round"
+              ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold font-sans" style="background-color: var(--accent-soft); color: var(--accent);">圓形</span>`
+              : `<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold font-sans" style="background-color: var(--subtle); border: 1px solid var(--border); color: var(--ink-sec);">矩形</span>`;
+            const ratioFlag = calc.shape === "rect" && calc.ratio > 4
+              ? `<span class="ml-1 text-[10px] font-semibold" style="color: var(--warn);" title="長寬比超過 4:1">⚠${calc.ratio.toFixed(1)}:1</span>`
+              : "";
+            const editingClass = editingId === item.id ? "editing-row" : "";
+
+            return `
+              <tr class="${editingClass}" data-row-id="${escapeHtml(item.id)}">
+                <th scope="row" class="font-sans">
+                  <span class="font-mono-num text-[11px] mr-1.5" style="color: var(--muted);">#${idx + 1}</span>
+                  <span>${escapeHtml(label)}</span>
+                </th>
+                <td>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="font-sans font-medium">${escapeHtml(calc.zone.short)}</span>
+                    ${shapeBadge}
+                  </span>
+                </td>
+                <td class="text-right whitespace-nowrap">
+                  <div>${fmtInt(calc.cmh)} CMH</div>
+                  <div class="text-[11px]" style="color: var(--muted);">${fmtInt(calc.cfm)} CFM</div>
+                </td>
+                <td class="whitespace-nowrap">
+                  <div>${escapeHtml(calc.dimLabel)}${ratioFlag}</div>
+                  <div class="text-[11px]" style="color: var(--muted);">A = ${calc.areaM2.toFixed(3)} m²</div>
+                </td>
+                <td class="text-right font-semibold">×${calc.qty}</td>
+                <td class="text-right whitespace-nowrap">
+                  <div class="font-bold" style="color: var(--accent);">${fmtInt(calc.totalCmh)} CMH</div>
+                  <div class="text-[11px]" style="color: var(--muted);">${fmtInt(calc.totalCfm)} CFM</div>
+                </td>
+                <td class="text-right whitespace-nowrap">
+                  <div class="font-bold" style="color: ${calc.colorVar};">${calc.velocity.toFixed(2)} m/s</div>
+                  <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold font-sans mt-0.5" style="background-color: ${calc.bgVar}; color: ${calc.colorVar};">
+                    ${escapeHtml(calc.statusShort)}
+                  </span>
+                </td>
+                <td class="text-right whitespace-nowrap">
+                  <div>De ${Math.round(calc.deMm)} mm</div>
+                  <div class="text-[11px]" style="color: var(--muted);">${calc.frictionPaM.toFixed(2)} Pa/m</div>
+                </td>
+                <td class="text-center whitespace-nowrap font-sans">
+                  <div class="inline-flex items-center gap-1">
+                    <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}"
+                      class="px-2 py-1 rounded-md text-xs font-medium cursor-pointer"
+                      style="background-color: var(--subtle); border: 1px solid var(--border); color: var(--accent);">編輯</button>
+                    <button type="button" data-action="dup" data-id="${escapeHtml(item.id)}"
+                      class="px-2 py-1 rounded-md text-xs font-medium cursor-pointer"
+                      style="background-color: var(--subtle); border: 1px solid var(--border); color: var(--ink-sec);">複製</button>
+                    <button type="button" data-action="del" data-id="${escapeHtml(item.id)}"
+                      class="px-2 py-1 rounded-md text-xs font-medium cursor-pointer"
+                      style="background-color: var(--subtle); border: 1px solid var(--border); color: var(--danger);">刪除</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        refreshIcons();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items)) {
+            state = {
+              shape: parsed.shape === "round" ? "round" : "rect",
+              ductType: DUCT_ZONES[parsed.ductType] ? parsed.ductType : "main",
+              airflowUnit: parsed.airflowUnit === "CFM" ? "CFM" : "CMH",
+              dimUnit: DIM_UNIT_LABELS[parsed.dimUnit] ? parsed.dimUnit : "mm",
+              filter: ["all", "rect", "round", "alert"].includes(parsed.filter) ? parsed.filter : "all",
+              items: parsed.items
+            };
+          }
+        } catch {}
+      }
+
+      function updateAll() {
+        saveState();
+        syncControls();
+        renderLivePreview();
+        renderSchedule();
+      }
+
+      /* ----------------------------------------------------------------------
+       * 5. CRUD Operations on Accumulated List
+       * ---------------------------------------------------------------------- */
+      function setEditMode(id) {
+        editingId = id;
+        if (id) {
+          el.btnAddLabel.textContent = "更新此筆資料";
+          el.btnCancelEdit.hidden = false;
+          el.formActionHint.textContent = "編輯模式：修改完畢按「更新此筆資料」";
+        } else {
+          el.btnAddLabel.textContent = "加入累計清單";
+          el.btnCancelEdit.hidden = true;
+          el.formActionHint.textContent = "按 Enter 可快速加入清單";
+        }
+        renderSchedule();
+      }
+
+      function addOrUpdateItem() {
+        const draft = getCurrentDraft();
+        const calc = evaluateItem(draft);
+        if (!calc.valid) {
+          showToast("請輸入大於 0 的風量與風管尺寸");
+          return;
+        }
+
+        const itemData = {
+          shape: draft.shape,
+          ductType: draft.ductType,
+          airflow: draft.airflow,
+          airflowUnit: draft.airflowUnit,
+          w: draft.shape === "rect" ? draft.w : null,
+          h: draft.shape === "rect" ? draft.h : null,
+          d: draft.shape === "round" ? draft.d : null,
+          dimUnit: draft.dimUnit,
+          qty: draft.qty,
+          note: draft.note
+        };
+
+        if (editingId) {
+          const idx = state.items.findIndex((it) => it.id === editingId);
+          if (idx !== -1) {
+            state.items[idx] = { ...state.items[idx], ...itemData };
+            setEditMode(null);
+            el.inNote.value = "";
+            updateAll();
+            showToast(`已更新第 ${idx + 1} 筆風管資料`);
+            return;
+          }
+          setEditMode(null);
+        }
+
+        state.items.push({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          ...itemData
+        });
+        el.inNote.value = "";
+        updateAll();
+        showToast("已加入風量風速累計清單");
+      }
+
+      function loadItemForEdit(id) {
+        const item = state.items.find((it) => it.id === id);
+        if (!item) return;
+        state.shape = item.shape === "round" ? "round" : "rect";
+        state.ductType = DUCT_ZONES[item.ductType] ? item.ductType : "main";
+        state.airflowUnit = item.airflowUnit === "CFM" ? "CFM" : "CMH";
+        state.dimUnit = DIM_UNIT_LABELS[item.dimUnit] ? item.dimUnit : "mm";
+
+        el.inAirflow.value = item.airflow;
+        el.inQty.value = item.qty || 1;
+        el.inNote.value = item.note || "";
+        if (state.shape === "round") {
+          el.inD.value = item.d;
+        } else {
+          el.inW.value = item.w;
+          el.inH.value = item.h;
+        }
+        setEditMode(id);
+        syncControls();
+        renderLivePreview();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function duplicateItem(id) {
+        const idx = state.items.findIndex((it) => it.id === id);
+        if (idx === -1) return;
+        const copy = {
+          ...state.items[idx],
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          note: state.items[idx].note ? `${state.items[idx].note} (複製)` : ""
+        };
+        state.items.splice(idx + 1, 0, copy);
+        updateAll();
+        showToast("已複製該筆風管段");
+      }
+
+      function deleteItem(id) {
+        state.items = state.items.filter((it) => it.id !== id);
+        if (editingId === id) setEditMode(null);
+        updateAll();
+        showToast("已刪除該筆風管段");
+      }
+
+      /* ----------------------------------------------------------------------
+       * 6. Export Engine: Excel (.xlsx), CSV (UTF-8 BOM), JSON, Plain Text
+       * ---------------------------------------------------------------------- */
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function buildExportRows() {
+        const header = [
+          "序號", "段別名稱/備註", "風管區段類型", "風管形狀",
+          "單支風量", "風量單位", "寬度W", "高度H", "管徑D", "尺寸單位",
+          "數量", "小計風量(CMH)", "小計風量(CFM)", "斷面積(m²)",
+          "風速(m/s)", "相當圓管De(mm)", "動壓(Pa)", "預估壓損(Pa/m)", "風速判讀"
+        ];
+        const rows = [header];
+        let totalQty = 0, totalCmh = 0, totalCfm = 0;
+
+        state.items.forEach((item, i) => {
+          const c = evaluateItem(item);
+          totalQty += c.qty;
+          totalCmh += c.totalCmh;
+          totalCfm += c.totalCfm;
+          rows.push([
+            i + 1,
+            item.note || `風管段${i + 1}`,
+            c.zone.label,
+            c.shape === "round" ? "圓形" : "矩形",
+            Number(item.airflow),
+            c.airflowUnit,
+            c.shape === "rect" ? Number(item.w) : "",
+            c.shape === "rect" ? Number(item.h) : "",
+            c.shape === "round" ? Number(item.d) : "",
+            c.dimUnit,
+            c.qty,
+            Math.round(c.totalCmh),
+            Math.round(c.totalCfm),
+            Number(c.areaM2.toFixed(3)),
+            Number(c.velocity.toFixed(2)),
+            Math.round(c.deMm),
+            Number(c.pvPa.toFixed(1)),
+            Number(c.frictionPaM.toFixed(2)),
+            c.statusShort
+          ]);
+        });
+
+        rows.push([
+          "合計", "", "", `共 ${state.items.length} 段`,
+          "", "", "", "", "", "",
+          totalQty, Math.round(totalCmh), Math.round(totalCfm),
+          "", "", "", "", "", ""
+        ]);
+
+        return rows;
+      }
+
+      function exportXlsx() {
+        if (state.items.length === 0) {
+          showToast("清單目前沒有資料可匯出");
+          return;
+        }
+        if (!window.XLSX) {
+          showToast("Excel 模組離線未載入，改以相容 Excel 的 CSV 匯出");
+          exportCsv();
+          return;
+        }
+        const rows = buildExportRows();
+        const wb = window.XLSX.utils.book_new();
+        const ws = window.XLSX.utils.aoa_to_sheet(rows);
+        ws["!cols"] = [
+          { wch: 6 }, { wch: 22 }, { wch: 12 }, { wch: 8 },
+          { wch: 11 }, { wch: 9 }, { wch: 9 }, { wch: 9 }, { wch: 9 }, { wch: 9 },
+          { wch: 7 }, { wch: 15 }, { wch: 15 }, { wch: 12 },
+          { wch: 11 }, { wch: 15 }, { wch: 10 }, { wch: 14 }, { wch: 11 }
+        ];
+        window.XLSX.utils.book_append_sheet(wb, ws, "風管風速檢核表");
+
+        // Second sheet: summary statistics
+        const evaluated = state.items.map((it) => evaluateItem(it));
+        const rectItems = evaluated.filter((c) => c.shape === "rect");
+        const roundItems = evaluated.filter((c) => c.shape === "round");
+        const sumCmh = (arr) => Math.round(arr.reduce((acc, c) => acc + c.totalCmh, 0));
+        const sumCfm = (arr) => Math.round(arr.reduce((acc, c) => acc + c.totalCfm, 0));
+
+        const summaryRows = [
+          ["項目", "段數", "總支數", "總風量 (CMH)", "總風量 (CFM)"],
+          ["全案合計", evaluated.length, evaluated.reduce((a, c) => a + c.qty, 0), sumCmh(evaluated), sumCfm(evaluated)],
+          ["矩形風管", rectItems.length, rectItems.reduce((a, c) => a + c.qty, 0), sumCmh(rectItems), sumCfm(rectItems)],
+          ["圓形風管", roundItems.length, roundItems.reduce((a, c) => a + c.qty, 0), sumCmh(roundItems), sumCfm(roundItems)],
+          [],
+          ["風速檢核狀態", "筆數"],
+          ["靜音理想", evaluated.filter((c) => c.statusCode === "ok").length],
+          ["偏低（管徑寬裕）", evaluated.filter((c) => c.statusCode === "low").length],
+          ["偏高注意", evaluated.filter((c) => c.statusCode === "warn").length],
+          ["超標警示", evaluated.filter((c) => c.statusCode === "danger").length]
+        ];
+        const wsSummary = window.XLSX.utils.aoa_to_sheet(summaryRows);
+        wsSummary["!cols"] = [{ wch: 18 }, { wch: 10 }, { wch: 10 }, { wch: 16 }, { wch: 16 }];
+        window.XLSX.utils.book_append_sheet(wb, wsSummary, "彙總統計");
+
+        const dateStr = new Date().toISOString().slice(0, 10);
+        window.XLSX.writeFile(wb, `呈安工程_風管風量風速檢核表_${dateStr}.xlsx`);
+        showToast("已匯出 Excel (.xlsx) 檢核表（含明細與彙總分頁）");
+      }
+
+      function exportCsv() {
+        if (state.items.length === 0) {
+          showToast("清單目前沒有資料可匯出");
+          return;
+        }
+        const rows = buildExportRows();
+        const csvContent = "\uFEFF" + rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+        const dateStr = new Date().toISOString().slice(0, 10);
+        triggerDownload(new Blob([csvContent], { type: "text/csv;charset=utf-8;" }), `呈安工程_風管風量風速檢核表_${dateStr}.csv`);
+        showToast("已匯出 CSV（Excel 可直接開啟並再匯入修改）");
+      }
+
+      function exportJson() {
+        if (state.items.length === 0) {
+          showToast("清單目前沒有資料可匯出");
+          return;
+        }
+        const payload = {
+          app: "chengan_airflow_velocity_calc",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          items: state.items
+        };
+        const dateStr = new Date().toISOString().slice(0, 10);
+        triggerDownload(
+          new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" }),
+          `呈安工程_風量風速專案_${dateStr}.json`
+        );
+        showToast("已匯出 JSON 專案檔");
+      }
+
+      function downloadTemplate() {
+        const templateRows = [
+          ["段別名稱/備註", "風管區段類型", "風管形狀", "單支風量", "風量單位", "寬度W", "高度H", "管徑D", "尺寸單位", "數量"],
+          ["1F 主送風管 SA-1", "主風管", "矩形", 4500, "CMH", 700, 350, "", "mm", 1],
+          ["1F 辦公區支管 SA-2", "支風管", "矩形", 1800, "CMH", 450, 250, "", "mm", 2],
+          ["會議室圓支管 SA-3", "支風管", "圓形", 1100, "CMH", "", "", 300, "mm", 2],
+          ["出風口末端圓管", "末端風口", "圓形", 350, "CMH", "", "", 200, "mm", 4]
+        ];
+        if (window.XLSX) {
+          const wb = window.XLSX.utils.book_new();
+          const ws = window.XLSX.utils.aoa_to_sheet(templateRows);
+          ws["!cols"] = [
+            { wch: 22 }, { wch: 12 }, { wch: 10 }, { wch: 11 }, { wch: 10 },
+            { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 8 }
+          ];
+          window.XLSX.utils.book_append_sheet(wb, ws, "匯入範本");
+          window.XLSX.writeFile(wb, "呈安工程_風管風速匯入範本.xlsx");
+          showToast("已下載 Excel 匯入範本 (.xlsx)");
+        } else {
+          const csv = "\uFEFF" + templateRows.map((r) => r.map((cell) => `"${cell}"`).join(",")).join("\r\n");
+          triggerDownload(new Blob([csv], { type: "text/csv;charset=utf-8;" }), "呈安工程_風管風速匯入範本.csv");
+          showToast("已下載 CSV 匯入範本");
+        }
+      }
+
+      function buildTextSummary() {
+        if (state.items.length === 0) return "";
+        const evaluated = state.items.map((item, i) => ({ item, i, c: evaluateItem(item) }));
+        const totalCmh = evaluated.reduce((a, x) => a + x.c.totalCmh, 0);
+        const totalCfm = evaluated.reduce((a, x) => a + x.c.totalCfm, 0);
+        const lines = [
+          "【呈安工程｜空調風量與風管風速檢核彙總】",
+          `總計：${evaluated.length} 段 / ${evaluated.reduce((a, x) => a + x.c.qty, 0)} 支｜總風量 ${fmtInt(totalCmh)} CMH（${fmtInt(totalCfm)} CFM）`,
+          ""
+        ];
+        evaluated.forEach(({ item, i, c }) => {
+          const name = item.note || `風管段${i + 1}`;
+          const qtyTxt = c.qty > 1 ? ` ×${c.qty}` : "";
+          lines.push(
+            `${i + 1}. ${name}｜${c.zone.short}/${c.shape === "round" ? "圓" : "矩"}｜${fmtInt(c.cmh)} CMH${qtyTxt}｜${c.dimLabel}｜${c.velocity.toFixed(2)} m/s（${c.statusShort}）`
+          );
+        });
+        return lines.join("\n");
+      }
+
+      /* ----------------------------------------------------------------------
+       * 7. Import Engine (.xlsx / .xls / .csv / .json / Excel Paste)
+       * ---------------------------------------------------------------------- */
+      function getImportMode() {
+        return document.querySelector('input[name="import-mode"]:checked')?.value ?? "replace";
+      }
+
+      function parseNum(raw) {
+        if (raw === undefined || raw === null) return NaN;
+        const cleaned = String(raw).replace(/[,%\s"'ØΦφdD]/g, "").trim();
+        if (!cleaned) return NaN;
+        return Number(cleaned);
+      }
+
+      function normalizeDuctType(raw) {
+        const s = String(raw || "").trim().toLowerCase();
+        if (!s) return "main";
+        if (s.includes("支") || s.includes("branch")) return "branch";
+        if (s.includes("末") || s.includes("口") || s.includes("runout") || s.includes("grille")) return "runout";
+        if (s.includes("立") || s.includes("幹") || s.includes("riser") || s.includes("shaft")) return "riser";
+        return "main";
+      }
+
+      function normalizeShape(raw) {
+        const s = String(raw || "").trim().toLowerCase();
+        if (s.includes("圓") || s.includes("圆") || s.includes("round") || s.includes("circle") || s.includes("spiral")) return "round";
+        if (s.includes("矩") || s.includes("方") || s.includes("rect")) return "rect";
+        return null;
+      }
+
+      function normalizeAirflowUnit(raw) {
+        const s = String(raw || "").trim().toUpperCase();
+        return s.includes("CFM") ? "CFM" : "CMH";
+      }
+
+      function normalizeDimUnit(raw) {
+        const s = String(raw || "").trim().toLowerCase();
+        if (s === "cm" || s.includes("公分")) return "cm";
+        if (s === "in" || s === '"' || s.includes("吋") || s.includes("inch")) return "in";
+        return "mm";
+      }
+
+      function parseDelimitedText(text) {
+        const clean = String(text || "").replace(/^\uFEFF/, "");
+        const lines = clean.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        if (lines.length === 0) return [];
+        const delimiter = lines[0].includes("\t") ? "\t" : ",";
+        const rows = [];
+        for (const line of lines) {
+          if (delimiter === "\t") {
+            rows.push(line.split("\t").map((c) => c.trim()));
+          } else {
+            const cols = [];
+            let cur = "";
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+              const ch = line[i];
+              if (inQuotes) {
+                if (ch === '"' && line[i + 1] === '"') {
+                  cur += '"';
+                  i++;
+                } else if (ch === '"') {
+                  inQuotes = false;
+                } else {
+                  cur += ch;
+                }
+              } else if (ch === '"') {
+                inQuotes = true;
+              } else if (ch === ",") {
+                cols.push(cur.trim());
+                cur = "";
+              } else {
+                cur += ch;
+              }
+            }
+            cols.push(cur.trim());
+            rows.push(cols);
+          }
+        }
+        return rows;
+      }
+
+      function parseRowsToItems(rows) {
+        if (!Array.isArray(rows) || rows.length === 0) return [];
+        const first = rows[0].map((c) => String(c ?? "").trim().toLowerCase());
+        const hasHeader = first.some((c) =>
+          c.includes("風量") || c.includes("寬") || c.includes("管徑") || c.includes("段別") ||
+          c.includes("形狀") || c.includes("airflow") || c.includes("width") || c.includes("diameter")
+        );
+
+        const items = [];
+
+        if (hasHeader) {
+          const findCol = (preds) => first.findIndex((h) => preds.some((p) => h.includes(p)));
+          const colNote = findCol(["段別", "備註", "名稱", "note", "name"]);
+          const colType = findCol(["區段", "類型", "type", "zone"]);
+          const colShape = findCol(["形狀", "斷面", "shape"]);
+          const colAirflow = findCol(["單支風量", "風量", "airflow", "cmh", "cfm"]);
+          const colAirUnit = findCol(["風量單位", "airflow_unit"]);
+          const colW = findCol(["寬度", "寬", "width", "w("]);
+          const colH = findCol(["高度", "高", "height", "h("]);
+          const colD = findCol(["管徑", "直徑", "圓徑", "diameter", "ø"]);
+          const colDimStr = findCol(["尺寸(" , "風管尺寸"]);
+          const colDimUnit = findCol(["尺寸單位", "寬高單位", "單位"]);
+          const colQty = findCol(["數量", "支數", "qty"]);
+
+          for (let r = 1; r < rows.length; r++) {
+            const row = rows[r];
+            if (!row || row.every((c) => String(c ?? "").trim() === "")) continue;
+            const firstCell = String(row[0] ?? "").trim();
+            if (firstCell === "合計" || firstCell === "總計") continue;
+
+            const airflow = colAirflow >= 0 ? parseNum(row[colAirflow]) : NaN;
+            if (!(airflow > 0)) continue;
+
+            const note = colNote >= 0 ? String(row[colNote] ?? "").trim() : "";
+            const ductType = colType >= 0 ? normalizeDuctType(row[colType]) : "main";
+            let shape = colShape >= 0 ? normalizeShape(row[colShape]) : null;
+            const airflowUnit = colAirUnit >= 0
+              ? normalizeAirflowUnit(row[colAirUnit])
+              : (colAirflow >= 0 && first[colAirflow].includes("cfm") ? "CFM" : "CMH");
+            const dimUnit = colDimUnit >= 0 && colDimUnit !== colAirUnit ? normalizeDimUnit(row[colDimUnit]) : "mm";
+            const qty = colQty >= 0 ? Math.max(1, Math.floor(parseNum(row[colQty]) || 1)) : 1;
+
+            let w = colW >= 0 ? parseNum(row[colW]) : NaN;
+            let h = colH >= 0 ? parseNum(row[colH]) : NaN;
+            let d = colD >= 0 ? parseNum(row[colD]) : NaN;
+
+            // Optional combined size column like "600×300" or "Ø300"
+            if (colDimStr >= 0 && !(w > 0 && h > 0) && !(d > 0)) {
+              const rawDim = String(row[colDimStr] ?? "").trim();
+              const rectMatch = rawDim.match(/(\d+(?:\.\d+)?)\s*[xX×*]\s*(\d+(?:\.\d+)?)/);
+              const roundMatch = rawDim.match(/[ØΦφdD]\s*(\d+(?:\.\d+)?)/);
+              if (rectMatch) {
+                w = Number(rectMatch[1]);
+                h = Number(rectMatch[2]);
+                shape = "rect";
+              } else if (roundMatch) {
+                d = Number(roundMatch[1]);
+                shape = "round";
+              }
+            }
+
+            if (!shape) {
+              shape = d > 0 && !(w > 0 && h > 0) ? "round" : "rect";
+            }
+
+            if (shape === "round" && d > 0) {
+              items.push({
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + r,
+                shape: "round", ductType, airflow, airflowUnit, w: null, h: null, d, dimUnit, qty, note
+              });
+            } else if (shape === "rect" && w > 0 && h > 0) {
+              items.push({
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + r,
+                shape: "rect", ductType, airflow, airflowUnit, w, h, d: null, dimUnit, qty, note
+              });
+            }
+          }
+        } else {
+          // Headerless smart paste:
+          // Format A (rect): [note], airflow, W, H, [qty]
+          // Format B (round): [note], airflow, ØD (or single dim), [qty]
+          for (let r = 0; r < rows.length; r++) {
+            const row = rows[r].map((c) => String(c ?? "").trim()).filter((c, idx, arr) => c !== "" || idx < arr.length - 1);
+            if (row.length < 2) continue;
+
+            // Check if 10-column template without header
+            if (row.length >= 8 && normalizeShape(row[2])) {
+              const shape = normalizeShape(row[2]);
+              const airflow = parseNum(row[3]);
+              if (!(airflow > 0)) continue;
+              const airflowUnit = normalizeAirflowUnit(row[4]);
+              const w = parseNum(row[5]);
+              const h = parseNum(row[6]);
+              const d = parseNum(row[7]);
+              const dimUnit = normalizeDimUnit(row[8]);
+              const qty = Math.max(1, Math.floor(parseNum(row[9]) || 1));
+              if (shape === "round" && d > 0) {
+                items.push({ id: Date.now().toString(36) + r, shape: "round", ductType: normalizeDuctType(row[1]), airflow, airflowUnit, w: null, h: null, d, dimUnit, qty, note: row[0] });
+              } else if (shape === "rect" && w > 0 && h > 0) {
+                items.push({ id: Date.now().toString(36) + r, shape: "rect", ductType: normalizeDuctType(row[1]), airflow, airflowUnit, w, h, d: null, dimUnit, qty, note: row[0] });
+              }
+              continue;
+            }
+
+            let note = "";
+            let idx = 0;
+            if (Number.isNaN(parseNum(row[0]))) {
+              note = row[0];
+              idx = 1;
+            }
+            const airflow = parseNum(row[idx]);
+            if (!(airflow > 0)) continue;
+            const dimToken = row[idx + 1] ?? "";
+            const rectMatch = dimToken.match(/(\d+(?:\.\d+)?)\s*[xX×*]\s*(\d+(?:\.\d+)?)/);
+            const roundMatch = dimToken.match(/[ØΦφdD]\s*(\d+(?:\.\d+)?)/);
+            if (rectMatch) {
+              const qty = Math.max(1, Math.floor(parseNum(row[idx + 2]) || 1));
+              items.push({ id: Date.now().toString(36) + r, shape: "rect", ductType: "main", airflow, airflowUnit: state.airflowUnit, w: Number(rectMatch[1]), h: Number(rectMatch[2]), d: null, dimUnit: state.dimUnit, qty, note });
+            } else if (roundMatch) {
+              const qty = Math.max(1, Math.floor(parseNum(row[idx + 2]) || 1));
+              items.push({ id: Date.now().toString(36) + r, shape: "round", ductType: "main", airflow, airflowUnit: state.airflowUnit, w: null, h: null, d: Number(roundMatch[1]), dimUnit: state.dimUnit, qty, note });
+            } else {
+              const v1 = parseNum(row[idx + 1]);
+              const v2 = parseNum(row[idx + 2]);
+              if (v1 > 0 && v2 > 0) {
+                const qty = Math.max(1, Math.floor(parseNum(row[idx + 3]) || 1));
+                items.push({ id: Date.now().toString(36) + r, shape: "rect", ductType: "main", airflow, airflowUnit: state.airflowUnit, w: v1, h: v2, d: null, dimUnit: state.dimUnit, qty, note });
+              } else if (v1 > 0) {
+                items.push({ id: Date.now().toString(36) + r, shape: "round", ductType: "main", airflow, airflowUnit: state.airflowUnit, w: null, h: null, d: v1, dimUnit: state.dimUnit, qty: 1, note });
+              }
+            }
+          }
+        }
+        return items;
+      }
+
+      function commitImportedItems(newItems, sourceLabel) {
+        if (!newItems || newItems.length === 0) {
+          showToast("找不到可解析的風管風量資料，請確認欄位格式");
+          return;
+        }
+        const mode = getImportMode();
+        if (mode === "replace") {
+          state.items = newItems;
+        } else {
+          state.items = [...state.items, ...newItems];
+        }
+        setEditMode(null);
+        updateAll();
+        showToast(`已從 ${sourceLabel} ${mode === "replace" ? "覆蓋" : "附加"}匯入 ${newItems.length} 筆風管資料`);
+      }
+
+      async function handleImportFile(file) {
+        if (!file) return;
+        const name = file.name.toLowerCase();
+
+        try {
+          if (name.endsWith(".xlsx") || name.endsWith(".xls")) {
+            if (!window.XLSX) {
+              showToast("無法載入 Excel 解析模組（請確認網路連線，或先另存為 CSV）");
+              return;
+            }
+            const buf = await file.arrayBuffer();
+            const wb = window.XLSX.read(buf, { type: "array" });
+            const firstSheet = wb.Sheets[wb.SheetNames[0]];
+            const rows = window.XLSX.utils.sheet_to_json(firstSheet, { header: 1, raw: true, defval: "" });
+            commitImportedItems(parseRowsToItems(rows), file.name);
+            return;
+          }
+
+          if (name.endsWith(".json")) {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.items) ? parsed.items : [];
+            const sanitized = list
+              .filter((it) => Number(it.airflow) > 0)
+              .map((it, idx) => ({
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + idx,
+                shape: it.shape === "round" ? "round" : "rect",
+                ductType: DUCT_ZONES[it.ductType] ? it.ductType : "main",
+                airflow: Number(it.airflow),
+                airflowUnit: it.airflowUnit === "CFM" ? "CFM" : "CMH",
+                w: it.shape === "rect" ? Number(it.w) : null,
+                h: it.shape === "rect" ? Number(it.h) : null,
+                d: it.shape === "round" ? Number(it.d) : null,
+                dimUnit: DIM_UNIT_LABELS[it.dimUnit] ? it.dimUnit : "mm",
+                qty: Math.max(1, Math.floor(Number(it.qty) || 1)),
+                note: String(it.note ?? "").trim()
+              }));
+            commitImportedItems(sanitized, file.name);
+            return;
+          }
+
+          // CSV / TXT with UTF-8 + Big5 fallback using TextDecoder
+          const buf = await file.arrayBuffer();
+          let text;
+          try {
+            text = new TextDecoder("utf-8", { fatal: true }).decode(buf);
+          } catch {
+            text = new TextDecoder("big5").decode(buf);
+          }
+          commitImportedItems(parseRowsToItems(parseDelimitedText(text)), file.name);
+        } catch (err) {
+          console.error(err);
+          showToast(`匯入失敗：${err.message || "檔案格式無法解析"}`);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+       * 8. Event Wiring
+       * ---------------------------------------------------------------------- */
+      for (const btn of document.querySelectorAll("[data-shape]")) {
+        btn.addEventListener("click", () => {
+          state.shape = btn.dataset.shape;
+          updateAll();
+        });
+      }
+
+      for (const btn of document.querySelectorAll("[data-duct-type]")) {
+        btn.addEventListener("click", () => {
+          state.ductType = btn.dataset.ductType;
+          updateAll();
+        });
+      }
+
+      for (const btn of document.querySelectorAll("[data-airflow-unit]")) {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.airflowUnit;
+          if (next === state.airflowUnit) return;
+          const cur = Number(el.inAirflow.value);
+          if (cur > 0) {
+            el.inAirflow.value = next === "CFM" ? Math.round(cur / CFM_TO_CMH) : Math.round(cur * CFM_TO_CMH);
+          }
+          state.airflowUnit = next;
+          updateAll();
+        });
+      }
+
+      for (const btn of document.querySelectorAll("[data-dim-unit]")) {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.dimUnit;
+          if (next === state.dimUnit) return;
+          const wMm = toMm(el.inW.value, state.dimUnit);
+          const hMm = toMm(el.inH.value, state.dimUnit);
+          const dMm = toMm(el.inD.value, state.dimUnit);
+          state.dimUnit = next;
+          if (wMm > 0) el.inW.value = fromMm(wMm, next);
+          if (hMm > 0) el.inH.value = fromMm(hMm, next);
+          if (dMm > 0) el.inD.value = fromMm(dMm, next);
+          updateAll();
+        });
+      }
+
+      for (const btn of document.querySelectorAll("[data-rect-preset]")) {
+        btn.addEventListener("click", () => {
+          const [wMm, hMm] = btn.dataset.rectPreset.split(",").map(Number);
+          el.inW.value = fromMm(wMm, state.dimUnit);
+          el.inH.value = fromMm(hMm, state.dimUnit);
+          renderLivePreview();
+        });
+      }
+
+      for (const btn of document.querySelectorAll("[data-round-preset]")) {
+        btn.addEventListener("click", () => {
+          const dMm = Number(btn.dataset.roundPreset);
+          el.inD.value = fromMm(dMm, state.dimUnit);
+          renderLivePreview();
+        });
+      }
+
+      el.btnApplySuggest.addEventListener("click", () => {
+        if (!lastSuggestion) return;
+        if (state.shape === "round") {
+          el.inD.value = fromMm(lastSuggestion.roundMm, state.dimUnit);
+        } else {
+          el.inW.value = fromMm(lastSuggestion.wMm, state.dimUnit);
+          el.inH.value = fromMm(lastSuggestion.hMm, state.dimUnit);
+        }
+        renderLivePreview();
+        showToast("已套用靜音建議尺寸");
+      });
+
+      for (const input of [el.inAirflow, el.inQty, el.inNote, el.inW, el.inH, el.inD]) {
+        input.addEventListener("input", renderLivePreview);
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            addOrUpdateItem();
+          }
+        });
+      }
+
+      el.btnAddItem.addEventListener("click", addOrUpdateItem);
+      el.btnCancelEdit.addEventListener("click", () => {
+        setEditMode(null);
+        el.inNote.value = "";
+      });
+
+      el.btnResetInput.addEventListener("click", () => {
+        el.inAirflow.value = state.airflowUnit === "CMH" ? 4000 : 2354;
+        el.inQty.value = 1;
+        el.inNote.value = "";
+        el.inW.value = fromMm(600, state.dimUnit);
+        el.inH.value = fromMm(300, state.dimUnit);
+        el.inD.value = fromMm(400, state.dimUnit);
+        setEditMode(null);
+        renderLivePreview();
+      });
+
+      el.btnCopySingle.addEventListener("click", async () => {
+        if (!lastSingleSummary) return;
+        try {
+          await navigator.clipboard.writeText(lastSingleSummary);
+          showToast("✓ 已複製單筆計算結果");
+        } catch {
+          showToast("瀏覽器未授權剪貼簿，請手動選取複製");
+        }
+      });
+
+      // Filter buttons
+      for (const btn of document.querySelectorAll("[data-filter]")) {
+        btn.addEventListener("click", () => {
+          state.filter = btn.dataset.filter;
+          updateAll();
+        });
+      }
+
+      // Row action delegation
+      el.scheduleTbody.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const { action, id } = btn.dataset;
+        if (action === "edit") loadItemForEdit(id);
+        else if (action === "dup") duplicateItem(id);
+        else if (action === "del") deleteItem(id);
+      });
+
+      // Reference panel toggle
+      el.btnToggleRef.addEventListener("click", () => {
+        el.refPanel.hidden = !el.refPanel.hidden;
+        el.btnToggleRef.setAttribute("aria-expanded", String(!el.refPanel.hidden));
+      });
+      el.btnCloseRef.addEventListener("click", () => {
+        el.refPanel.hidden = true;
+        el.btnToggleRef.setAttribute("aria-expanded", "false");
+      });
+
+      // Sample project
+      el.btnLoadSample.addEventListener("click", () => {
+        state.items = [
+          { id: "s1", shape: "rect",  ductType: "riser",  airflow: 9600, airflowUnit: "CMH", w: 900, h: 450, d: null, dimUnit: "mm", qty: 1, note: "B1 機房主送風立管 SA-M" },
+          { id: "s2", shape: "rect",  ductType: "main",   airflow: 4800, airflowUnit: "CMH", w: 700, h: 300, d: null, dimUnit: "mm", qty: 1, note: "1F 東側主送風管 SA-1" },
+          { id: "s3", shape: "rect",  ductType: "branch", airflow: 1600, airflowUnit: "CMH", w: 400, h: 250, d: null, dimUnit: "mm", qty: 2, note: "1F 辦公區支管 SA-1A" },
+          { id: "s4", shape: "round", ductType: "branch", airflow: 1100, airflowUnit: "CMH", w: null, h: null, d: 300, dimUnit: "mm", qty: 2, note: "會議室螺旋圓管 SA-2" },
+          { id: "s5", shape: "round", ductType: "runout", airflow: 360,  airflowUnit: "CMH", w: null, h: null, d: 200, dimUnit: "mm", qty: 4, note: "擴散型出風口圓支管" },
+          { id: "s6", shape: "round", ductType: "branch", airflow: 900,  airflowUnit: "CMH", w: null, h: null, d: 200, dimUnit: "mm", qty: 1, note: "茶水間排風（偏高示範）" }
+        ];
+        state.filter = "all";
+        setEditMode(null);
+        updateAll();
+        showToast("已載入範例工程（含矩形與圓形風管共 6 段）");
+      });
+
+      // Import panel wiring
+      el.btnToggleImport.addEventListener("click", () => {
+        el.importPanel.hidden = !el.importPanel.hidden;
+        el.btnToggleImport.setAttribute("aria-expanded", String(!el.importPanel.hidden));
+      });
+      el.btnCloseImport.addEventListener("click", () => {
+        el.importPanel.hidden = true;
+        el.btnToggleImport.setAttribute("aria-expanded", "false");
+      });
+
+      el.btnPickFile.addEventListener("click", () => el.inImportFile.click());
+      el.inImportFile.addEventListener("change", () => {
+        const file = el.inImportFile.files?.[0];
+        if (file) handleImportFile(file);
+        el.inImportFile.value = "";
+      });
+
+      el.importDropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        el.importDropzone.classList.add("dropzone-active");
+      });
+      el.importDropzone.addEventListener("dragleave", () => {
+        el.importDropzone.classList.remove("dropzone-active");
+      });
+      el.importDropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        el.importDropzone.classList.remove("dropzone-active");
+        const file = e.dataTransfer?.files?.[0];
+        if (file) handleImportFile(file);
+      });
+
+      el.btnDownloadTemplate.addEventListener("click", downloadTemplate);
+      el.btnClearPaste.addEventListener("click", () => { el.inPasteText.value = ""; });
+      el.btnImportPaste.addEventListener("click", () => {
+        const text = el.inPasteText.value.trim();
+        if (!text) {
+          showToast("請先貼上 Excel 或 CSV 資料");
+          return;
+        }
+        const rows = parseDelimitedText(text);
+        commitImportedItems(parseRowsToItems(rows), "貼上資料");
+      });
+
+      // Export & clear buttons
+      el.btnExportXlsx.addEventListener("click", exportXlsx);
+      el.btnExportCsv.addEventListener("click", exportCsv);
+      el.btnExportJson.addEventListener("click", exportJson);
+      el.btnCopySummary.addEventListener("click", async () => {
+        const text = buildTextSummary();
+        if (!text) {
+          showToast("清單目前沒有資料可複製");
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("✓ 已複製全案風量風速摘要（可直接貼 LINE）");
+        } catch {
+          showToast("瀏覽器未授權剪貼簿，請手動匯出檔案");
+        }
+      });
+
+      el.btnClearList.addEventListener("click", () => {
+        if (state.items.length === 0) return;
+        if (!window.confirm(`確定要清空全部 ${state.items.length} 筆風管累計資料嗎？`)) return;
+        state.items = [];
+        setEditMode(null);
+        updateAll();
+        showToast("已清空累計清單");
+      });
+
+      // Initialize
+      loadState();
+      syncControls();
+      renderLivePreview();
+      renderSchedule();
+      refreshIcons();
+    })();
+  </script>
+</body>
+</html>

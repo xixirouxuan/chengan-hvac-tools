@@ -84,19 +84,20 @@ const TOOLS_DATA = [
   },
 
   // --------------------------------------------------------------------------
-  // 2. 【已上線 - 入口頁內建示範工具】空調風量與風管風速速算器（側邊抽屜）
+  // 2. 【已上線 - 獨立子頁工具】空調風量與風管風速計算器（矩形／圓形＋累計＋Excel）
   // --------------------------------------------------------------------------
   {
     id: "airflow-velocity-calc",
-    title: "空調風量與風管風速速算器",
+    title: "空調風量與風管風速計算器",
     category: "calc",
     status: "online",
-    actionType: "drawer",
-    targetId: "velocity-drawer",
+    actionType: "link",
+    url: "./tools/空調風量與風管風速計算器.html",
+    openInNewTab: false,
     icon: "gauge",
-    description: "輸入風量（CMH / CFM）與風管尺寸（W×H mm），即時算出風速（m/s）並自動判讀主／支風管靜音區間。",
-    tags: ["CMH / CFM", "靜音風速檢核", "免跳頁速算"],
-    keywords: "風量 風速 速算器 CMH CFM m/s 主風管 支風管 噪音 相當圓管"
+    description: "支援矩形（W×H）與圓形（ØD）風管風速、相當圓管 De、壓損估算、清單累計與 Excel（.xlsx / .csv）匯入匯出。",
+    tags: ["矩形 / 圓形", "清單累計", "Excel 匯入匯出", "靜音風速檢核"],
+    keywords: "風量 風速 計算器 速算器 CMH CFM m/s 主風管 支風管 矩形 圓形 圓管 螺旋管 噪音 相當圓管 Excel CSV 壓損"
   },
 
   // --------------------------------------------------------------------------
@@ -204,7 +205,6 @@ const TOOLS_DATA = [
   const statOnlineEl = document.getElementById("stat-online");
   const statUpcomingEl = document.getElementById("stat-upcoming");
 
-  const velocityDrawer = document.getElementById("velocity-drawer");
   const memoDrawer = document.getElementById("memo-drawer");
   const comingSoonDialog = document.getElementById("coming-soon-dialog");
   const comingSoonTitle = document.getElementById("coming-soon-title");
@@ -499,7 +499,6 @@ const TOOLS_DATA = [
         const target = document.getElementById(btn.dataset.openDrawer);
         if (target && typeof target.showModal === "function") {
           target.showModal();
-          calculateVelocity();
         }
       });
     }
@@ -561,230 +560,7 @@ const TOOLS_DATA = [
   }
 
   /* --------------------------------------------------------------------------
-   * 6. 內建示範工具：空調風量與風管風速速算器
-   * -------------------------------------------------------------------------- */
-  const calcAirflow = document.getElementById("calc-airflow");
-  const calcWidth = document.getElementById("calc-width");
-  const calcHeight = document.getElementById("calc-height");
-  const calcConverted = document.getElementById("calc-airflow-converted");
-  const calcVelocityEl = document.getElementById("calc-velocity");
-  const calcStatusPill = document.getElementById("calc-status-pill");
-  const calcMeterMarker = document.getElementById("calc-meter-marker");
-  const calcScaleLabels = document.getElementById("calc-scale-labels");
-  const calcAdvice = document.getElementById("calc-advice");
-  const calcAreaEl = document.getElementById("calc-area");
-  const calcDeEl = document.getElementById("calc-de");
-  const calcRatioEl = document.getElementById("calc-ratio");
-  const calcRatioWarning = document.getElementById("calc-ratio-warning");
-  const btnCopyCalc = document.getElementById("btn-copy-calc");
-  const calcCopyFeedback = document.getElementById("calc-copy-feedback");
-
-  let airflowUnit = "CMH";
-  let ductType = "main"; // main (5-8 m/s) | branch (3-5 m/s)
-  let lastCalcSummary = "";
-
-  const DUCT_ZONES = {
-    main: {
-      label: "主風管",
-      low: 5.0,
-      idealMax: 8.0,
-      warnMax: 10.0,
-      scaleMax: 12.5,
-      scaleMarks: ["0", "5.0", "8.0", "10.0+ m/s"]
-    },
-    branch: {
-      label: "支風管",
-      low: 3.0,
-      idealMax: 5.0,
-      warnMax: 6.5,
-      scaleMax: 8.5,
-      scaleMarks: ["0", "3.0", "5.0", "6.5+ m/s"]
-    }
-  };
-
-  function styleCalcButtons() {
-    for (const btn of document.querySelectorAll(".duct-type-btn")) {
-      const active = btn.dataset.ductType === ductType;
-      btn.setAttribute("aria-pressed", String(active));
-      btn.style.backgroundColor = active ? "var(--accent-soft)" : "var(--surface-subtle)";
-      btn.style.border = active ? "1.5px solid var(--accent)" : "1px solid var(--border)";
-      btn.style.color = active ? "var(--ink)" : "var(--ink-secondary)";
-    }
-
-    for (const btn of document.querySelectorAll(".unit-btn")) {
-      const active = btn.dataset.unit === airflowUnit;
-      btn.setAttribute("aria-pressed", String(active));
-      btn.style.backgroundColor = active ? "var(--accent)" : "transparent";
-      btn.style.color = active ? "var(--accent-ink)" : "var(--ink-muted)";
-    }
-  }
-
-  function calculateVelocity() {
-    const rawQ = parseFloat(calcAirflow?.value ?? "0");
-    const wMm = parseFloat(calcWidth?.value ?? "0");
-    const hMm = parseFloat(calcHeight?.value ?? "0");
-    const zone = DUCT_ZONES[ductType];
-
-    // 更新量尺刻度文字
-    if (calcScaleLabels) {
-      calcScaleLabels.innerHTML = zone.scaleMarks.map((m) => `<span>${m}</span>`).join("");
-    }
-
-    // 換算 CMH <-> CFM（1 CFM = 1.6990108 CMH）
-    const cmh = airflowUnit === "CMH" ? rawQ : rawQ * 1.6990108;
-    const cfm = airflowUnit === "CFM" ? rawQ : rawQ / 1.6990108;
-
-    if (calcConverted) {
-      if (rawQ > 0) {
-        calcConverted.textContent =
-          airflowUnit === "CMH"
-            ? `≈ ${Math.round(cfm).toLocaleString("zh-TW")} CFM`
-            : `≈ ${Math.round(cmh).toLocaleString("zh-TW")} CMH`;
-      } else {
-        calcConverted.textContent = "請輸入大於 0 的風量";
-      }
-    }
-
-    if (!(rawQ > 0 && wMm > 0 && hMm > 0)) {
-      if (calcVelocityEl) calcVelocityEl.textContent = "—";
-      if (calcAreaEl) calcAreaEl.textContent = "—";
-      if (calcDeEl) calcDeEl.textContent = "—";
-      if (calcRatioEl) calcRatioEl.textContent = "—";
-      if (calcRatioWarning) calcRatioWarning.hidden = true;
-      if (calcStatusPill) {
-        calcStatusPill.textContent = "等待輸入數值";
-        calcStatusPill.style.backgroundColor = "var(--surface)";
-        calcStatusPill.style.color = "var(--ink-muted)";
-      }
-      if (calcAdvice) calcAdvice.textContent = "請輸入有效的風量與風管寬高尺寸（mm）。";
-      return;
-    }
-
-    const areaM2 = (wMm / 1000) * (hMm / 1000);
-    const qM3s = cmh / 3600;
-    const velocity = qM3s / areaM2;
-
-    // 相當圓管直徑 De = 1.30 * (W*H)^0.625 / (W+H)^0.25 (mm)
-    const deMm = (1.3 * Math.pow(wMm * hMm, 0.625)) / Math.pow(wMm + hMm, 0.25);
-    const ratio = Math.max(wMm, hMm) / Math.min(wMm, hMm);
-
-    calcVelocityEl.textContent = velocity.toFixed(2);
-    calcAreaEl.textContent = `${areaM2.toFixed(3)} m²`;
-    calcDeEl.textContent = `${Math.round(deMm)} mm`;
-    calcRatioEl.textContent = `${ratio.toFixed(1)} : 1`;
-    calcRatioWarning.hidden = ratio <= 4.0;
-
-    // 判讀建議靜音風速區間
-    let statusText = "";
-    let statusColor = "";
-    let statusBg = "";
-    let adviceText = "";
-
-    if (velocity < zone.low) {
-      statusText = "風速偏低（管徑寬裕）";
-      statusColor = "var(--accent)";
-      statusBg = "var(--accent-soft)";
-      adviceText = `目前低於${zone.label}建議下限（${zone.low.toFixed(1)} m/s），噪音極低但風管斷面偏大，可視空間與成本適度縮管。`;
-    } else if (velocity <= zone.idealMax) {
-      statusText = "靜音建議區間 ✓";
-      statusColor = "var(--ok)";
-      statusBg = "var(--ok-soft)";
-      adviceText = `風速落於${zone.label}理想靜音區間（${zone.low.toFixed(1)}–${zone.idealMax.toFixed(1)} m/s），兼顧低壓損與靜音表現。`;
-    } else if (velocity <= zone.warnMax) {
-      statusText = "風速偏高（注意噪音）";
-      statusColor = "var(--warn)";
-      statusBg = "var(--warn-soft)";
-      adviceText = `略高於${zone.label}靜音建議上限（${zone.idealMax.toFixed(1)} m/s），若為辦公或住宅區域建議加大斷面避免風切聲。`;
-    } else {
-      statusText = "風速超標（高噪高壓損）";
-      statusColor = "var(--danger)";
-      statusBg = "var(--danger-soft)";
-      adviceText = `明顯超過${zone.label}上限（>${zone.warnMax.toFixed(1)} m/s），容易產生強烈氣流噪音與系統壓損，建議重新調整尺寸。`;
-    }
-
-    calcVelocityEl.style.color = statusColor;
-    calcStatusPill.textContent = statusText;
-    calcStatusPill.style.color = statusColor;
-    calcStatusPill.style.backgroundColor = statusBg;
-    calcAdvice.textContent = adviceText;
-
-    // 將風速對應到儀表條位置（0 ~ 100%）
-    let pct = 0;
-    if (velocity <= zone.low) {
-      pct = (velocity / zone.low) * 22;
-    } else if (velocity <= zone.idealMax) {
-      pct = 22 + ((velocity - zone.low) / (zone.idealMax - zone.low)) * 36;
-    } else if (velocity <= zone.warnMax) {
-      pct = 58 + ((velocity - zone.idealMax) / (zone.warnMax - zone.idealMax)) * 20;
-    } else {
-      pct = 78 + Math.min((velocity - zone.warnMax) / (zone.scaleMax - zone.warnMax), 1) * 20;
-    }
-    calcMeterMarker.style.left = `${Math.max(2, Math.min(98, pct)).toFixed(1)}%`;
-
-    lastCalcSummary = [
-      `【呈安工程｜風管風速速算】`,
-      `類型：${zone.label}（建議 ${zone.low.toFixed(1)}–${zone.idealMax.toFixed(1)} m/s）`,
-      `風量：${Math.round(cmh).toLocaleString("zh-TW")} CMH（${Math.round(cfm).toLocaleString("zh-TW")} CFM）`,
-      `尺寸：${wMm} × ${hMm} mm（斷面積 ${areaM2.toFixed(3)} m²、De ${Math.round(deMm)} mm）`,
-      `風速：${velocity.toFixed(2)} m/s → ${statusText}`
-    ].join("\n");
-  }
-
-  for (const btn of document.querySelectorAll(".duct-type-btn")) {
-    btn.addEventListener("click", () => {
-      ductType = btn.dataset.ductType;
-      styleCalcButtons();
-      calculateVelocity();
-    });
-  }
-
-  for (const btn of document.querySelectorAll(".unit-btn")) {
-    btn.addEventListener("click", () => {
-      const nextUnit = btn.dataset.unit;
-      if (nextUnit === airflowUnit) return;
-      const currentVal = parseFloat(calcAirflow.value || "0");
-      if (currentVal > 0) {
-        calcAirflow.value =
-          nextUnit === "CFM"
-            ? String(Math.round(currentVal / 1.6990108))
-            : String(Math.round(currentVal * 1.6990108));
-      }
-      airflowUnit = nextUnit;
-      styleCalcButtons();
-      calculateVelocity();
-    });
-  }
-
-  for (const btn of document.querySelectorAll(".preset-btn")) {
-    btn.addEventListener("click", () => {
-      const [w, h] = btn.dataset.preset.split(",");
-      calcWidth.value = w;
-      calcHeight.value = h;
-      calculateVelocity();
-    });
-  }
-
-  for (const input of [calcAirflow, calcWidth, calcHeight]) {
-    input?.addEventListener("input", calculateVelocity);
-  }
-
-  if (btnCopyCalc) {
-    btnCopyCalc.addEventListener("click", async () => {
-      if (!lastCalcSummary) return;
-      try {
-        await navigator.clipboard.writeText(lastCalcSummary);
-        calcCopyFeedback.textContent = "✓ 已複製到剪貼簿";
-      } catch {
-        calcCopyFeedback.textContent = "瀏覽器不支援自動複製，請手動選取";
-      }
-      setTimeout(() => {
-        calcCopyFeedback.textContent = "";
-      }, 2400);
-    });
-  }
-
-  /* --------------------------------------------------------------------------
-   * 7. 今日工地備忘快速便籤（LocalStorage 自動儲存）
+   * 6. 今日工地備忘快速便籤（LocalStorage 自動儲存）
    * -------------------------------------------------------------------------- */
   const memoTextarea = document.getElementById("memo-textarea");
   const memoStatus = document.getElementById("memo-status");
@@ -873,10 +649,8 @@ const TOOLS_DATA = [
   });
 
   /* --------------------------------------------------------------------------
-   * 8. 初次啟動渲染
+   * 7. 初次啟動渲染
    * -------------------------------------------------------------------------- */
-  styleCalcButtons();
-  calculateVelocity();
   loadMemo();
   renderCategories();
   renderTools();
