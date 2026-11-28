@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>冰水管徑與摩擦損失估算表｜呈安工程</title>
+  <meta name="description" content="呈安工程冰水管徑與摩擦損失估算表：採用 Hazen-Williams 公式，支援冰水／冷卻水／自訂溫差、黑鐵管／鍍鋅鋼管／不銹鋼管（Su管與Sch.10S/40S）自動推薦最佳管徑、管段總水頭損失試算與空調配管水量速查表。" />
+
+  <!-- Google Fonts: Noto Sans TC + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+
+  <style>
+    /* ========================================================================
+       呈安工程｜空調機電數位工具箱 Design System
+       規範：Modern Industrial Minimalism + Glassmorphism
+       標準：Modern Web Guidance (dark-mode / dark-mode-toggle / tabs /
+             responsive-table / forms)
+       ======================================================================== */
+    :root {
+      color-scheme: light dark;
+
+      /* 雙主題原始色票（Light = 工地強光高對比 / Dark = 辦公室護眼深色） */
+      --bg-light: #edf1f6;
+      --bg-dark: #0f172a;
+
+      --surface-light: #ffffff;
+      --surface-dark: #1e293b;
+
+      --surface-glass-light: rgba(255, 255, 255, 0.9);
+      --surface-glass-dark: rgba(30, 41, 59, 0.82);
+
+      --surface-subtle-light: #f8fafc;
+      --surface-subtle-dark: #162033;
+
+      --border-light: #cbd5e1;
+      --border-dark: rgba(148, 163, 184, 0.22);
+
+      --border-strong-light: #94a3b8;
+      --border-strong-dark: rgba(56, 189, 248, 0.45);
+
+      --ink-light: #0f172a;
+      --ink-dark: #f1f5f9;
+
+      --ink-sec-light: #334155;
+      --ink-sec-dark: #cbd5e1;
+
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+
+      /* 主強調色：工程冷氣藍 */
+      --accent-light: #0284c7;
+      --accent-dark: #38bdf8;
+      --accent-ink-light: #ffffff;
+      --accent-ink-dark: #082032;
+      --accent-soft-light: rgba(2, 132, 199, 0.11);
+      --accent-soft-dark: rgba(56, 189, 248, 0.15);
+
+      /* 輔助警示色：安全橘 */
+      --warn-light: #d97706;
+      --warn-dark: #f59e0b;
+      --warn-soft-light: rgba(217, 119, 6, 0.13);
+      --warn-soft-dark: rgba(245, 158, 11, 0.16);
+
+      /* 狀態綠與超標紅 */
+      --ok-light: #15803d;
+      --ok-dark: #22c55e;
+      --ok-soft-light: rgba(21, 128, 61, 0.12);
+      --ok-soft-dark: rgba(34, 197, 94, 0.16);
+
+      --danger-light: #dc2626;
+      --danger-dark: #f87171;
+      --danger-soft-light: rgba(220, 38, 38, 0.12);
+      --danger-soft-dark: rgba(248, 113, 113, 0.16);
+
+      --scrollbar-track-light: #e2e8f0;
+      --scrollbar-track-dark: #0f172a;
+      --scrollbar-thumb-light: #64748b;
+      --scrollbar-thumb-dark: #475569;
+
+      /* 舊瀏覽器退回值（不支援 light-dark() 時使用） */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-glass: var(--surface-glass-light);
+      --surface-subtle: var(--surface-subtle-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --ink: var(--ink-light);
+      --ink-sec: var(--ink-sec-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-ink: var(--accent-ink-light);
+      --accent-soft: var(--accent-soft-light);
+      --warn: var(--warn-light);
+      --warn-soft: var(--warn-soft-light);
+      --ok: var(--ok-light);
+      --ok-soft: var(--ok-soft-light);
+      --danger: var(--danger-light);
+      --danger-soft: var(--danger-soft-light);
+      --scrollbar-track: var(--scrollbar-track-light);
+      --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-glass: var(--surface-glass-dark);
+        --surface-subtle: var(--surface-subtle-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --ink: var(--ink-dark);
+        --ink-sec: var(--ink-sec-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-ink: var(--accent-ink-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --warn: var(--warn-dark);
+        --warn-soft: var(--warn-soft-dark);
+        --ok: var(--ok-dark);
+        --ok-soft: var(--ok-soft-dark);
+        --danger: var(--danger-dark);
+        --danger-soft: var(--danger-soft-dark);
+        --scrollbar-track: var(--scrollbar-track-dark);
+        --scrollbar-thumb: var(--scrollbar-thumb-dark);
+      }
+
+      /* 現代瀏覽器 light-dark() 動態色票 */
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-glass: light-dark(var(--surface-glass-light), var(--surface-glass-dark));
+        --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+        --ink: light-dark(var(--ink-light), var(--ink-dark));
+        --ink-sec: light-dark(var(--ink-sec-light), var(--ink-sec-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+        --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --warn-soft: light-dark(var(--warn-soft-light), var(--warn-soft-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --ok-soft: light-dark(var(--ok-soft-light), var(--ok-soft-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --danger-soft: light-dark(var(--danger-soft-light), var(--danger-soft-dark));
+        --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+        --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+      }
+
+      /* 讓 :root color-scheme 與 <meta name="color-scheme"> 保持同步 */
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+
+      accent-color: var(--accent);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      --font-sans: "Noto Sans TC", "Microsoft JhengHei UI", "PingFang TC", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* 不支援 light-dark() 的瀏覽器在手動切換主題時的相容退回 */
+    @supports not (color: light-dark(white, black)) {
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-glass: var(--surface-glass-dark);
+        --surface-subtle: var(--surface-subtle-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --ink: var(--ink-dark);
+        --ink-sec: var(--ink-sec-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-ink: var(--accent-ink-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --warn: var(--warn-dark);
+        --warn-soft: var(--warn-soft-dark);
+        --ok: var(--ok-dark);
+        --ok-soft: var(--ok-soft-dark);
+        --danger: var(--danger-dark);
+        --danger-soft: var(--danger-soft-dark);
+        --scrollbar-track: var(--scrollbar-track-dark);
+        --scrollbar-thumb: var(--scrollbar-thumb-dark);
+      }
+
+      :root:has(> head > meta[name="color-scheme"][content="light"]) {
+        --bg: var(--bg-light);
+        --surface: var(--surface-light);
+        --surface-glass: var(--surface-glass-light);
+        --surface-subtle: var(--surface-subtle-light);
+        --border: var(--border-light);
+        --border-strong: var(--border-strong-light);
+        --ink: var(--ink-light);
+        --ink-sec: var(--ink-sec-light);
+        --muted: var(--muted-light);
+        --accent: var(--accent-light);
+        --accent-ink: var(--accent-ink-light);
+        --accent-soft: var(--accent-soft-light);
+        --warn: var(--warn-light);
+        --warn-soft: var(--warn-soft-light);
+        --ok: var(--ok-light);
+        --ok-soft: var(--ok-soft-light);
+        --danger: var(--danger-light);
+        --danger-soft: var(--danger-soft-light);
+        --scrollbar-track: var(--scrollbar-track-light);
+        --scrollbar-thumb: var(--scrollbar-thumb-light);
+      }
+    }
+
+    /* WebKit 捲軸退回（僅在不支援標準 scrollbar-color 時套用） */
+    @supports not (scrollbar-color: auto) {
+      .table-wrapper {
+        scrollbar-width: auto;
+      }
+      .table-wrapper::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      .table-wrapper::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 999px;
+      }
+      .table-wrapper::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      font-family: var(--font-sans);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      background-image: radial-gradient(circle at 12% -10%, var(--accent-soft), transparent 44%);
+      background-attachment: fixed;
+    }
+
+    .font-mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .glass-bar {
+      background-color: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-card {
+      background-color: var(--surface-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+    }
+
+    /* 主題切換雙狀態顯示（純 CSS 對應 dark-mode-toggle） */
+    .theme-option-light { display: none; }
+    .theme-option-dark { display: inline-flex; }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-option-dark { display: none; }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-option-light { display: inline-flex; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-dark { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-light { display: inline-flex; }
+
+    /* ========================================================================
+       可存取式分頁（Modern Web Guidance: tabs）
+       ======================================================================== */
+    .tablist-bar {
+      display: flex;
+      align-items: stretch;
+      gap: 0.25rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border);
+      scroll-snap-type: inline proximity;
+    }
+
+    .tablist-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 48px;
+      padding: 0.75rem 1.125rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms ease, background-color 150ms ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      background-color: var(--accent-soft);
+    }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      border-radius: 0.5rem;
+    }
+
+    /* 以 aria-selected 與邊框底線指示選中態（不改變尺寸且相容強制高對比模式） */
+    .tab-btn[aria-selected="true"] {
+      color: var(--accent);
+    }
+
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent);
+    }
+
+    /* Tab panels：不在 panel 本身放 padding/border/margin，避免 hidden=until-found 留空條 */
+    .tab-panels {
+      display: grid;
+    }
+
+    .tab-panels > [role="tabpanel"] {
+      grid-area: 1 / 1;
+      min-width: 0;
+    }
+
+    /* ========================================================================
+       表單與單選卡片（Modern Web Guidance: forms）
+       ======================================================================== */
+    .visually-hidden {
+      position: absolute;
+      clip-path: inset(50%);
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      white-space: nowrap;
+    }
+
+    .field-control {
+      font: inherit;
+      font-size: max(1rem, 1em);
+      min-height: 48px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .field-control:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+
+    .field-control:user-invalid,
+    .field-control[aria-invalid="true"] {
+      border-color: var(--danger);
+    }
+
+    @media (pointer: coarse) {
+      .field-control {
+        min-height: 52px;
+      }
+    }
+
+    /* 單選按鈕卡片（原生 <input type="radio"> + 相鄰 <label>） */
+    .radio-card-label {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0.625rem 0.75rem;
+      border-radius: 0.75rem;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-sec);
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .radio-card-label:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    input[type="radio"]:checked + .radio-card-label {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
+    input[type="radio"]:focus-visible + .radio-card-label {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* 快捷數值按鈕 */
+    .chip-btn {
+      min-height: 36px;
+      padding: 0.35rem 0.65rem;
+      border-radius: 0.625rem;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-sec);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
+    .chip-btn[aria-pressed="true"] {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .chip-btn:focus-visible,
+    .action-btn:focus-visible,
+    .compare-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* 雙儀表條（流速 & 單位壓損） */
+    .gauge-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      overflow: visible;
+    }
+
+    .gauge-track-velocity {
+      background: linear-gradient(
+        90deg,
+        var(--warn) 0%,
+        var(--warn) 28.1%,
+        var(--ok) 28.1%,
+        var(--ok) 75%,
+        var(--danger) 75%,
+        var(--danger) 100%
+      );
+    }
+
+    .gauge-track-friction {
+      background: linear-gradient(
+        90deg,
+        var(--warn) 0%,
+        var(--warn) 25%,
+        var(--ok) 25%,
+        var(--ok) 66.7%,
+        var(--danger) 66.7%,
+        var(--danger) 100%
+      );
+    }
+
+    .gauge-marker {
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background-color: var(--surface);
+      border: 3px solid var(--ink);
+      transform: translate(-50%, -50%);
+      transition: left 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    /* 三號對照決策卡 */
+    .compare-card {
+      text-align: left;
+      width: 100%;
+      border-radius: 1rem;
+      padding: 0.9rem;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .compare-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .compare-card:disabled {
+      cursor: default;
+      opacity: 0.65;
+    }
+
+    .compare-card[data-selected="true"] {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    /* ========================================================================
+       響應式資料表（Modern Web Guidance: responsive-table）
+       ======================================================================== */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(640px, 74vh);
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      background-color: var(--surface);
+    }
+
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .pipe-ref-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.84rem;
+      --label-2: "真實內徑 (mm)";
+      --label-3: "建議流量範圍 (GPM / LPM)";
+      --label-4: "對應冷凍噸範圍 (RT, ΔT=5°C)";
+      --label-5: "對應流速 (m/s)";
+      --label-6: "單位壓損 (mmAq/m)";
+      --label-7: "帶入計算";
+    }
+
+    .pipe-ref-table caption {
+      caption-side: top;
+      text-align: left;
+      padding: 0.65rem 1rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background-color: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pipe-ref-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background-color: var(--surface-subtle);
+    }
+
+    .pipe-ref-table thead th {
+      padding: 0.75rem 0.85rem;
+      font-weight: 700;
+      font-size: 0.76rem;
+      text-align: left;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      background-color: var(--surface-subtle);
+    }
+
+    .pipe-ref-table tbody th,
+    .pipe-ref-table tbody td {
+      padding: 0.72rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .pipe-ref-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      text-align: left;
+      font-weight: 700;
+      background-color: var(--surface);
+      white-space: nowrap;
+    }
+
+    .pipe-ref-table tbody tr:hover th,
+    .pipe-ref-table tbody tr:hover td {
+      background-color: var(--surface-subtle);
+    }
+
+    .pipe-ref-table tbody tr.row-highlight th,
+    .pipe-ref-table tbody tr.row-highlight td {
+      background-color: var(--accent-soft);
+    }
+
+    .pipe-ref-table tbody tr.row-best th,
+    .pipe-ref-table tbody tr.row-best td {
+      background-color: var(--ok-soft);
+    }
+
+    .pipe-ref-table tbody tr.row-dimmed {
+      opacity: 0.42;
+    }
+
+    .pipe-ref-table tbody tr:last-child th,
+    .pipe-ref-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* 窄容器自動切換為堆疊式工地卡片（使用 @container 查詢） */
+    @container (width < 680px) {
+      .pipe-ref-table,
+      .pipe-ref-table thead,
+      .pipe-ref-table tbody,
+      .pipe-ref-table tr,
+      .pipe-ref-table th,
+      .pipe-ref-table td {
+        display: block;
+      }
+
+      .pipe-ref-table thead {
+        display: none;
+      }
+
+      .pipe-ref-table tbody {
+        padding: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+
+      .pipe-ref-table tbody tr {
+        border: 1px solid var(--border);
+        border-radius: 0.875rem;
+        overflow: hidden;
+        background-color: var(--surface);
+      }
+
+      .pipe-ref-table tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        inset-inline-start: auto;
+        z-index: 2;
+        background-color: var(--surface-subtle);
+        border-bottom: 1px solid var(--border);
+        padding: 0.65rem 0.85rem;
+      }
+
+      .pipe-ref-table tbody tr.row-highlight th {
+        background-color: var(--accent-soft);
+      }
+
+      .pipe-ref-table tbody tr.row-best th {
+        background-color: var(--ok-soft);
+      }
+
+      .pipe-ref-table tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        text-align: right;
+        padding: 0.5rem 0.85rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .pipe-ref-table tbody td::before {
+        font-weight: 600;
+        font-size: 0.75rem;
+        color: var(--muted);
+        text-align: left;
+        flex-shrink: 0;
+      }
+
+      .pipe-ref-table tbody tr:not(.empty-row) td:nth-child(2)::before { content: var(--label-2); }
+      .pipe-ref-table tbody tr:not(.empty-row) td:nth-child(3)::before { content: var(--label-3); }
+      .pipe-ref-table tbody tr:not(.empty-row) td:nth-child(4)::before { content: var(--label-4); }
+      .pipe-ref-table tbody tr:not(.empty-row) td:nth-child(5)::before { content: var(--label-5); }
+      .pipe-ref-table tbody tr:not(.empty-row) td:nth-child(6)::before { content: var(--label-6); }
+      .pipe-ref-table tbody tr:not(.empty-row) td:nth-child(7)::before { content: var(--label-7); }
+
+      .pipe-ref-table tbody tr.empty-row td {
+        display: block;
+        text-align: center;
+        padding: 1.5rem;
+      }
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      inset-block-end: 20px;
+      inset-inline-end: 20px;
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      background-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gauge-marker,
+      .compare-card,
+      .tab-btn,
+      .toast {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-dvh">
+
+  <!-- =======================================================================
+       頂部工具導覽列（返回首頁 + 標題 + 複製結果 + 深淺色主題切換）
+       ======================================================================= -->
+  <header class="glass-bar sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+
+        <div class="flex items-center gap-3 min-w-0">
+          <a
+            href="../index.html"
+            class="action-btn inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-semibold shrink-0 transition-colors"
+            style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4" style="color: var(--accent);"></i>
+            <span>返回工具箱首頁</span>
+          </a>
+
+          <div class="min-w-0 leading-tight">
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight truncate" style="color: var(--ink);">
+                冰水管徑與摩擦損失估算表
+              </h1>
+              <span
+                class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono-num font-bold shrink-0"
+                style="background-color: var(--accent-soft); color: var(--accent);"
+              >
+                Hazen-Williams
+              </span>
+            </div>
+            <p class="text-xs truncate mt-0.5" style="color: var(--muted);">
+              呈安工程｜黑鐵管・鍍鋅鋼管・不銹鋼管水力計算與水量速查表
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="btn-copy-summary"
+            type="button"
+            class="action-btn inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-semibold cursor-pointer transition-colors"
+            style="background-color: var(--accent-soft); border: 1px solid var(--border-strong); color: var(--accent);"
+            title="複製目前管徑與壓損計算結果（方便貼到 LINE 或工地紀錄）"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">複製試算結果</span>
+            <span class="sm:hidden">複製</span>
+          </button>
+
+          <button
+            id="btn-theme-toggle"
+            type="button"
+            data-theme-toggle
+            class="action-btn inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-semibold cursor-pointer transition-colors"
+            style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+            title="切換辦公室護眼深色模式／工地強光高對比淺色模式"
+          >
+            <span class="theme-option-dark items-center gap-1.5">
+              <i data-lucide="moon" class="w-4 h-4" style="color: var(--accent);"></i>
+              <span class="hidden sm:inline">辦公室深色</span>
+              <span class="sr-only">切換為辦公室護眼深色模式</span>
+            </span>
+            <span class="theme-option-light items-center gap-1.5">
+              <i data-lucide="sun" class="w-4 h-4" style="color: var(--warn);"></i>
+              <span class="hidden sm:inline">工地高對比</span>
+              <span class="sr-only">切換為工地強光高對比淺色模式</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       主要內容區：可存取式雙分頁（水力計算器 / 空調配管水量速查表）
+       ======================================================================= -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex-1 space-y-5">
+
+    <!-- 主功能分頁列 -->
+    <div
+      id="main-tablist"
+      class="tablist-bar"
+      role="tablist"
+      focusgroup="tablist nomemory"
+      aria-label="冰水管估算功能分頁"
+    >
+      <button
+        type="button"
+        id="tab-calc"
+        role="tab"
+        class="tab-btn"
+        aria-selected="true"
+        tabindex="0"
+        focusgroupstart
+      >
+        <i data-lucide="calculator" class="w-4 h-4" aria-hidden="true"></i>
+        <span>水力計算與管徑選型</span>
+      </button>
+
+      <button
+        type="button"
+        id="tab-table"
+        role="tab"
+        class="tab-btn"
+        aria-selected="false"
+        tabindex="-1"
+      >
+        <i data-lucide="table-2" class="w-4 h-4" aria-hidden="true"></i>
+        <span>空調配管水量速查表（1/2"～16"）</span>
+      </button>
+    </div>
+
+    <!-- 分頁內容容器 -->
+    <div class="tab-panels">
+
+      <!-- ===================================================================
+           TAB 1：Hazen-Williams 水力計算與最佳管徑選型
+           =================================================================== -->
+      <section
+        id="panel-calc"
+        role="tabpanel"
+        aria-labelledby="tab-calc"
+      >
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- 左側（5欄）：輸入條件表單 -->
+          <form
+            id="calc-form"
+            class="lg:col-span-5 panel-card rounded-2xl p-4 sm:p-5 space-y-5"
+            aria-labelledby="calc-form-heading"
+            novalidate
+          >
+            <div class="flex items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border);">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background-color: var(--accent-soft); color: var(--accent);" aria-hidden="true">
+                  <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                </span>
+                <h2 id="calc-form-heading" class="text-base font-bold" style="color: var(--ink);">輸入水力條件</h2>
+              </div>
+              <button
+                id="btn-reset-calc"
+                type="button"
+                class="text-xs font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer"
+                style="background-color: var(--surface-subtle); border: 1px solid var(--border); color: var(--muted);"
+              >
+                重設預設值
+              </button>
+            </div>
+
+            <!-- 1. 系統模式切換（3選項採用原生 radio 群組） -->
+            <fieldset class="space-y-2.5 border-0 p-0 m-0">
+              <legend class="text-xs font-bold tracking-wide uppercase mb-2" style="color: var(--muted);">
+                1. 系統模式與溫差基準
+              </legend>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <input type="radio" name="systemMode" id="mode-chw" value="chw" class="visually-hidden" checked />
+                  <label for="mode-chw" class="radio-card-label">
+                    <span class="text-sm font-bold" style="color: var(--ink);">冰水系統</span>
+                    <span class="text-[11px] font-mono-num mt-0.5" style="color: var(--muted);">ΔT=5°C・2.4 GPM/RT</span>
+                  </label>
+                </div>
+
+                <div>
+                  <input type="radio" name="systemMode" id="mode-cw" value="cw" class="visually-hidden" />
+                  <label for="mode-cw" class="radio-card-label">
+                    <span class="text-sm font-bold" style="color: var(--ink);">冷卻水系統</span>
+                    <span class="text-[11px] font-mono-num mt-0.5" style="color: var(--muted);">排熱・3.0 GPM/RT</span>
+                  </label>
+                </div>
+
+                <div>
+                  <input type="radio" name="systemMode" id="mode-custom" value="custom" class="visually-hidden" />
+                  <label for="mode-custom" class="radio-card-label">
+                    <span class="text-sm font-bold" style="color: var(--ink);">自訂溫差 ΔT</span>
+                    <span class="text-[11px] font-mono-num mt-0.5" style="color: var(--muted);">大溫差系統 (°C)</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 自訂 ΔT 展開區 -->
+              <div
+                id="custom-dt-box"
+                hidden
+                class="rounded-xl p-3 space-y-2.5"
+                style="background-color: var(--surface-subtle); border: 1px solid var(--border);"
+              >
+                <div class="flex items-center justify-between gap-3">
+                  <label for="input-dt" class="text-xs font-bold" style="color: var(--ink);">
+                    進出水溫差 ΔT (°C)
+                  </label>
+                  <div class="flex items-center gap-1.5">
+                    <input
+                      id="input-dt"
+                      name="customDt"
+                      type="text"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      autocorrect="off"
+                      spellcheck="false"
+                      enterkeyhint="done"
+                      value="5.0"
+                      aria-describedby="dt-formula-hint"
+                      class="field-control font-mono-num font-bold text-right w-24 px-3 rounded-xl"
+                    />
+                    <span class="text-xs font-mono-num font-semibold" style="color: var(--muted);">°C</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" class="chip-btn font-mono-num" data-preset-dt="4">4°C</button>
+                  <button type="button" class="chip-btn font-mono-num" data-preset-dt="5">5°C</button>
+                  <button type="button" class="chip-btn font-mono-num" data-preset-dt="5.56">5.56°C (10°F)</button>
+                  <button type="button" class="chip-btn font-mono-num" data-preset-dt="6">6°C</button>
+                  <button type="button" class="chip-btn font-mono-num" data-preset-dt="7">7°C</button>
+                  <button type="button" class="chip-btn font-mono-num" data-preset-dt="8">8°C</button>
+                </div>
+                <p id="dt-formula-hint" class="text-[11px] leading-relaxed" style="color: var(--muted);">
+                  公式：LPM = RT × 3,024 ÷ (60 × ΔT)；目前換算基準為
+                  <strong id="dt-factor-readout" class="font-mono-num" style="color: var(--accent);">10.08 LPM/RT (2.66 GPM/RT)</strong>
+                </p>
+              </div>
+
+              <!-- 當前流量係數提示列 -->
+              <p id="system-factor-note" class="text-[11px] font-mono-num" style="color: var(--muted);">
+                換算基準：1 RT = 2.40 GPM ≈ 9.08 LPM（台灣空調冰水設計實務基準）
+              </p>
+            </fieldset>
+
+            <!-- 2. 負載／流量雙向輸入（RT / GPM / LPM） -->
+            <fieldset class="space-y-3 border-0 p-0 m-0 pt-2 border-t" style="border-color: var(--border);">
+              <legend class="text-xs font-bold tracking-wide uppercase mb-1" style="color: var(--muted);">
+                2. 負載／流量雙向輸入（任輸一格自動換算）
+              </legend>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="space-y-1">
+                  <label for="input-rt" class="flex items-center justify-between text-xs font-bold" style="color: var(--ink);">
+                    <span>冷凍噸 (RT)</span>
+                    <span data-anchor-tag="rt" class="text-[10px] font-mono-num px-1.5 py-0.5 rounded" style="background-color: var(--accent-soft); color: var(--accent);">主基準</span>
+                  </label>
+                  <input
+                    id="input-rt"
+                    name="rt"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    autocorrect="off"
+                    spellcheck="false"
+                    enterkeyhint="next"
+                    value="50"
+                    class="field-control font-mono-num font-bold w-full px-3 rounded-xl"
+                  />
+                </div>
+
+                <div class="space-y-1">
+                  <label for="input-gpm" class="flex items-center justify-between text-xs font-bold" style="color: var(--ink);">
+                    <span>流量 (GPM)</span>
+                    <span data-anchor-tag="gpm" class="hidden text-[10px] font-mono-num px-1.5 py-0.5 rounded" style="background-color: var(--accent-soft); color: var(--accent);">主基準</span>
+                  </label>
+                  <input
+                    id="input-gpm"
+                    name="gpm"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    autocorrect="off"
+                    spellcheck="false"
+                    enterkeyhint="next"
+                    value="120.0"
+                    class="field-control font-mono-num font-bold w-full px-3 rounded-xl"
+                  />
+                </div>
+
+                <div class="space-y-1">
+                  <label for="input-lpm" class="flex items-center justify-between text-xs font-bold" style="color: var(--ink);">
+                    <span>流量 (LPM)</span>
+                    <span data-anchor-tag="lpm" class="hidden text-[10px] font-mono-num px-1.5 py-0.5 rounded" style="background-color: var(--accent-soft); color: var(--accent);">主基準</span>
+                  </label>
+                  <input
+                    id="input-lpm"
+                    name="lpm"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    autocorrect="off"
+                    spellcheck="false"
+                    enterkeyhint="done"
+                    value="454.2"
+                    class="field-control font-mono-num font-bold w-full px-3 rounded-xl"
+                  />
+                </div>
+              </div>
+
+              <!-- 常見冷凍噸快捷鍵（單手操作友善） -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] mr-0.5" style="color: var(--muted);">常用 RT：</span>
+                <button type="button" class="chip-btn font-mono-num" data-preset-rt="5">5</button>
+                <button type="button" class="chip-btn font-mono-num" data-preset-rt="15">15</button>
+                <button type="button" class="chip-btn font-mono-num" data-preset-rt="30">30</button>
+                <button type="button" class="chip-btn font-mono-num" data-preset-rt="50">50</button>
+                <button type="button" class="chip-btn font-mono-num" data-preset-rt="100">100</button>
+                <button type="button" class="chip-btn font-mono-num" data-preset-rt="200">200</button>
+                <button type="button" class="chip-btn font-mono-num" data-preset-rt="400">400</button>
+              </div>
+              <p id="flow-error" class="text-xs font-medium hidden" style="color: var(--danger);" role="alert"></p>
+            </fieldset>
+
+            <!-- 3. 管材類型切換（4選項採用原生 radio 群組） -->
+            <fieldset class="space-y-2.5 border-0 p-0 m-0 pt-2 border-t" style="border-color: var(--border);">
+              <legend class="text-xs font-bold tracking-wide uppercase mb-2" style="color: var(--muted);">
+                3. 管材類型與海曾-威廉 C 值
+              </legend>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <input type="radio" name="pipeMaterial" id="mat-black" value="black_sch40" class="visually-hidden" checked />
+                  <label for="mat-black" class="radio-card-label">
+                    <span class="flex items-center justify-between gap-2">
+                      <span class="text-sm font-bold" style="color: var(--ink);">黑鐵管</span>
+                      <span class="font-mono-num text-[11px] font-bold px-1.5 py-0.5 rounded" style="background-color: var(--surface); border: 1px solid var(--border); color: var(--accent);">C=110</span>
+                    </span>
+                    <span class="text-[11px] mt-0.5" style="color: var(--muted);">SGP / Sch.40 (CNS 4626)</span>
+                  </label>
+                </div>
+
+                <div>
+                  <input type="radio" name="pipeMaterial" id="mat-gip" value="gip_sgp" class="visually-hidden" />
+                  <label for="mat-gip" class="radio-card-label">
+                    <span class="flex items-center justify-between gap-2">
+                      <span class="text-sm font-bold" style="color: var(--ink);">鍍鋅鋼管</span>
+                      <span class="font-mono-num text-[11px] font-bold px-1.5 py-0.5 rounded" style="background-color: var(--surface); border: 1px solid var(--border); color: var(--accent);">C=115</span>
+                    </span>
+                    <span class="text-[11px] mt-0.5" style="color: var(--muted);">GIP / SGP (CNS 6445)</span>
+                  </label>
+                </div>
+
+                <div>
+                  <input type="radio" name="pipeMaterial" id="mat-sus-su" value="sus_su" class="visually-hidden" />
+                  <label for="mat-sus-su" class="radio-card-label">
+                    <span class="flex items-center justify-between gap-2">
+                      <span class="text-sm font-bold" style="color: var(--ink);">不銹鋼管 (壓接 Su)</span>
+                      <span class="font-mono-num text-[11px] font-bold px-1.5 py-0.5 rounded" style="background-color: var(--surface); border: 1px solid var(--border); color: var(--accent);">C=135</span>
+                    </span>
+                    <span class="text-[11px] mt-0.5" style="color: var(--muted);">SUS304 薄壁 Su管 (CNS 13392)</span>
+                  </label>
+                </div>
+
+                <div>
+                  <input type="radio" name="pipeMaterial" id="mat-sus-sch" value="sus_sch" class="visually-hidden" />
+                  <label for="mat-sus-sch" class="radio-card-label">
+                    <span class="flex items-center justify-between gap-2">
+                      <span class="text-sm font-bold" style="color: var(--ink);">不銹鋼管 (Sch.10S/40S)</span>
+                      <span class="font-mono-num text-[11px] font-bold px-1.5 py-0.5 rounded" style="background-color: var(--surface); border: 1px solid var(--border); color: var(--accent);">C=135</span>
+                    </span>
+                    <span class="text-[11px] mt-0.5" style="color: var(--muted);">SUS304 焊接/溝槽 (CNS 6331)</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- SUS304 Sch.10S / Sch.40S 管厚切換子選項 -->
+              <div
+                id="sus-sch-subbox"
+                hidden
+                class="flex items-center justify-between gap-2 rounded-xl px-3 py-2"
+                style="background-color: var(--surface-subtle); border: 1px solid var(--border);"
+              >
+                <span class="text-xs font-semibold" style="color: var(--ink-sec);">不銹鋼管壁厚等級：</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" class="chip-btn font-mono-num" data-sus-sch="10s" aria-pressed="true">Sch.10S（常用）</button>
+                  <button type="button" class="chip-btn font-mono-num" data-sus-sch="40s" aria-pressed="false">Sch.40S（厚壁）</button>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- 4. 公稱管徑選擇（16種尺寸 -> <select>） -->
+            <div class="space-y-2 pt-2 border-t" style="border-color: var(--border);">
+              <div class="flex items-center justify-between gap-2">
+                <label for="select-pipe-size" class="text-xs font-bold tracking-wide uppercase" style="color: var(--muted);">
+                  4. 公稱管徑選擇（1/2"～16"）
+                </label>
+                <button
+                  id="btn-auto-size"
+                  type="button"
+                  class="text-xs font-bold inline-flex items-center gap-1 px-2.5 py-1 rounded-lg cursor-pointer"
+                  style="background-color: var(--ok-soft); color: var(--ok);"
+                >
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  <span>套用最佳管徑</span>
+                </button>
+              </div>
+
+              <select
+                id="select-pipe-size"
+                name="pipeSize"
+                class="field-control font-mono-num font-semibold w-full px-3 rounded-xl cursor-pointer"
+              ></select>
+
+              <!-- 選定管徑真實幾何規格列 -->
+              <div
+                id="pipe-geom-strip"
+                class="grid grid-cols-3 gap-2 rounded-xl p-2.5 text-center"
+                style="background-color: var(--surface-subtle); border: 1px solid var(--border);"
+              >
+                <div>
+                  <span class="block text-[11px]" style="color: var(--muted);">管外徑 OD</span>
+                  <span id="geom-od" class="font-mono-num text-sm font-bold" style="color: var(--ink);">114.3 mm</span>
+                </div>
+                <div class="border-x" style="border-color: var(--border);">
+                  <span class="block text-[11px]" style="color: var(--muted);">管壁厚 t</span>
+                  <span id="geom-t" class="font-mono-num text-sm font-bold" style="color: var(--ink);">6.0 mm</span>
+                </div>
+                <div>
+                  <span class="block text-[11px]" style="color: var(--muted);">真實內徑 ID</span>
+                  <span id="geom-id" class="font-mono-num text-sm font-bold" style="color: var(--accent);">102.3 mm</span>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <!-- 右側（7欄）：即時檢核結果 + 三號管徑對照 + 管段總水頭損失 -->
+          <div class="lg:col-span-7 space-y-5 min-w-0">
+
+            <!-- A. 狀態燈號與水力檢核結果主卡 -->
+            <section class="panel-card rounded-2xl p-4 sm:p-5 space-y-4" aria-labelledby="result-heading">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 id="result-heading" class="text-base font-bold flex items-center gap-2" style="color: var(--ink);">
+                    <span>管徑水力檢核結果</span>
+                    <span id="result-pipe-badge" class="font-mono-num text-xs px-2 py-0.5 rounded-md" style="background-color: var(--accent-soft); color: var(--accent);">
+                      4" (100A)
+                    </span>
+                  </h2>
+                  <p id="result-material-subtitle" class="text-xs mt-0.5" style="color: var(--muted);">
+                    黑鐵管 (SGP / Sch.40) ・ C = 110 ・ 真實內徑 102.3 mm
+                  </p>
+                </div>
+
+                <!-- 狀態燈號徽章（圖示 + 文字 + 顏色，不單靠色彩傳達） -->
+                <div
+                  id="status-badge"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold shrink-0"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <i id="status-icon" data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  <span id="status-label">最佳經濟區間</span>
+                </div>
+              </div>
+
+              <!-- 狀態判斷工程說明列 -->
+              <div
+                id="status-message-box"
+                class="rounded-xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed flex items-start gap-2.5"
+              >
+                <i id="status-msg-icon" data-lucide="info" class="w-4 h-4 mt-0.5 shrink-0"></i>
+                <p id="status-message" class="m-0"></p>
+              </div>
+
+              <!-- 雙核心數值 KPI（流速 + 單位摩擦損失） -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <!-- 流速卡 -->
+                <div class="rounded-2xl p-4 space-y-3" style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold" style="color: var(--muted);">管內水流速 Velocity</span>
+                    <span id="vel-tag" class="text-[11px] font-bold px-2 py-0.5 rounded-md">合格</span>
+                  </div>
+                  <div class="flex items-baseline justify-between gap-2">
+                    <div>
+                      <span id="val-vel-ms" class="font-mono-num text-3xl font-bold tracking-tight" style="color: var(--ink);">0.92</span>
+                      <span class="font-mono-num text-xs font-semibold ml-1" style="color: var(--muted);">m/s</span>
+                    </div>
+                    <div class="text-right">
+                      <span id="val-vel-fts" class="font-mono-num text-sm font-bold" style="color: var(--ink-sec);">3.02</span>
+                      <span class="font-mono-num text-[11px] ml-0.5" style="color: var(--muted);">ft/s</span>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="gauge-track gauge-track-velocity">
+                      <div id="marker-vel" class="gauge-marker" style="left: 29%;"></div>
+                    </div>
+                    <div class="flex justify-between font-mono-num text-[10px]" style="color: var(--muted);">
+                      <span>0</span>
+                      <span style="color: var(--ok);">0.9 m/s</span>
+                      <span style="color: var(--ok);">2.4 m/s</span>
+                      <span>3.2+</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 單位摩擦損失卡 -->
+                <div class="rounded-2xl p-4 space-y-3" style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold" style="color: var(--muted);">單位摩擦損失 Friction Loss</span>
+                    <span id="hf-tag" class="text-[11px] font-bold px-2 py-0.5 rounded-md">合格</span>
+                  </div>
+                  <div class="flex items-baseline justify-between gap-2">
+                    <div>
+                      <span id="val-hf-mm" class="font-mono-num text-3xl font-bold tracking-tight" style="color: var(--ink);">13.9</span>
+                      <span class="font-mono-num text-xs font-semibold ml-1" style="color: var(--muted);">mmAq/m</span>
+                    </div>
+                    <div class="text-right">
+                      <span id="val-hf-ft" class="font-mono-num text-sm font-bold" style="color: var(--ink-sec);">1.39</span>
+                      <span class="font-mono-num text-[11px] ml-0.5" style="color: var(--muted);">ft/100ft</span>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="gauge-track gauge-track-friction">
+                      <div id="marker-hf" class="gauge-marker" style="left: 23%;"></div>
+                    </div>
+                    <div class="flex justify-between font-mono-num text-[10px]" style="color: var(--muted);">
+                      <span>0</span>
+                      <span style="color: var(--ok);">15</span>
+                      <span style="color: var(--ok);">40</span>
+                      <span>60+</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- B. 最佳管徑推薦 & 小一號／大一號決策對照 -->
+            <section class="panel-card rounded-2xl p-4 sm:p-5 space-y-3.5" aria-labelledby="compare-heading">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 id="compare-heading" class="text-base font-bold" style="color: var(--ink);">
+                    自動推薦管徑與上下鄰號對照
+                  </h2>
+                  <p class="text-xs mt-0.5" style="color: var(--muted);">
+                    依「壓損 15～40 mmAq/m、流速 0.9～2.4 m/s」自動計算；點選卡片可立即切換檢視
+                  </p>
+                </div>
+                <button
+                  id="btn-jump-table"
+                  type="button"
+                  class="text-xs font-semibold inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg cursor-pointer"
+                  style="background-color: var(--surface-subtle); border: 1px solid var(--border); color: var(--accent);"
+                >
+                  <span>查速查表高亮</span>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+              <div id="compare-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+            </section>
+
+            <!-- C. 附屬功能：管段總水頭損失試算 -->
+            <section class="panel-card rounded-2xl p-4 sm:p-5 space-y-4" aria-labelledby="headloss-heading">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background-color: var(--warn-soft); color: var(--warn);" aria-hidden="true">
+                    <i data-lucide="route" class="w-4 h-4"></i>
+                  </span>
+                  <div>
+                    <h2 id="headloss-heading" class="text-base font-bold" style="color: var(--ink);">
+                      管段總水頭損失試算
+                    </h2>
+                    <p class="text-xs" style="color: var(--muted);">
+                      以目前選定管徑之單位摩擦損失，推算該迴路直管與閥件總揚程壓損
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1.5">
+                  <label for="input-length" class="block text-xs font-bold" style="color: var(--ink);">
+                    管段直管總長 L (m)
+                  </label>
+                  <div class="relative">
+                    <input
+                      id="input-length"
+                      name="pipeLength"
+                      type="text"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      autocorrect="off"
+                      spellcheck="false"
+                      enterkeyhint="next"
+                      value="50"
+                      class="field-control font-mono-num font-bold w-full pl-3 pr-10 rounded-xl"
+                    />
+                    <span class="font-mono-num text-xs font-semibold absolute right-3 top-1/2 -translate-y-1/2" style="color: var(--muted);">m</span>
+                  </div>
+                </div>
+
+                <div class="space-y-1.5">
+                  <label for="input-fitting-factor" class="block text-xs font-bold" style="color: var(--ink);">
+                    閥件與彎頭等效係數（預設 1.4 倍）
+                  </label>
+                  <div class="relative">
+                    <input
+                      id="input-fitting-factor"
+                      name="fittingFactor"
+                      type="text"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      autocorrect="off"
+                      spellcheck="false"
+                      enterkeyhint="done"
+                      value="1.4"
+                      class="field-control font-mono-num font-bold w-full pl-3 pr-10 rounded-xl"
+                    />
+                    <span class="font-mono-num text-xs font-semibold absolute right-3 top-1/2 -translate-y-1/2" style="color: var(--muted);">倍</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 常用閥件等效係數快捷按鈕 -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px]" style="color: var(--muted);">常用係數：</span>
+                <button type="button" class="chip-btn font-mono-num" data-preset-factor="1.0">1.0 純直管</button>
+                <button type="button" class="chip-btn font-mono-num" data-preset-factor="1.2">1.2 單純幹管</button>
+                <button type="button" class="chip-btn font-mono-num" data-preset-factor="1.4">1.4 一般空調</button>
+                <button type="button" class="chip-btn font-mono-num" data-preset-factor="1.5">1.5 機房閥組</button>
+                <button type="button" class="chip-btn font-mono-num" data-preset-factor="1.6">1.6 複雜迴路</button>
+              </div>
+
+              <!-- 總水頭損失輸出卡片 -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="rounded-xl p-3.5" style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+                  <span class="block text-[11px] font-semibold" style="color: var(--muted);">等效計算長度 Leq</span>
+                  <div class="mt-1">
+                    <span id="val-eq-length" class="font-mono-num text-xl font-bold" style="color: var(--ink);">70.0</span>
+                    <span class="font-mono-num text-xs ml-1" style="color: var(--muted);">m</span>
+                  </div>
+                  <span id="val-straight-loss" class="block font-mono-num text-[11px] mt-1" style="color: var(--muted);">
+                    直管 0.70 mH₂O
+                  </span>
+                </div>
+
+                <div class="rounded-xl p-3.5" style="background-color: var(--accent-soft); border: 1px solid var(--border-strong);">
+                  <span class="block text-[11px] font-bold" style="color: var(--accent);">管段總水頭損失</span>
+                  <div class="mt-1">
+                    <span id="val-total-mh2o" class="font-mono-num text-2xl font-bold" style="color: var(--ink);">0.97</span>
+                    <span class="font-mono-num text-xs font-bold ml-1" style="color: var(--accent);">mH₂O</span>
+                  </div>
+                  <span id="val-total-ft" class="block font-mono-num text-[11px] mt-1" style="color: var(--muted);">
+                    ≈ 3.19 ftH₂O
+                  </span>
+                </div>
+
+                <div class="rounded-xl p-3.5" style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+                  <span class="block text-[11px] font-semibold" style="color: var(--muted);">總壓損（壓力單位）</span>
+                  <div class="mt-1">
+                    <span id="val-total-kpa" class="font-mono-num text-2xl font-bold" style="color: var(--ink);">9.55</span>
+                    <span class="font-mono-num text-xs font-bold ml-1" style="color: var(--muted);">kPa</span>
+                  </div>
+                  <span id="val-total-kgcm2" class="block font-mono-num text-[11px] mt-1" style="color: var(--muted);">
+                    ≈ 0.097 kgf/cm² (1.39 psi)
+                  </span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           TAB 2：空調配管水量速查表（1/2" 至 16"）
+           =================================================================== -->
+      <section
+        id="panel-table"
+        role="tabpanel"
+        aria-labelledby="tab-table"
+        hidden="until-found"
+      >
+        <div class="space-y-4">
+
+          <!-- 速查表控制工具列（<search> 語意地標） -->
+          <div class="panel-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold" style="color: var(--ink);">
+                  空調配管水量速查表（1/2" ～ 16"）
+                </h2>
+                <p id="ref-table-subtitle" class="text-xs mt-0.5" style="color: var(--muted);">
+                  依 Hazen-Williams 公式反推各管徑經濟水量區間（摩擦損失上限 40 mmAq/m、流速上限 2.4 m/s；下限取 15 mmAq/m 與 0.9 m/s 較小者）
+                </p>
+              </div>
+
+              <!-- 管材切換按鈕群 -->
+              <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="速查表管材切換">
+                <button type="button" class="chip-btn" data-ref-mat="black_sch40" aria-pressed="true">
+                  黑鐵管 (Sch.40, C=110)
+                </button>
+                <button type="button" class="chip-btn" data-ref-mat="gip_sgp" aria-pressed="false">
+                  鍍鋅鋼管 (GIP/SGP, C=115)
+                </button>
+                <button type="button" class="chip-btn" data-ref-mat="sus_su" aria-pressed="false">
+                  不銹鋼管 (壓接 Su, C=135)
+                </button>
+                <button type="button" class="chip-btn" data-ref-mat="sus_sch10s" aria-pressed="false">
+                  不銹鋼管 (Sch.10S, C=135)
+                </button>
+                <button type="button" class="chip-btn" data-ref-mat="sus_sch40s" aria-pressed="false">
+                  不銹鋼管 (Sch.40S, C=135)
+                </button>
+              </div>
+            </div>
+
+            <!-- 關鍵字／RT 數值快速篩選高亮列 -->
+            <search class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div class="relative flex-1">
+                <label for="ref-search-input" class="sr-only">輸入冷凍噸 RT 數值或管徑關鍵字（例如 50、100A、4"）進行篩選高亮</label>
+                <i
+                  data-lucide="search"
+                  class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  style="color: var(--muted);"
+                ></i>
+                <input
+                  id="ref-search-input"
+                  type="search"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  placeholder="輸入冷凍噸 RT（例：80、250）或管徑關鍵字（例：4&quot;、100A、50Su）即時高亮符合列…"
+                  class="field-control w-full pl-10 pr-10 rounded-xl text-sm"
+                />
+                <button
+                  id="btn-clear-ref-search"
+                  type="button"
+                  hidden
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer"
+                  style="color: var(--muted);"
+                  aria-label="清除速查表篩選"
+                >
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer select-none min-h-[44px]" style="color: var(--ink-sec);">
+                  <input id="ref-filter-only" type="checkbox" class="w-4 h-4 rounded cursor-pointer" />
+                  <span>僅顯示符合列</span>
+                </label>
+                <span
+                  id="ref-match-summary"
+                  class="font-mono-num text-xs font-bold px-2.5 py-1.5 rounded-lg"
+                  style="background-color: var(--surface-subtle); border: 1px solid var(--border); color: var(--accent);"
+                  aria-live="polite"
+                >
+                  共 16 種管徑
+                </span>
+              </div>
+            </search>
+          </div>
+
+          <!-- 響應式速查資料表（Modern Web Guidance: responsive-table） -->
+          <div
+            tabindex="0"
+            role="region"
+            aria-labelledby="ref-table-caption"
+            class="table-wrapper"
+          >
+            <table class="pipe-ref-table">
+              <caption id="ref-table-caption">
+                黑鐵管 (SGP / Sch.40，C=110) — 空調配管水量速查表（1 RT = 2.4 GPM，ΔT=5°C；點選「帶入」可直接進入計算器檢核）
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">公稱管徑 (inch / A)</th>
+                  <th scope="col">真實內徑 (mm)</th>
+                  <th scope="col">建議流量範圍 (GPM / LPM)</th>
+                  <th scope="col">對應冷凍噸範圍 (RT, ΔT=5°C)</th>
+                  <th scope="col">對應流速 (m/s)</th>
+                  <th scope="col">單位壓損 (mmAq/m)</th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody id="ref-table-body"></tbody>
+            </table>
+          </div>
+
+          <!-- 工程附註 -->
+          <div
+            class="rounded-2xl p-4 text-xs leading-relaxed space-y-1.5"
+            style="background-color: var(--surface); border: 1px solid var(--border); color: var(--muted);"
+          >
+            <p class="font-bold m-0" style="color: var(--ink-sec);">台灣空調現場配管選型附註（Hazen-Williams 基準）：</p>
+            <ul class="list-disc pl-5 m-0 space-y-1">
+              <li>速查表冷凍噸範圍以冰水系統實務基準 <span class="font-mono-num font-semibold" style="color: var(--ink);">1 RT = 2.4 GPM (≈ 9.08 LPM)</span> 換算；若為冷卻水系統（1 RT = 3.0 GPM），建議容量約為表列 RT 值之 <span class="font-mono-num">0.8</span> 倍。</li>
+              <li>小口徑支管（<span class="font-mono-num">1/2"～3"</span>）主要由單位摩擦損失 <span class="font-mono-num">15～40 mmAq/m</span> 控制；大口徑幹管（<span class="font-mono-num">8"～16"</span>）則受限於最高靜音流速 <span class="font-mono-num">2.4 m/s</span>，以防止水錘與沖蝕噪音。</li>
+              <li>不銹鋼管（SUS304）因管內壁光滑（<span class="font-mono-num">C = 135</span>），同內徑之摩擦壓損較黑鐵管（<span class="font-mono-num">C = 110</span>）低約 <span class="font-mono-num">31%</span>；選用壓接薄壁 Su 管時請注意其外徑與 Sch.10S 不同。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="mt-auto border-t py-4 text-xs" style="border-color: var(--border); color: var(--muted);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2">
+      <span>© 呈安工程｜空調機電數位工具箱 — 冰水管徑與摩擦損失估算表</span>
+      <span class="font-mono-num">Hazen-Williams SI · CNS 4626 / 6445 / 13392 / 6331 · LocalStorage 離線記憶</span>
+    </div>
+  </footer>
+
+  <!-- Toast 訊息 -->
+  <div id="toast" class="toast px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ======================================================================
+         1. 台灣空調配管真實尺寸資料庫（1/2" 15A ～ 16" 400A）
+            - black_sch40 : 黑鐵管 SGP / Sch.40 (CNS 4626 / JIS G3454), C = 110
+            - gip_sgp     : 鍍鋅鋼管 GIP / SGP (CNS 6445 / JIS G3452), C = 115
+            - sus_su      : 不銹鋼管 SUS304 壓接/薄壁 Su管 (CNS 13392 / JIS G3448), C = 135
+            - sus_sch10s  : 不銹鋼管 SUS304 Sch.10S (CNS 6331 / JIS G3459), C = 135
+            - sus_sch40s  : 不銹鋼管 SUS304 Sch.40S (CNS 6331 / JIS G3459), C = 135
+         ====================================================================== */
+      const GPM_TO_LPM = 3.785411784;
+      const MS_TO_FTS = 3.280839895;
+      const MH2O_TO_KPA = 9.80665;
+      const MH2O_TO_PSI = 1.42233433;
+      const MH2O_TO_KGCM2 = 0.1;
+
+      const TARGET_HF_MIN = 15;   // mmAq/m
+      const TARGET_HF_MAX = 40;   // mmAq/m
+      const TARGET_V_MIN = 0.9;   // m/s
+      const TARGET_V_MAX = 2.4;   // m/s
+
+      const PIPE_CATALOG = {
+        black_sch40: {
+          id: "black_sch40",
+          name: "黑鐵管 (SGP / Sch.40)",
+          shortName: "黑鐵管 Sch.40",
+          standard: "CNS 4626 / JIS G3454 STPG Sch.40",
+          c: 110,
+          sizes: [
+            { inch: '1/2"',   a: "15A",  od: 21.7,  t: 2.8 },
+            { inch: '3/4"',   a: "20A",  od: 27.2,  t: 2.9 },
+            { inch: '1"',     a: "25A",  od: 34.0,  t: 3.4 },
+            { inch: '1-1/4"', a: "32A",  od: 42.7,  t: 3.6 },
+            { inch: '1-1/2"', a: "40A",  od: 48.6,  t: 3.7 },
+            { inch: '2"',     a: "50A",  od: 60.5,  t: 3.9 },
+            { inch: '2-1/2"', a: "65A",  od: 76.3,  t: 5.2 },
+            { inch: '3"',     a: "80A",  od: 89.1,  t: 5.5 },
+            { inch: '4"',     a: "100A", od: 114.3, t: 6.0 },
+            { inch: '5"',     a: "125A", od: 139.8, t: 6.6 },
+            { inch: '6"',     a: "150A", od: 165.2, t: 7.1 },
+            { inch: '8"',     a: "200A", od: 216.3, t: 8.2 },
+            { inch: '10"',    a: "250A", od: 267.4, t: 9.3 },
+            { inch: '12"',    a: "300A", od: 318.5, t: 10.3 },
+            { inch: '14"',    a: "350A", od: 355.6, t: 11.1 },
+            { inch: '16"',    a: "400A", od: 406.4, t: 12.7 }
+          ]
+        },
+        gip_sgp: {
+          id: "gip_sgp",
+          name: "鍍鋅鋼管 (GIP / SGP)",
+          shortName: "鍍鋅鋼管 SGP",
+          standard: "CNS 6445 / JIS G3452 SGP",
+          c: 115,
+          sizes: [
+            { inch: '1/2"',   a: "15A",  od: 21.7,  t: 2.8 },
+            { inch: '3/4"',   a: "20A",  od: 27.2,  t: 2.8 },
+            { inch: '1"',     a: "25A",  od: 34.0,  t: 3.2 },
+            { inch: '1-1/4"', a: "32A",  od: 42.7,  t: 3.5 },
+            { inch: '1-1/2"', a: "40A",  od: 48.6,  t: 3.5 },
+            { inch: '2"',     a: "50A",  od: 60.5,  t: 3.8 },
+            { inch: '2-1/2"', a: "65A",  od: 76.3,  t: 4.2 },
+            { inch: '3"',     a: "80A",  od: 89.1,  t: 4.2 },
+            { inch: '4"',     a: "100A", od: 114.3, t: 4.5 },
+            { inch: '5"',     a: "125A", od: 139.8, t: 4.5 },
+            { inch: '6"',     a: "150A", od: 165.2, t: 5.0 },
+            { inch: '8"',     a: "200A", od: 216.3, t: 5.8 },
+            { inch: '10"',    a: "250A", od: 267.4, t: 6.6 },
+            { inch: '12"',    a: "300A", od: 318.5, t: 6.9 },
+            { inch: '14"',    a: "350A", od: 355.6, t: 7.9 },
+            { inch: '16"',    a: "400A", od: 406.4, t: 7.9 }
+          ]
+        },
+        sus_su: {
+          id: "sus_su",
+          name: "不銹鋼管 (SUS304 壓接/薄壁 Su管)",
+          shortName: "不銹鋼 Su 壓接管",
+          standard: "CNS 13392 / JIS G3448 Su管（14\"/16\" 採薄壁 5S）",
+          c: 135,
+          sizes: [
+            { inch: '1/2"',   a: "15A",  extra: "13Su",  od: 15.88, t: 0.8 },
+            { inch: '3/4"',   a: "20A",  extra: "20Su",  od: 22.22, t: 1.0 },
+            { inch: '1"',     a: "25A",  extra: "25Su",  od: 28.58, t: 1.0 },
+            { inch: '1-1/4"', a: "32A",  extra: "30Su",  od: 34.0,  t: 1.2 },
+            { inch: '1-1/2"', a: "40A",  extra: "40Su",  od: 42.7,  t: 1.2 },
+            { inch: '2"',     a: "50A",  extra: "50Su",  od: 48.6,  t: 1.2 },
+            { inch: '2-1/2"', a: "65A",  extra: "60Su",  od: 60.5,  t: 1.5 },
+            { inch: '3"',     a: "80A",  extra: "75Su",  od: 76.3,  t: 1.5 },
+            { inch: '4"',     a: "100A", extra: "100Su", od: 101.6, t: 2.0 },
+            { inch: '5"',     a: "125A", extra: "125Su", od: 139.8, t: 2.0 },
+            { inch: '6"',     a: "150A", extra: "150Su", od: 165.2, t: 2.0 },
+            { inch: '8"',     a: "200A", extra: "200Su", od: 216.3, t: 2.5 },
+            { inch: '10"',    a: "250A", extra: "250Su", od: 267.4, t: 3.0 },
+            { inch: '12"',    a: "300A", extra: "300Su", od: 318.5, t: 3.0 },
+            { inch: '14"',    a: "350A", extra: "5S",    od: 355.6, t: 4.0 },
+            { inch: '16"',    a: "400A", extra: "5S",    od: 406.4, t: 4.5 }
+          ]
+        },
+        sus_sch10s: {
+          id: "sus_sch10s",
+          name: "不銹鋼管 (SUS304 Sch.10S)",
+          shortName: "不銹鋼 Sch.10S",
+          standard: "CNS 6331 / JIS G3459 Sch.10S",
+          c: 135,
+          sizes: [
+            { inch: '1/2"',   a: "15A",  od: 21.7,  t: 2.1 },
+            { inch: '3/4"',   a: "20A",  od: 27.2,  t: 2.1 },
+            { inch: '1"',     a: "25A",  od: 34.0,  t: 2.8 },
+            { inch: '1-1/4"', a: "32A",  od: 42.7,  t: 2.8 },
+            { inch: '1-1/2"', a: "40A",  od: 48.6,  t: 2.8 },
+            { inch: '2"',     a: "50A",  od: 60.5,  t: 2.8 },
+            { inch: '2-1/2"', a: "65A",  od: 76.3,  t: 3.0 },
+            { inch: '3"',     a: "80A",  od: 89.1,  t: 3.0 },
+            { inch: '4"',     a: "100A", od: 114.3, t: 3.0 },
+            { inch: '5"',     a: "125A", od: 139.8, t: 3.4 },
+            { inch: '6"',     a: "150A", od: 165.2, t: 3.4 },
+            { inch: '8"',     a: "200A", od: 216.3, t: 4.0 },
+            { inch: '10"',    a: "250A", od: 267.4, t: 4.0 },
+            { inch: '12"',    a: "300A", od: 318.5, t: 4.5 },
+            { inch: '14"',    a: "350A", od: 355.6, t: 5.0 },
+            { inch: '16"',    a: "400A", od: 406.4, t: 5.0 }
+          ]
+        },
+        sus_sch40s: {
+          id: "sus_sch40s",
+          name: "不銹鋼管 (SUS304 Sch.40S)",
+          shortName: "不銹鋼 Sch.40S",
+          standard: "CNS 6331 / JIS G3459 Sch.40S",
+          c: 135,
+          sizes: [
+            { inch: '1/2"',   a: "15A",  od: 21.7,  t: 2.8 },
+            { inch: '3/4"',   a: "20A",  od: 27.2,  t: 2.9 },
+            { inch: '1"',     a: "25A",  od: 34.0,  t: 3.4 },
+            { inch: '1-1/4"', a: "32A",  od: 42.7,  t: 3.6 },
+            { inch: '1-1/2"', a: "40A",  od: 48.6,  t: 3.7 },
+            { inch: '2"',     a: "50A",  od: 60.5,  t: 3.9 },
+            { inch: '2-1/2"', a: "65A",  od: 76.3,  t: 5.2 },
+            { inch: '3"',     a: "80A",  od: 89.1,  t: 5.5 },
+            { inch: '4"',     a: "100A", od: 114.3, t: 6.0 },
+            { inch: '5"',     a: "125A", od: 139.8, t: 6.6 },
+            { inch: '6"',     a: "150A", od: 165.2, t: 7.1 },
+            { inch: '8"',     a: "200A", od: 216.3, t: 8.2 },
+            { inch: '10"',    a: "250A", od: 267.4, t: 9.3 },
+            { inch: '12"',    a: "300A", od: 318.5, t: 10.3 },
+            { inch: '14"',    a: "350A", od: 355.6, t: 9.5 },
+            { inch: '16"',    a: "400A", od: 406.4, t: 9.5 }
+          ]
+        }
+      };
+
+      // 預先計算真實內徑 ID (mm)
+      for (const mat of Object.values(PIPE_CATALOG)) {
+        for (const s of mat.sizes) {
+          s.id = Number((s.od - 2 * s.t).toFixed(2));
+        }
+      }
+
+      /* ======================================================================
+         2. Hazen-Williams 水力核心引擎（SI 標準公式）
+            S (mH2O/m) = 10.67 * Q^1.852 / (C^1.852 * D^4.8704)
+            v (m/s)    = 4 * Q / (π * D^2)
+         ====================================================================== */
+      function calcHydraulics(lpm, idMm, cValue) {
+        const qM3s = Math.max(0, lpm) / 60000;
+        const dM = idMm / 1000;
+        const area = (Math.PI * dM * dM) / 4;
+        const velMs = area > 0 ? qM3s / area : 0;
+        const velFts = velMs * MS_TO_FTS;
+        const slope =
+          qM3s > 0 && dM > 0
+            ? (10.67 * Math.pow(qM3s, 1.852)) / (Math.pow(cValue, 1.852) * Math.pow(dM, 4.8704))
+            : 0;
+        const hfMmAqPerM = slope * 1000;
+        const hfFtPer100Ft = slope * 100;
+        return { velMs, velFts, slope, hfMmAqPerM, hfFtPer100Ft };
+      }
+
+      function qM3sFromHf(hfMmAqPerM, idMm, cValue) {
+        const slope = hfMmAqPerM / 1000;
+        const dM = idMm / 1000;
+        return Math.pow(
+          (slope * Math.pow(cValue, 1.852) * Math.pow(dM, 4.8704)) / 10.67,
+          1 / 1.852
+        );
+      }
+
+      function qM3sFromVel(velMs, idMm) {
+        const dM = idMm / 1000;
+        return velMs * ((Math.PI * dM * dM) / 4);
+      }
+
+      function calcRecommendedRangeForSize(size, cValue) {
+        const qMax = Math.min(qM3sFromHf(TARGET_HF_MAX, size.id, cValue), qM3sFromVel(TARGET_V_MAX, size.id));
+        const qMin = Math.min(qM3sFromHf(TARGET_HF_MIN, size.id, cValue), qM3sFromVel(TARGET_V_MIN, size.id));
+        const lpmMin = qMin * 60000;
+        const lpmMax = qMax * 60000;
+        const gpmMin = lpmMin / GPM_TO_LPM;
+        const gpmMax = lpmMax / GPM_TO_LPM;
+        const rtMin = gpmMin / 2.4;
+        const rtMax = gpmMax / 2.4;
+        const hMin = calcHydraulics(lpmMin, size.id, cValue);
+        const hMax = calcHydraulics(lpmMax, size.id, cValue);
+        return {
+          lpmMin,
+          lpmMax,
+          gpmMin,
+          gpmMax,
+          rtMin,
+          rtMax,
+          velMin: hMin.velMs,
+          velMax: hMax.velMs,
+          hfMin: hMin.hfMmAqPerM,
+          hfMax: hMax.hfMmAqPerM
+        };
+      }
+
+      function evaluatePipeStatus(h) {
+        if (h.velMs === 0) {
+          return {
+            level: "warn",
+            label: "請輸入流量",
+            icon: "alert-circle",
+            message: "請輸入大於 0 的冷凍噸 (RT) 或水流量 (GPM / LPM) 以計算管內流速與摩擦損失。"
+          };
+        }
+        const highVel = h.velMs > TARGET_V_MAX;
+        const highHf = h.hfMmAqPerM > TARGET_HF_MAX;
+        if (highVel || highHf) {
+          const reasons = [];
+          if (highVel) reasons.push(`流速 ${h.velMs.toFixed(2)} m/s 超過上限 2.4 m/s`);
+          if (highHf) reasons.push(`壓損 ${h.hfMmAqPerM.toFixed(1)} mmAq/m 超過上限 40 mmAq/m`);
+          return {
+            level: "danger",
+            label: "流速過高・易有噪音水錘",
+            icon: "alert-triangle",
+            message: `${reasons.join("，")}。長期運轉易產生水流噪音、管件沖蝕及幫浦耗電偏高，建議放大一號管徑。`
+          };
+        }
+
+        const inIdealHf = h.hfMmAqPerM >= TARGET_HF_MIN && h.hfMmAqPerM <= TARGET_HF_MAX;
+        const inIdealV = h.velMs >= TARGET_V_MIN && h.velMs <= TARGET_V_MAX;
+
+        if (inIdealHf && inIdealV) {
+          return {
+            level: "ok",
+            label: "最佳經濟區間",
+            icon: "check-circle-2",
+            message: `同時符合經濟摩擦損失（15～40 mmAq/m）與建議靜音流速（0.9～2.4 m/s），兼具管材成本與幫浦節能效益。`
+          };
+        }
+
+        if (inIdealV && h.hfMmAqPerM < TARGET_HF_MIN) {
+          return {
+            level: "ok",
+            label: "合理區間（大管徑幹管）",
+            icon: "check-circle-2",
+            message: `流速位於 0.9～2.4 m/s 最佳區間，大口徑主幹管單位壓損低於 15 mmAq/m 屬正常節能狀態，可安心採用。`
+          };
+        }
+
+        if (inIdealHf && h.velMs < TARGET_V_MIN) {
+          return {
+            level: "ok",
+            label: "合理區間（小口徑支管）",
+            icon: "check-circle-2",
+            message: `單位壓損位於 15～40 mmAq/m 建議區間，小管徑支管（如送風機 FCU 支管）流速低於 0.9 m/s 為現場常態；配管時請加裝自動排氣閥。`
+          };
+        }
+
+        return {
+          level: "warn",
+          label: "偏慢易積氣・管徑偏大",
+          icon: "wind",
+          message: `流速僅 ${h.velMs.toFixed(2)} m/s（低於 0.9 m/s）且壓損僅 ${h.hfMmAqPerM.toFixed(1)} mmAq/m（低於 15 mmAq/m），易導致高點積氣、懸浮物沉澱與管材浪費，建議檢視小一號管徑。`
+        };
+      }
+
+      function findRecommendedIndex(lpm, material) {
+        const sizes = material.sizes;
+        const c = material.c;
+        if (lpm <= 0) return 0;
+
+        // 1. 優先尋找同時滿足 15~40 mmAq/m 且 0.9~2.4 m/s 的管徑
+        let strictMatches = [];
+        // 2. 次優先尋找在合理上限內（hf <= 40 且 v <= 2.4）且滿足任一下限（hf >= 15 或 v >= 0.9）
+        let safeMatches = [];
+
+        sizes.forEach((s, idx) => {
+          const h = calcHydraulics(lpm, s.id, c);
+          if (h.hfMmAqPerM <= TARGET_HF_MAX && h.velMs <= TARGET_V_MAX) {
+            if (h.hfMmAqPerM >= TARGET_HF_MIN && h.velMs >= TARGET_V_MIN) {
+              // 評分愈接近壓損 25 mmAq/m、流速 1.5 m/s 愈佳
+              const score = Math.abs(h.hfMmAqPerM - 25) / 15 + Math.abs(h.velMs - 1.5) / 0.9;
+              strictMatches.push({ idx, score });
+            } else if (h.hfMmAqPerM >= TARGET_HF_MIN || h.velMs >= TARGET_V_MIN) {
+              const score = Math.abs(h.hfMmAqPerM - 25) / 25 + Math.abs(h.velMs - 1.4) / 1.4;
+              safeMatches.push({ idx, score });
+            }
+          }
+        });
+
+        if (strictMatches.length > 0) {
+          strictMatches.sort((a, b) => a.score - b.score);
+          return strictMatches[0].idx;
+        }
+        if (safeMatches.length > 0) {
+          safeMatches.sort((a, b) => a.score - b.score);
+          return safeMatches[0].idx;
+        }
+
+        // 3. 退回：選不超過上限的最小管徑；若超過 16" 上限則選最大管徑 16"
+        for (let i = 0; i < sizes.length; i++) {
+          const h = calcHydraulics(lpm, sizes[i].id, c);
+          if (h.hfMmAqPerM <= TARGET_HF_MAX && h.velMs <= TARGET_V_MAX) {
+            return i;
+          }
+        }
+        return sizes.length - 1;
+      }
+
+      /* ======================================================================
+         3. 應用程式狀態與 LocalStorage 記憶
+         ====================================================================== */
+      const STORAGE_KEY = "chengan_chw_pipe_v1";
+      const THEME_STORAGE_KEY = "color-scheme";
+
+      const DEFAULT_STATE = {
+        systemMode: "chw",     // "chw" | "cw" | "custom"
+        customDt: 5.0,         // °C
+        anchorUnit: "rt",      // "rt" | "gpm" | "lpm"
+        rt: 50,
+        gpm: 120,
+        lpm: 50 * 2.4 * GPM_TO_LPM,
+        materialGroup: "black_sch40", // "black_sch40" | "gip_sgp" | "sus_su" | "sus_sch"
+        susSchedule: "10s",    // "10s" | "40s"
+        selectedSizeIdx: 8,    // 預設 4" (100A)
+        autoSizeLock: true,    // 變更流量／管材時自動追蹤最佳管徑，手動改管徑後解鎖
+        pipeLength: 50,
+        fittingFactor: 1.4,
+        refMaterial: "black_sch40",
+        refSearch: "",
+        refFilterOnly: false
+      };
+
+      let state = { ...DEFAULT_STATE };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state = { ...DEFAULT_STATE, ...parsed };
+          }
+        } catch {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      function getActiveMaterialKey() {
+        if (state.materialGroup === "sus_sch") {
+          return state.susSchedule === "40s" ? "sus_sch40s" : "sus_sch10s";
+        }
+        return PIPE_CATALOG[state.materialGroup] ? state.materialGroup : "black_sch40";
+      }
+
+      function getActiveMaterial() {
+        return PIPE_CATALOG[getActiveMaterialKey()];
+      }
+
+      function getGpmPerRt() {
+        if (state.systemMode === "chw") return 2.4;
+        if (state.systemMode === "cw") return 3.0;
+        const dt = Number(state.customDt);
+        const safeDt = dt > 0 ? dt : 5.0;
+        const lpmPerRt = 50.4 / safeDt; // 3024 / (60 * ΔT)
+        return lpmPerRt / GPM_TO_LPM;
+      }
+
+      function formatPipeLabel(size) {
+        return size.extra ? `${size.inch} (${size.a} / ${size.extra})` : `${size.inch} (${size.a})`;
+      }
+
+      function formatNum(num, digits = 1) {
+        if (!Number.isFinite(num)) return "0";
+        return num.toLocaleString("en-US", {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits
+        });
+      }
+
+      function formatPlain(num, digits = 1) {
+        if (!Number.isFinite(num)) return "";
+        return Number(num.toFixed(digits)).toString();
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.lucide.createIcons();
+        }
+      }
+
+      /* ======================================================================
+         4. DOM 參照
+         ====================================================================== */
+      const customDtBox = document.getElementById("custom-dt-box");
+      const inputDt = document.getElementById("input-dt");
+      const dtFactorReadout = document.getElementById("dt-factor-readout");
+      const systemFactorNote = document.getElementById("system-factor-note");
+
+      const inputRt = document.getElementById("input-rt");
+      const inputGpm = document.getElementById("input-gpm");
+      const inputLpm = document.getElementById("input-lpm");
+      const flowError = document.getElementById("flow-error");
+
+      const susSchSubbox = document.getElementById("sus-sch-subbox");
+      const selectPipeSize = document.getElementById("select-pipe-size");
+      const btnAutoSize = document.getElementById("btn-auto-size");
+      const geomOd = document.getElementById("geom-od");
+      const geomT = document.getElementById("geom-t");
+      const geomId = document.getElementById("geom-id");
+
+      const resultPipeBadge = document.getElementById("result-pipe-badge");
+      const resultMaterialSubtitle = document.getElementById("result-material-subtitle");
+      const statusBadge = document.getElementById("status-badge");
+      const statusIcon = document.getElementById("status-icon");
+      const statusLabel = document.getElementById("status-label");
+      const statusMessageBox = document.getElementById("status-message-box");
+      const statusMsgIcon = document.getElementById("status-msg-icon");
+      const statusMessage = document.getElementById("status-message");
+
+      const velTag = document.getElementById("vel-tag");
+      const valVelMs = document.getElementById("val-vel-ms");
+      const valVelFts = document.getElementById("val-vel-fts");
+      const markerVel = document.getElementById("marker-vel");
+
+      const hfTag = document.getElementById("hf-tag");
+      const valHfMm = document.getElementById("val-hf-mm");
+      const valHfFt = document.getElementById("val-hf-ft");
+      const markerHf = document.getElementById("marker-hf");
+
+      const compareGrid = document.getElementById("compare-grid");
+
+      const inputLength = document.getElementById("input-length");
+      const inputFittingFactor = document.getElementById("input-fitting-factor");
+      const valEqLength = document.getElementById("val-eq-length");
+      const valStraightLoss = document.getElementById("val-straight-loss");
+      const valTotalMh2o = document.getElementById("val-total-mh2o");
+      const valTotalFt = document.getElementById("val-total-ft");
+      const valTotalKpa = document.getElementById("val-total-kpa");
+      const valTotalKgcm2 = document.getElementById("val-total-kgcm2");
+
+      const refTableCaption = document.getElementById("ref-table-caption");
+      const refTableBody = document.getElementById("ref-table-body");
+      const refSearchInput = document.getElementById("ref-search-input");
+      const btnClearRefSearch = document.getElementById("btn-clear-ref-search");
+      const refFilterOnly = document.getElementById("ref-filter-only");
+      const refMatchSummary = document.getElementById("ref-match-summary");
+
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+      }
+
+      /* ======================================================================
+         5. 深淺色雙主題切換（Modern Web Guidance: dark-mode-toggle）
+         ====================================================================== */
+      const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+      const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getStoredScheme() {
+        try {
+          const val = localStorage.getItem(THEME_STORAGE_KEY);
+          return val === "light" || val === "dark" ? val : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function applyColorScheme(val) {
+        if (colorSchemeMeta) {
+          colorSchemeMeta.content = val ?? "light dark";
+        }
+      }
+
+      function toggleTheme() {
+        const system = systemDarkQuery.matches ? "dark" : "light";
+        const current = getStoredScheme() ?? system;
+        const target = current === "dark" ? "light" : "dark";
+        if (target === system) {
+          try { localStorage.removeItem(THEME_STORAGE_KEY); } catch {}
+          applyColorScheme(null);
+        } else {
+          try { localStorage.setItem(THEME_STORAGE_KEY, target); } catch {}
+          applyColorScheme(target);
+        }
+      }
+
+      for (const btn of document.querySelectorAll("[data-theme-toggle]")) {
+        btn.addEventListener("click", toggleTheme);
+      }
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === THEME_STORAGE_KEY) {
+          applyColorScheme(getStoredScheme());
+        }
+      });
+
+      /* ======================================================================
+         6. 可存取式分頁邏輯（Modern Web Guidance: tabs + hidden=until-found）
+         ====================================================================== */
+      const tablist = document.getElementById("main-tablist");
+      const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+      const panels = [
+        document.getElementById("panel-calc"),
+        document.getElementById("panel-table")
+      ];
+
+      function activateTab(index, shouldFocus = false) {
+        tabs.forEach((tab, idx) => {
+          const isSelected = idx === index;
+          tab.setAttribute("aria-selected", String(isSelected));
+          tab.tabIndex = isSelected ? 0 : -1;
+          tab.toggleAttribute("focusgroupstart", isSelected);
+
+          const panel = panels[idx];
+          if (isSelected) {
+            panel.hidden = false;
+          } else {
+            panel.hidden = "until-found";
+          }
+        });
+
+        const selectedTab = tabs[index];
+        selectedTab.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
+        if (shouldFocus) selectedTab.focus();
+      }
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener("click", () => activateTab(idx, false));
+        tab.addEventListener("keydown", (e) => {
+          let nextIdx = null;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabs.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            activateTab(nextIdx, true);
+          }
+        });
+      });
+
+      // 瀏覽器 Ctrl+F 搜尋命中隱藏分頁內容時自動展開該分頁
+      panels.forEach((panel, idx) => {
+        panel.addEventListener("beforematch", () => {
+          activateTab(idx, false);
+        });
+      });
+
+      /* ======================================================================
+         7. 負載／流量雙向同步與管徑下拉更新
+         ====================================================================== */
+      function syncAnchorBadges() {
+        for (const el of document.querySelectorAll("[data-anchor-tag]")) {
+          el.classList.toggle("hidden", el.dataset.anchorTag !== state.anchorUnit);
+        }
+      }
+
+      function recalculateFlowsFromAnchor(skipInputEl = null) {
+        const gpmPerRt = getGpmPerRt();
+        if (state.anchorUnit === "rt") {
+          state.gpm = state.rt * gpmPerRt;
+          state.lpm = state.gpm * GPM_TO_LPM;
+        } else if (state.anchorUnit === "gpm") {
+          state.rt = gpmPerRt > 0 ? state.gpm / gpmPerRt : 0;
+          state.lpm = state.gpm * GPM_TO_LPM;
+        } else {
+          state.gpm = state.lpm / GPM_TO_LPM;
+          state.rt = gpmPerRt > 0 ? state.gpm / gpmPerRt : 0;
+        }
+
+        if (skipInputEl !== inputRt) inputRt.value = formatPlain(state.rt, state.rt < 10 ? 2 : 1);
+        if (skipInputEl !== inputGpm) inputGpm.value = formatPlain(state.gpm, state.gpm < 20 ? 2 : 1);
+        if (skipInputEl !== inputLpm) inputLpm.value = formatPlain(state.lpm, state.lpm < 50 ? 2 : 1);
+        syncAnchorBadges();
+      }
+
+      function populatePipeSizeSelect() {
+        const mat = getActiveMaterial();
+        const recIdx = findRecommendedIndex(state.lpm, mat);
+
+        selectPipeSize.innerHTML = mat.sizes
+          .map((s, idx) => {
+            const mark = idx === recIdx && state.lpm > 0 ? " ★ 推薦" : "";
+            return `<option value="${idx}">${formatPipeLabel(s)} — 內徑 ${s.id.toFixed(1)} mm（壁厚 ${s.t} mm）${mark}</option>`;
+          })
+          .join("");
+
+        if (state.selectedSizeIdx < 0 || state.selectedSizeIdx >= mat.sizes.length) {
+          state.selectedSizeIdx = recIdx;
+        }
+        selectPipeSize.value = String(state.selectedSizeIdx);
+      }
+
+      function updateSystemModeUI() {
+        const gpmPerRt = getGpmPerRt();
+        const lpmPerRt = gpmPerRt * GPM_TO_LPM;
+        customDtBox.hidden = state.systemMode !== "custom";
+
+        if (state.systemMode === "chw") {
+          systemFactorNote.textContent = `換算基準：1 RT = 2.40 GPM ≈ ${lpmPerRt.toFixed(2)} LPM（冰水系統 ΔT=5°C / 10°F 現場實務基準）`;
+        } else if (state.systemMode === "cw") {
+          systemFactorNote.textContent = `換算基準：1 RT = 3.00 GPM ≈ ${lpmPerRt.toFixed(2)} LPM（冷卻水系統含壓縮機排熱）`;
+        } else {
+          const dt = Number(state.customDt) || 5.0;
+          dtFactorReadout.textContent = `${lpmPerRt.toFixed(2)} LPM/RT (${gpmPerRt.toFixed(2)} GPM/RT)`;
+          systemFactorNote.textContent = `自訂溫差 ΔT = ${dt}°C：1 RT = ${lpmPerRt.toFixed(2)} LPM ≈ ${gpmPerRt.toFixed(2)} GPM`;
+        }
+
+        // 同步自訂 ΔT 快捷鈕選中狀態
+        for (const btn of document.querySelectorAll("[data-preset-dt]")) {
+          const val = Number(btn.dataset.presetDt);
+          btn.setAttribute("aria-pressed", String(Math.abs(val - Number(state.customDt)) < 0.02));
+        }
+      }
+
+      function updateSusSubUI() {
+        susSchSubbox.hidden = state.materialGroup !== "sus_sch";
+        for (const btn of document.querySelectorAll("[data-sus-sch]")) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.susSch === state.susSchedule));
+        }
+      }
+
+      function applyStyleTone(el, level) {
+        if (level === "ok") {
+          el.style.backgroundColor = "var(--ok-soft)";
+          el.style.color = "var(--ok)";
+        } else if (level === "danger") {
+          el.style.backgroundColor = "var(--danger-soft)";
+          el.style.color = "var(--danger)";
+        } else {
+          el.style.backgroundColor = "var(--warn-soft)";
+          el.style.color = "var(--warn)";
+        }
+      }
+
+      /* ======================================================================
+         8. 渲染主計算結果、三號對照卡與管段總水頭損失
+         ====================================================================== */
+      function renderCalculator() {
+        updateSystemModeUI();
+        updateSusSubUI();
+
+        const mat = getActiveMaterial();
+        const recIdx = findRecommendedIndex(state.lpm, mat);
+
+        if (state.autoSizeLock) {
+          state.selectedSizeIdx = recIdx;
+        }
+        populatePipeSizeSelect();
+
+        const size = mat.sizes[state.selectedSizeIdx];
+        const h = calcHydraulics(state.lpm, size.id, mat.c);
+        const status = evaluatePipeStatus(h);
+
+        // 幾何尺寸
+        geomOd.textContent = `${size.od.toFixed(size.od % 1 === 0 ? 1 : 2)} mm`;
+        geomT.textContent = `${size.t.toFixed(1)} mm`;
+        geomId.textContent = `${size.id.toFixed(size.id % 1 === 0 ? 1 : 2)} mm`;
+
+        // 標頭與狀態燈號
+        resultPipeBadge.textContent = formatPipeLabel(size);
+        resultMaterialSubtitle.textContent = `${mat.name} ・ ${mat.standard} ・ C = ${mat.c} ・ 內徑 ${size.id.toFixed(1)} mm`;
+
+        applyStyleTone(statusBadge, status.level);
+        statusIcon.setAttribute("data-lucide", status.icon);
+        statusLabel.textContent = status.label;
+
+        applyStyleTone(statusMessageBox, status.level);
+        statusMessageBox.style.border = `1px solid ${
+          status.level === "ok"
+            ? "var(--ok)"
+            : status.level === "danger"
+              ? "var(--danger)"
+              : "var(--warn)"
+        }`;
+        statusMsgIcon.setAttribute("data-lucide", status.icon);
+        statusMessage.textContent = status.message;
+
+        // 流速 KPI 與儀表指針
+        valVelMs.textContent = formatNum(h.velMs, 2);
+        valVelFts.textContent = formatNum(h.velFts, 2);
+        const velPct = Math.max(0, Math.min(100, (h.velMs / 3.2) * 100));
+        markerVel.style.left = `${velPct.toFixed(1)}%`;
+
+        if (h.velMs > TARGET_V_MAX) {
+          applyStyleTone(velTag, "danger");
+          velTag.textContent = "超過 2.4 m/s";
+        } else if (h.velMs < TARGET_V_MIN) {
+          applyStyleTone(velTag, "warn");
+          velTag.textContent = "低於 0.9 m/s";
+        } else {
+          applyStyleTone(velTag, "ok");
+          velTag.textContent = "0.9～2.4 合格";
+        }
+
+        // 單位壓損 KPI 與儀表指針
+        valHfMm.textContent = formatNum(h.hfMmAqPerM, 1);
+        valHfFt.textContent = formatNum(h.hfFtPer100Ft, 2);
+        const hfPct = Math.max(0, Math.min(100, (h.hfMmAqPerM / 60) * 100));
+        markerHf.style.left = `${hfPct.toFixed(1)}%`;
+
+        if (h.hfMmAqPerM > TARGET_HF_MAX) {
+          applyStyleTone(hfTag, "danger");
+          hfTag.textContent = "超過 40 mmAq/m";
+        } else if (h.hfMmAqPerM < TARGET_HF_MIN) {
+          applyStyleTone(hfTag, "warn");
+          hfTag.textContent = "低於 15 mmAq/m";
+        } else {
+          applyStyleTone(hfTag, "ok");
+          hfTag.textContent = "15～40 合格";
+        }
+
+        // 常用 RT 快捷鍵高亮
+        for (const btn of document.querySelectorAll("[data-preset-rt]")) {
+          const val = Number(btn.dataset.presetRt);
+          btn.setAttribute("aria-pressed", String(Math.abs(val - state.rt) < 0.05));
+        }
+
+        // 渲染三號對照卡（小一號 / 最佳推薦 / 大一號）
+        renderComparisonCards(mat, recIdx);
+
+        // 渲染管段總水頭損失
+        renderTotalHeadLoss(h);
+
+        refreshIcons();
+        saveState();
+      }
+
+      function renderComparisonCards(mat, recIdx) {
+        const slots = [
+          { role: "小一號管徑", idx: recIdx - 1, isRec: false },
+          { role: "最佳推薦管徑", idx: recIdx, isRec: true },
+          { role: "大一號管徑", idx: recIdx + 1, isRec: false }
+        ];
+
+        compareGrid.innerHTML = slots
+          .map((slot) => {
+            const s = mat.sizes[slot.idx];
+            if (!s) {
+              return `
+                <button type="button" class="compare-card" disabled>
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-[11px] font-bold" style="color: var(--muted);">${slot.role}</span>
+                  </div>
+                  <p class="font-mono-num text-sm font-bold m-0" style="color: var(--muted);">已達規格邊界</p>
+                  <p class="text-[11px] mt-1 m-0" style="color: var(--muted);">
+                    ${slot.idx < 0 ? '無小於 1/2" (15A) 規格' : '無大於 16" (400A) 規格'}
+                  </p>
+                </button>
+              `;
+            }
+
+            const h = calcHydraulics(state.lpm, s.id, mat.c);
+            const st = evaluatePipeStatus(h);
+            const isSelected = slot.idx === state.selectedSizeIdx;
+
+            const toneBg =
+              st.level === "ok"
+                ? "var(--ok-soft)"
+                : st.level === "danger"
+                  ? "var(--danger-soft)"
+                  : "var(--warn-soft)";
+            const toneColor =
+              st.level === "ok"
+                ? "var(--ok)"
+                : st.level === "danger"
+                  ? "var(--danger)"
+                  : "var(--warn)";
+
+            return `
+              <button
+                type="button"
+                class="compare-card"
+                data-select-idx="${slot.idx}"
+                data-selected="${isSelected}"
+                aria-pressed="${isSelected}"
+              >
+                <div class="flex items-center justify-between gap-1.5 mb-2">
+                  <span
+                    class="text-[11px] font-bold px-2 py-0.5 rounded-md"
+                    style="${
+                      slot.isRec
+                        ? "background-color: var(--ok-soft); color: var(--ok);"
+                        : "background-color: var(--surface); color: var(--muted); border: 1px solid var(--border);"
+                    }"
+                  >
+                    ${slot.isRec ? "★ " : ""}${slot.role}
+                  </span>
+                  ${
+                    isSelected
+                      ? `<span class="text-[10px] font-bold" style="color: var(--accent);">檢視中</span>`
+                      : ""
+                  }
+                </div>
+
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="font-mono-num text-lg font-bold" style="color: var(--ink);">${s.inch}</span>
+                  <span class="font-mono-num text-xs font-semibold" style="color: var(--muted);">
+                    ${s.a}${s.extra ? ` / ${s.extra}` : ""} · ID ${s.id.toFixed(1)}
+                  </span>
+                </div>
+
+                <div class="mt-2.5 pt-2.5 border-t space-y-1 text-xs" style="border-color: var(--border);">
+                  <div class="flex items-center justify-between">
+                    <span style="color: var(--muted);">流速</span>
+                    <span class="font-mono-num font-bold" style="color: ${h.velMs > TARGET_V_MAX ? "var(--danger)" : "var(--ink)"};">
+                      ${formatNum(h.velMs, 2)} m/s
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span style="color: var(--muted);">單位壓損</span>
+                    <span class="font-mono-num font-bold" style="color: ${h.hfMmAqPerM > TARGET_HF_MAX ? "var(--danger)" : "var(--ink)"};">
+                      ${formatNum(h.hfMmAqPerM, 1)} mmAq/m
+                    </span>
+                  </div>
+                </div>
+
+                <div class="mt-2.5">
+                  <span
+                    class="inline-block w-full text-center text-[11px] font-bold py-1 px-2 rounded-lg"
+                    style="background-color: ${toneBg}; color: ${toneColor};"
+                  >
+                    ${st.label}
+                  </span>
+                </div>
+              </button>
+            `;
+          })
+          .join("");
+
+        for (const card of compareGrid.querySelectorAll("[data-select-idx]")) {
+          card.addEventListener("click", () => {
+            const idx = Number(card.dataset.selectIdx);
+            state.selectedSizeIdx = idx;
+            state.autoSizeLock = idx === recIdx;
+            renderCalculator();
+          });
+        }
+      }
+
+      function renderTotalHeadLoss(h) {
+        const len = Math.max(0, Number(state.pipeLength) || 0);
+        const factor = Math.max(0, Number(state.fittingFactor) || 0);
+        const eqLen = len * factor;
+        const straightMh2o = h.slope * len;
+        const totalMh2o = h.slope * eqLen;
+        const totalFt = totalMh2o * MS_TO_FTS;
+        const totalKpa = totalMh2o * MH2O_TO_KPA;
+        const totalKgcm2 = totalMh2o * MH2O_TO_KGCM2;
+        const totalPsi = totalMh2o * MH2O_TO_PSI;
+
+        valEqLength.textContent = formatNum(eqLen, 1);
+        valStraightLoss.textContent = `純直管 ${formatNum(straightMh2o, 2)} mH₂O`;
+        valTotalMh2o.textContent = formatNum(totalMh2o, 2);
+        valTotalFt.textContent = `≈ ${formatNum(totalFt, 2)} ftH₂O`;
+        valTotalKpa.textContent = formatNum(totalKpa, 2);
+        valTotalKgcm2.textContent = `≈ ${formatNum(totalKgcm2, 3)} kgf/cm² (${formatNum(totalPsi, 2)} psi)`;
+
+        for (const btn of document.querySelectorAll("[data-preset-factor]")) {
+          const val = Number(btn.dataset.presetFactor);
+          btn.setAttribute("aria-pressed", String(Math.abs(val - factor) < 0.01));
+        }
+      }
+
+      /* ======================================================================
+         9. 渲染「空調配管水量速查表」與 RT／關鍵字高亮篩選
+         ====================================================================== */
+      function renderRefTable() {
+        const mat = PIPE_CATALOG[state.refMaterial] ?? PIPE_CATALOG.black_sch40;
+        const rawQuery = (state.refSearch ?? "").trim();
+        const queryLower = rawQuery.toLowerCase();
+
+        // 判斷是否為純數值（或附帶 RT 單位）篩選冷凍噸
+        const rtMatch = rawQuery.match(/^(\d+(?:\.\d+)?)\s*(?:rt|冷凍噸|噸)?$/i);
+        const targetRt = rtMatch ? Number(rtMatch[1]) : null;
+        const bestIdxForRt =
+          targetRt && targetRt > 0 ? findRecommendedIndex(targetRt * 2.4 * GPM_TO_LPM, mat) : -1;
+
+        refTableCaption.textContent = `${mat.name}（${mat.standard}，C = ${mat.c}）— 1 RT = 2.4 GPM (ΔT=5°C)；點選右側「帶入」可切換至計算器檢核`;
+
+        for (const btn of document.querySelectorAll("[data-ref-mat]")) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.refMat === mat.id));
+        }
+
+        btnClearRefSearch.hidden = rawQuery.length === 0;
+
+        const rowsData = mat.sizes.map((s, idx) => {
+          const range = calcRecommendedRangeForSize(s, mat.c);
+          let matched = false;
+          let isBest = false;
+
+          if (rawQuery.length > 0) {
+            if (targetRt !== null && targetRt > 0) {
+              // RT 數值篩選：落入建議 RT 範圍或為系統推薦最佳管徑即高亮
+              matched = (targetRt >= range.rtMin && targetRt <= range.rtMax) || idx === bestIdxForRt;
+              isBest = idx === bestIdxForRt;
+            } else {
+              const hay = [
+                s.inch,
+                s.a,
+                s.extra ?? "",
+                `${s.id}`,
+                `${range.gpmMin.toFixed(1)}-${range.gpmMax.toFixed(1)} gpm`,
+                `${range.rtMin.toFixed(1)}-${range.rtMax.toFixed(1)} rt`
+              ]
+                .join(" ")
+                .toLowerCase();
+              matched = hay.includes(queryLower);
+            }
+          }
+
+          return { s, idx, range, matched, isBest };
+        });
+
+        const matchedCount = rowsData.filter((r) => r.matched).length;
+        const visibleRows =
+          rawQuery.length > 0 && state.refFilterOnly ? rowsData.filter((r) => r.matched) : rowsData;
+
+        if (rawQuery.length === 0) {
+          refMatchSummary.textContent = `共 ${mat.sizes.length} 種管徑`;
+        } else if (targetRt !== null && targetRt > 0) {
+          refMatchSummary.textContent = `${targetRt} RT 符合 ${matchedCount} 種管徑`;
+        } else {
+          refMatchSummary.textContent = `符合 ${matchedCount} / ${mat.sizes.length} 項`;
+        }
+
+        if (visibleRows.length === 0) {
+          refTableBody.innerHTML = `
+            <tr class="empty-row">
+              <td colspan="7" style="color: var(--muted);">
+                找不到符合「${rawQuery.replaceAll("<", "&lt;")}」的管徑規格，請取消勾選「僅顯示符合列」或改用其他 RT 數值查詢。
+              </td>
+            </tr>
+          `;
+          saveState();
+          return;
+        }
+
+        refTableBody.innerHTML = visibleRows
+          .map(({ s, idx, range, matched, isBest }) => {
+            const rowClass =
+              rawQuery.length > 0
+                ? isBest
+                  ? "row-best"
+                  : matched
+                    ? "row-highlight"
+                    : "row-dimmed"
+                : "";
+
+            const bestTag = isBest
+              ? `<span class="ml-1.5 inline-block text-[10px] font-bold px-1.5 py-0.5 rounded" style="background-color: var(--ok); color: #fff;">★ 推薦</span>`
+              : matched && targetRt
+                ? `<span class="ml-1.5 inline-block text-[10px] font-bold px-1.5 py-0.5 rounded" style="background-color: var(--accent); color: var(--accent-ink);">適用</span>`
+                : "";
+
+            return `
+              <tr class="${rowClass}">
+                <th scope="row">
+                  <span class="font-mono-num font-bold" style="color: var(--ink);">${s.inch}</span>
+                  <span class="font-mono-num text-xs ml-1" style="color: var(--muted);">(${s.a}${s.extra ? ` / ${s.extra}` : ""})</span>
+                  ${bestTag}
+                </th>
+                <td class="font-mono-num">
+                  <span class="font-bold" style="color: var(--accent);">${s.id.toFixed(s.id % 1 === 0 ? 1 : 2)}</span>
+                  <span class="block text-[11px]" style="color: var(--muted);">OD ${s.od} · t ${s.t}</span>
+                </td>
+                <td class="font-mono-num">
+                  <span class="font-bold" style="color: var(--ink);">${formatNum(range.gpmMin, 1)} ～ ${formatNum(range.gpmMax, 1)} GPM</span>
+                  <span class="block text-[11px]" style="color: var(--muted);">${formatNum(range.lpmMin, 1)} ～ ${formatNum(range.lpmMax, 1)} LPM</span>
+                </td>
+                <td class="font-mono-num">
+                  <span class="font-bold" style="color: var(--ink);">${formatNum(range.rtMin, 1)} ～ ${formatNum(range.rtMax, 1)} RT</span>
+                </td>
+                <td class="font-mono-num">
+                  <span style="color: var(--ink-sec);">${formatNum(range.velMin, 2)} ～ ${formatNum(range.velMax, 2)}</span>
+                </td>
+                <td class="font-mono-num">
+                  <span style="color: var(--ink-sec);">${formatNum(range.hfMin, 1)} ～ ${formatNum(range.hfMax, 1)}</span>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    data-apply-ref="${idx}"
+                    class="chip-btn font-semibold"
+                    style="min-height: 32px; padding: 0.25rem 0.65rem;"
+                  >
+                    帶入計算
+                  </button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        for (const btn of refTableBody.querySelectorAll("[data-apply-ref]")) {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.applyRef);
+            // 同步所選管材與管徑至計算器
+            if (mat.id === "sus_sch10s") {
+              state.materialGroup = "sus_sch";
+              state.susSchedule = "10s";
+            } else if (mat.id === "sus_sch40s") {
+              state.materialGroup = "sus_sch";
+              state.susSchedule = "40s";
+            } else {
+              state.materialGroup = mat.id;
+            }
+            const radio = document.querySelector(`input[name="pipeMaterial"][value="${state.materialGroup}"]`);
+            if (radio) radio.checked = true;
+
+            state.selectedSizeIdx = idx;
+            state.autoSizeLock = false;
+
+            if (targetRt && targetRt > 0) {
+              state.anchorUnit = "rt";
+              state.rt = targetRt;
+              recalculateFlowsFromAnchor();
+            }
+
+            renderCalculator();
+            activateTab(0, false);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            showToast(`已帶入 ${mat.shortName} ${formatPipeLabel(mat.sizes[idx])}`);
+          });
+        }
+
+        saveState();
+      }
+
+      /* ======================================================================
+         10. 事件監聽綁定
+         ====================================================================== */
+      document.getElementById("calc-form").addEventListener("submit", (e) => e.preventDefault());
+
+      // 系統模式切換
+      for (const radio of document.querySelectorAll('input[name="systemMode"]')) {
+        radio.addEventListener("change", () => {
+          state.systemMode = radio.value;
+          recalculateFlowsFromAnchor();
+          renderCalculator();
+        });
+      }
+
+      // 自訂溫差輸入與快捷鈕
+      inputDt.addEventListener("input", () => {
+        const val = parseFloat(inputDt.value);
+        if (Number.isFinite(val) && val > 0 && val <= 30) {
+          inputDt.removeAttribute("aria-invalid");
+          state.customDt = val;
+          recalculateFlowsFromAnchor();
+          renderCalculator();
+        }
+      });
+
+      inputDt.addEventListener("blur", () => {
+        const val = parseFloat(inputDt.value);
+        if (!Number.isFinite(val) || val <= 0 || val > 30) {
+          inputDt.setAttribute("aria-invalid", "true");
+          state.customDt = 5.0;
+          inputDt.value = "5.0";
+          recalculateFlowsFromAnchor();
+          renderCalculator();
+          showToast("溫差 ΔT 請輸入 0.5 ～ 30°C，已重設為 5.0°C");
+        } else {
+          inputDt.removeAttribute("aria-invalid");
+        }
+      });
+
+      for (const btn of document.querySelectorAll("[data-preset-dt]")) {
+        btn.addEventListener("click", () => {
+          state.customDt = Number(btn.dataset.presetDt);
+          inputDt.value = String(state.customDt);
+          inputDt.removeAttribute("aria-invalid");
+          recalculateFlowsFromAnchor();
+          renderCalculator();
+        });
+      }
+
+      // 負載／流量三欄位雙向即時換算
+      function bindFlowInput(inputEl, unit) {
+        inputEl.addEventListener("input", () => {
+          flowError.classList.add("hidden");
+          inputEl.removeAttribute("aria-invalid");
+          const raw = inputEl.value.trim();
+          if (raw === "") {
+            state.anchorUnit = unit;
+            state[unit] = 0;
+            recalculateFlowsFromAnchor(inputEl);
+            renderCalculator();
+            return;
+          }
+          const val = parseFloat(raw);
+          if (!Number.isFinite(val) || val < 0) {
+            return;
+          }
+          state.anchorUnit = unit;
+          state[unit] = val;
+          recalculateFlowsFromAnchor(inputEl);
+          renderCalculator();
+        });
+
+        inputEl.addEventListener("blur", () => {
+          const val = parseFloat(inputEl.value);
+          if (!Number.isFinite(val) || val < 0) {
+            inputEl.setAttribute("aria-invalid", "true");
+            flowError.textContent = "請輸入大於或等於 0 的有效數字。";
+            flowError.classList.remove("hidden");
+          } else {
+            inputEl.removeAttribute("aria-invalid");
+            flowError.classList.add("hidden");
+          }
+        });
+      }
+
+      bindFlowInput(inputRt, "rt");
+      bindFlowInput(inputGpm, "gpm");
+      bindFlowInput(inputLpm, "lpm");
+
+      for (const btn of document.querySelectorAll("[data-preset-rt]")) {
+        btn.addEventListener("click", () => {
+          state.anchorUnit = "rt";
+          state.rt = Number(btn.dataset.presetRt);
+          state.autoSizeLock = true;
+          flowError.classList.add("hidden");
+          recalculateFlowsFromAnchor();
+          renderCalculator();
+        });
+      }
+
+      // 管材類型切換
+      for (const radio of document.querySelectorAll('input[name="pipeMaterial"]')) {
+        radio.addEventListener("change", () => {
+          state.materialGroup = radio.value;
+          state.refMaterial = getActiveMaterialKey();
+          renderCalculator();
+          renderRefTable();
+        });
+      }
+
+      // SUS304 Sch.10S / Sch.40S 切換
+      for (const btn of document.querySelectorAll("[data-sus-sch]")) {
+        btn.addEventListener("click", () => {
+          state.susSchedule = btn.dataset.susSch;
+          state.refMaterial = getActiveMaterialKey();
+          renderCalculator();
+          renderRefTable();
+        });
+      }
+
+      // 手動選擇公稱管徑
+      selectPipeSize.addEventListener("change", () => {
+        state.selectedSizeIdx = Number(selectPipeSize.value);
+        state.autoSizeLock = false;
+        renderCalculator();
+      });
+
+      // 一鍵套用最佳管徑
+      btnAutoSize.addEventListener("click", () => {
+        const mat = getActiveMaterial();
+        state.selectedSizeIdx = findRecommendedIndex(state.lpm, mat);
+        state.autoSizeLock = true;
+        renderCalculator();
+        showToast(`已套用最佳推薦管徑：${formatPipeLabel(mat.sizes[state.selectedSizeIdx])}`);
+      });
+
+      // 跳轉速查表並帶入當前管材與 RT 進行高亮
+      document.getElementById("btn-jump-table").addEventListener("click", () => {
+        state.refMaterial = getActiveMaterialKey();
+        if (state.rt > 0) {
+          state.refSearch = formatPlain(state.rt, state.rt < 10 ? 1 : 0);
+          refSearchInput.value = state.refSearch;
+        }
+        renderRefTable();
+        activateTab(1, false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // 管段長度 & 閥件係數
+      inputLength.addEventListener("input", () => {
+        const val = parseFloat(inputLength.value);
+        if (Number.isFinite(val) && val >= 0) {
+          state.pipeLength = val;
+          renderCalculator();
+        }
+      });
+
+      inputFittingFactor.addEventListener("input", () => {
+        const val = parseFloat(inputFittingFactor.value);
+        if (Number.isFinite(val) && val >= 0) {
+          state.fittingFactor = val;
+          renderCalculator();
+        }
+      });
+
+      for (const btn of document.querySelectorAll("[data-preset-factor]")) {
+        btn.addEventListener("click", () => {
+          state.fittingFactor = Number(btn.dataset.presetFactor);
+          inputFittingFactor.value = String(state.fittingFactor);
+          renderCalculator();
+        });
+      }
+
+      // 速查表管材切換與搜尋篩選
+      for (const btn of document.querySelectorAll("[data-ref-mat]")) {
+        btn.addEventListener("click", () => {
+          state.refMaterial = btn.dataset.refMat;
+          renderRefTable();
+        });
+      }
+
+      refSearchInput.addEventListener("input", () => {
+        state.refSearch = refSearchInput.value;
+        renderRefTable();
+      });
+
+      btnClearRefSearch.addEventListener("click", () => {
+        state.refSearch = "";
+        refSearchInput.value = "";
+        renderRefTable();
+        refSearchInput.focus();
+      });
+
+      refFilterOnly.addEventListener("change", () => {
+        state.refFilterOnly = refFilterOnly.checked;
+        renderRefTable();
+      });
+
+      // 重設預設值
+      document.getElementById("btn-reset-calc").addEventListener("click", () => {
+        state = { ...DEFAULT_STATE };
+        hydrateFormControls();
+        recalculateFlowsFromAnchor();
+        renderCalculator();
+        renderRefTable();
+        showToast("已重設為預設值（冰水 50 RT、黑鐵管 Sch.40）");
+      });
+
+      // 複製計算摘要（方便貼到 LINE 或工地紀錄）
+      document.getElementById("btn-copy-summary").addEventListener("click", async () => {
+        const mat = getActiveMaterial();
+        const size = mat.sizes[state.selectedSizeIdx];
+        const h = calcHydraulics(state.lpm, size.id, mat.c);
+        const st = evaluatePipeStatus(h);
+        const eqLen = (Number(state.pipeLength) || 0) * (Number(state.fittingFactor) || 0);
+        const totalMh2o = h.slope * eqLen;
+        const totalKpa = totalMh2o * MH2O_TO_KPA;
+        const modeText =
+          state.systemMode === "chw"
+            ? "冰水系統 (ΔT=5°C, 2.4 GPM/RT)"
+            : state.systemMode === "cw"
+              ? "冷卻水系統 (3.0 GPM/RT)"
+              : `自訂溫差系統 (ΔT=${state.customDt}°C)`;
+
+        const summary = [
+          "【呈安工程｜冰水管徑與摩擦損失試算】",
+          `・系統模式：${modeText}`,
+          `・設計水量：${formatNum(state.rt, 1)} RT ｜ ${formatNum(state.gpm, 1)} GPM ｜ ${formatNum(state.lpm, 1)} LPM`,
+          `・管材規格：${mat.name} (C=${mat.c})`,
+          `・選定管徑：${formatPipeLabel(size)}（外徑 ${size.od} / 壁厚 ${size.t} / 內徑 ${size.id} mm）`,
+          `・管內流速：${formatNum(h.velMs, 2)} m/s (${formatNum(h.velFts, 2)} ft/s)`,
+          `・單位壓損：${formatNum(h.hfMmAqPerM, 1)} mmAq/m (${formatNum(h.hfFtPer100Ft, 2)} ft/100ft)`,
+          `・檢核判定：${st.label}`,
+          `・管段壓損：直管 ${state.pipeLength} m × 閥件係數 ${state.fittingFactor}（等效 ${formatNum(eqLen, 1)} m）＝ ${formatNum(totalMh2o, 2)} mH₂O (${formatNum(totalKpa, 2)} kPa)`
+        ].join("\n");
+
+        try {
+          await navigator.clipboard.writeText(summary);
+          showToast("✓ 已複製水力計算摘要（可直接貼上 LINE）");
+        } catch {
+          showToast("瀏覽器未授權剪貼簿，請改用手動複製");
+        }
+      });
+
+      /* ======================================================================
+         11. 初始載入與表單狀態還原
+         ====================================================================== */
+      function hydrateFormControls() {
+        const modeRadio = document.querySelector(`input[name="systemMode"][value="${state.systemMode}"]`);
+        if (modeRadio) modeRadio.checked = true;
+
+        const matRadio = document.querySelector(`input[name="pipeMaterial"][value="${state.materialGroup}"]`);
+        if (matRadio) matRadio.checked = true;
+
+        inputDt.value = String(state.customDt);
+        inputLength.value = String(state.pipeLength);
+        inputFittingFactor.value = String(state.fittingFactor);
+        refSearchInput.value = state.refSearch ?? "";
+        refFilterOnly.checked = Boolean(state.refFilterOnly);
+      }
+
+      loadState();
+      hydrateFormControls();
+      recalculateFlowsFromAnchor();
+      renderCalculator();
+      renderRefTable();
+      refreshIcons();
+    })();
+  </script>
+</body>
+</html>
