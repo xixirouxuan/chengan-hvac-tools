@@ -350,14 +350,18 @@
       border-block-end: 3px solid var(--accent);
     }
 
-    /* Tab panels：不在 panel 本身放 padding/border/margin，避免 hidden=until-found 留空條 */
+    /* Tab panels：不在 panel 本身放 padding/border/margin，避免 hidden=until-found 留空條；
+       採一般流式區塊排版並對 [hidden] 停用 pointer-events，避免隱藏分頁重疊攔截點擊 */
     .tab-panels {
-      display: grid;
+      display: block;
     }
 
     .tab-panels > [role="tabpanel"] {
-      grid-area: 1 / 1;
       min-width: 0;
+    }
+
+    .tab-panels > [role="tabpanel"][hidden] {
+      pointer-events: none;
     }
 
     /* ========================================================================
@@ -1190,7 +1194,9 @@
                   role="status"
                   aria-live="polite"
                 >
-                  <i id="status-icon" data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  <span id="status-icon-wrap" class="inline-flex shrink-0" aria-hidden="true">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  </span>
                   <span id="status-label">最佳經濟區間</span>
                 </div>
               </div>
@@ -1200,7 +1206,9 @@
                 id="status-message-box"
                 class="rounded-xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed flex items-start gap-2.5"
               >
-                <i id="status-msg-icon" data-lucide="info" class="w-4 h-4 mt-0.5 shrink-0"></i>
+                <span id="status-msg-icon-wrap" class="inline-flex mt-0.5 shrink-0" aria-hidden="true">
+                  <i data-lucide="info" class="w-4 h-4"></i>
+                </span>
                 <p id="status-message" class="m-0"></p>
               </div>
 
@@ -1979,10 +1987,10 @@
       const resultPipeBadge = document.getElementById("result-pipe-badge");
       const resultMaterialSubtitle = document.getElementById("result-material-subtitle");
       const statusBadge = document.getElementById("status-badge");
-      const statusIcon = document.getElementById("status-icon");
+      const statusIconWrap = document.getElementById("status-icon-wrap");
       const statusLabel = document.getElementById("status-label");
       const statusMessageBox = document.getElementById("status-message-box");
-      const statusMsgIcon = document.getElementById("status-msg-icon");
+      const statusMsgIconWrap = document.getElementById("status-msg-icon-wrap");
       const statusMessage = document.getElementById("status-message");
 
       const velTag = document.getElementById("vel-tag");
@@ -2236,7 +2244,7 @@
         resultMaterialSubtitle.textContent = `${mat.name} ・ ${mat.standard} ・ C = ${mat.c} ・ 內徑 ${size.id.toFixed(1)} mm`;
 
         applyStyleTone(statusBadge, status.level);
-        statusIcon.setAttribute("data-lucide", status.icon);
+        statusIconWrap.innerHTML = `<i data-lucide="${status.icon}" class="w-4 h-4"></i>`;
         statusLabel.textContent = status.label;
 
         applyStyleTone(statusMessageBox, status.level);
@@ -2247,7 +2255,7 @@
               ? "var(--danger)"
               : "var(--warn)"
         }`;
-        statusMsgIcon.setAttribute("data-lucide", status.icon);
+        statusMsgIconWrap.innerHTML = `<i data-lucide="${status.icon}" class="w-4 h-4"></i>`;
         statusMessage.textContent = status.message;
 
         // 流速 KPI 與儀表指針
@@ -2868,6 +2876,7 @@
       renderCalculator();
       renderRefTable();
       refreshIcons();
+      window.addEventListener("DOMContentLoaded", refreshIcons);
     })();
   </script>
 </body>
