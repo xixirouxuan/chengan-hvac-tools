@@ -104,9 +104,9 @@ const TOOLS_DATA = [
     url: "./tools/chilled-water-pipe.html",
     openInNewTab: false,
     icon: "droplets",
-    description: "採用 Hazen-Williams 公式，支援黑鐵管 / 鍍鋅鋼管 / 不銹鋼管之最佳管徑自動推薦、流速與單位壓損檢核、管段總水頭損失試算及完整空調配管水量速查表。",
-    tags: ["冷凍噸 RT", "黑鐵 / 鍍鋅 / 不銹鋼", "摩擦損失", "水量速查表"],
-    keywords: "冰水 冷卻水 水管 管徑 摩擦損失 冷凍噸 RT GPM LPM 壓損 黑鐵管 鍍鋅鋼管 GIP SGP Sch40 不銹鋼管 SUS304 Su管 壓接管 速查表 水頭損失 Hazen-Williams"
+    description: "採用 Hazen-Williams 公式，支援黑鐵管 / 鍍鋅鋼管 / 不銹鋼管之管徑推薦、FCU（400～1400 CFM）台數累計幹管估算、管段總水頭損失與空調配管水量速查表。",
+    tags: ["冷凍噸 RT", "FCU 幹管估算", "黑鐵 / 鍍鋅 / 不銹鋼", "水量速查表"],
+    keywords: "冰水 冷卻水 水管 管徑 摩擦損失 冷凍噸 RT GPM LPM 壓損 黑鐵管 鍍鋅鋼管 GIP SGP Sch40 不銹鋼管 SUS304 Su管 壓接管 速查表 水頭損失 Hazen-Williams FCU 送風機 幹管 400 600 800 1200 1400 CFM"
   },
 
   // --------------------------------------------------------------------------

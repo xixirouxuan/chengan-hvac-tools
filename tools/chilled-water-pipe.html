@@ -464,9 +464,50 @@
 
     .chip-btn:focus-visible,
     .action-btn:focus-visible,
-    .compare-card:focus-visible {
+    .compare-card:focus-visible,
+    .fcu-step-btn:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
+    }
+
+    .fcu-row-card {
+      border-radius: 1rem;
+      padding: 0.85rem 1rem;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .fcu-row-card[data-active="true"] {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .fcu-step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.125rem;
+      font-weight: 700;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .fcu-step-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .fcu-step-btn:active {
+      background-color: var(--accent);
+      color: var(--accent-ink);
     }
 
     /* 雙儀表條（流速 & 單位壓損） */
@@ -847,6 +888,18 @@
       >
         <i data-lucide="calculator" class="w-4 h-4" aria-hidden="true"></i>
         <span>水力計算與管徑選型</span>
+      </button>
+
+      <button
+        type="button"
+        id="tab-fcu"
+        role="tab"
+        class="tab-btn"
+        aria-selected="false"
+        tabindex="-1"
+      >
+        <i data-lucide="fan" class="w-4 h-4" aria-hidden="true"></i>
+        <span>FCU 幹管尺寸估算</span>
       </button>
 
       <button
@@ -1412,7 +1465,229 @@
       </section>
 
       <!-- ===================================================================
-           TAB 2：空調配管水量速查表（1/2" 至 16"）
+           TAB 2：FCU 送風機幹管尺寸估算（400 / 600 / 800 / 1200 / 1400 CFM）
+           =================================================================== -->
+      <section
+        id="panel-fcu"
+        role="tabpanel"
+        aria-labelledby="tab-fcu"
+        hidden="until-found"
+      >
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- 左側（7欄）：FCU 機型台數輸入與幹管條件 -->
+          <div class="lg:col-span-7 space-y-4 min-w-0">
+            <div class="panel-card rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b" style="border-color: var(--border);">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--accent-soft); color: var(--accent);" aria-hidden="true">
+                    <i data-lucide="fan" class="w-5 h-5"></i>
+                  </span>
+                  <div>
+                    <h2 class="text-base font-bold" style="color: var(--ink);">
+                      FCU 送風機台數累計（400 ～ 1400 CFM）
+                    </h2>
+                    <p class="text-xs mt-0.5" style="color: var(--muted);">
+                      輸入各型號 FCU 台數，自動累計總冷凍噸與水量並推算需求幹管管徑（預設台灣基準 400 CFM = 1.0 RT，可微調單台能力）
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button
+                    id="btn-fcu-sample"
+                    type="button"
+                    class="chip-btn"
+                    title="載入常見樓層配置範例試算"
+                  >
+                    套用範例
+                  </button>
+                  <button
+                    id="btn-fcu-reset-rt"
+                    type="button"
+                    class="chip-btn"
+                    title="將各機型單台冷凍噸恢復為台灣標準值"
+                  >
+                    恢復標準 RT
+                  </button>
+                  <button
+                    id="btn-fcu-clear"
+                    type="button"
+                    class="chip-btn"
+                    style="color: var(--danger);"
+                  >
+                    清空台數
+                  </button>
+                </div>
+              </div>
+
+              <!-- 5 組 FCU 機型輸入列（由 JS 動態渲染並綁定） -->
+              <div id="fcu-rows-container" class="space-y-2.5"></div>
+
+              <!-- 幹管管材與同時使用係數設定 -->
+              <div class="pt-3 border-t space-y-3" style="border-color: var(--border);">
+                <div class="space-y-2">
+                  <span class="block text-xs font-bold tracking-wide uppercase" style="color: var(--muted);">
+                    幹管管材類型（即時連動水力計算）
+                  </span>
+                  <div class="flex flex-wrap gap-1.5" role="group" aria-label="FCU 幹管管材切換">
+                    <button type="button" class="chip-btn" data-fcu-mat="black_sch40" aria-pressed="true">黑鐵管 (Sch.40, C=110)</button>
+                    <button type="button" class="chip-btn" data-fcu-mat="gip_sgp" aria-pressed="false">鍍鋅鋼管 (SGP, C=115)</button>
+                    <button type="button" class="chip-btn" data-fcu-mat="sus_su" aria-pressed="false">不銹鋼 Su 壓接 (C=135)</button>
+                    <button type="button" class="chip-btn" data-fcu-mat="sus_sch10s" aria-pressed="false">不銹鋼 Sch.10S (C=135)</button>
+                    <button type="button" class="chip-btn" data-fcu-mat="sus_sch40s" aria-pressed="false">不銹鋼 Sch.40S (C=135)</button>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div>
+                    <span class="block text-xs font-bold" style="color: var(--ink);">同時使用率（需量係數 Diversity）</span>
+                    <span class="text-[11px]" style="color: var(--muted);">現場叫料與支幹管設計預設建議採 100% 滿載；大系統主幹管可視規範評估折減</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="同時使用率切換">
+                    <button type="button" class="chip-btn font-mono-num" data-fcu-div="1" aria-pressed="true">100% 滿載</button>
+                    <button type="button" class="chip-btn font-mono-num" data-fcu-div="0.9" aria-pressed="false">90%</button>
+                    <button type="button" class="chip-btn font-mono-num" data-fcu-div="0.85" aria-pressed="false">85%</button>
+                    <button type="button" class="chip-btn font-mono-num" data-fcu-div="0.8" aria-pressed="false">80%</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側（5欄）：自動推薦幹管結果與明細 -->
+          <div class="lg:col-span-5 space-y-4 min-w-0">
+
+            <!-- 建議幹管尺寸主結果卡 -->
+            <section class="panel-card rounded-2xl p-4 sm:p-5 space-y-4" aria-labelledby="fcu-result-heading">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 id="fcu-result-heading" class="text-base font-bold" style="color: var(--ink);">
+                    建議冰水幹管尺寸
+                  </h2>
+                  <p id="fcu-mat-subtitle" class="text-xs mt-0.5" style="color: var(--muted);">
+                    黑鐵管 (SGP / Sch.40) ・ C = 110 ・ ΔT=5°C (2.4 GPM/RT)
+                  </p>
+                </div>
+                <span
+                  id="fcu-status-badge"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0"
+                  role="status"
+                  aria-live="polite"
+                  style="background-color: var(--surface-subtle); color: var(--muted);"
+                >
+                  待輸入台數
+                </span>
+              </div>
+
+              <!-- 空狀態提示（台數皆為 0 時顯示） -->
+              <div
+                id="fcu-empty-box"
+                class="rounded-2xl p-5 text-center space-y-2"
+                style="background-color: var(--surface-subtle); border: 1px dashed var(--border-strong);"
+              >
+                <div class="w-11 h-11 rounded-2xl mx-auto flex items-center justify-center" style="background-color: var(--accent-soft); color: var(--accent);" aria-hidden="true">
+                  <i data-lucide="droplets" class="w-5 h-5"></i>
+                </div>
+                <p class="text-sm font-bold m-0" style="color: var(--ink);">尚未輸入 FCU 台數</p>
+                <p class="text-xs m-0 leading-relaxed" style="color: var(--muted);">
+                  請在左側點選 <span class="font-mono-num font-bold">+</span> 或直接輸入 400 / 600 / 800 / 1200 / 1400 機型台數，系統將即時推算所需幹管尺寸。
+                </p>
+              </div>
+
+              <!-- 計算結果主視覺區（台數 > 0 時顯示） -->
+              <div id="fcu-result-body" hidden class="space-y-4">
+                <div
+                  class="rounded-2xl p-4 space-y-2"
+                  style="background-color: var(--accent-soft); border: 1px solid var(--border-strong);"
+                >
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span class="text-xs font-bold" style="color: var(--accent);">★ 推薦幹管公稱管徑</span>
+                    <span id="fcu-rec-id" class="font-mono-num text-xs font-semibold" style="color: var(--ink-sec);">
+                      內徑 65.9 mm
+                    </span>
+                  </div>
+                  <div class="flex flex-wrap items-baseline gap-2.5">
+                    <span id="fcu-rec-inch" class="font-mono-num text-4xl font-bold tracking-tight" style="color: var(--ink);">2-1/2"</span>
+                    <span id="fcu-rec-a" class="font-mono-num text-lg font-bold" style="color: var(--accent);">(65A)</span>
+                  </div>
+                  <p id="fcu-rec-spec" class="font-mono-num text-[11px] m-0" style="color: var(--muted);">
+                    OD 76.3 mm ・ 壁厚 5.2 mm ・ 流速 1.12 m/s ・ 壓損 31.8 mmAq/m
+                  </p>
+                </div>
+
+                <!-- 4 宮格總計數據 -->
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="rounded-xl p-3" style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+                    <span class="block text-[11px]" style="color: var(--muted);">總台數 / 總風量</span>
+                    <span id="fcu-total-units" class="font-mono-num text-lg font-bold" style="color: var(--ink);">0 台</span>
+                    <span id="fcu-total-cfm" class="block font-mono-num text-[11px]" style="color: var(--muted);">0 CFM</span>
+                  </div>
+                  <div class="rounded-xl p-3" style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+                    <span class="block text-[11px]" style="color: var(--muted);">設計總冷凍噸</span>
+                    <span id="fcu-total-rt" class="font-mono-num text-lg font-bold" style="color: var(--ink);">0.0 RT</span>
+                    <span id="fcu-raw-rt-note" class="block font-mono-num text-[11px]" style="color: var(--muted);">100% 滿載計</span>
+                  </div>
+                  <div class="rounded-xl p-3" style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+                    <span class="block text-[11px]" style="color: var(--muted);">需求總冰水量</span>
+                    <span id="fcu-total-gpm" class="font-mono-num text-lg font-bold" style="color: var(--accent);">0.0 GPM</span>
+                    <span id="fcu-total-lpm" class="block font-mono-num text-[11px]" style="color: var(--muted);">0.0 LPM</span>
+                  </div>
+                  <div class="rounded-xl p-3" style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+                    <span class="block text-[11px]" style="color: var(--muted);">幹管流速 / 壓損</span>
+                    <span id="fcu-rec-vel" class="font-mono-num text-lg font-bold" style="color: var(--ink);">0.00 m/s</span>
+                    <span id="fcu-rec-hf" class="block font-mono-num text-[11px]" style="color: var(--muted);">0.0 mmAq/m</span>
+                  </div>
+                </div>
+
+                <!-- 上下鄰號快速對照 -->
+                <div class="space-y-1.5">
+                  <span class="block text-xs font-bold" style="color: var(--muted);">上下鄰號對照參考</span>
+                  <div id="fcu-neighbor-list" class="grid grid-cols-3 gap-2 text-center"></div>
+                </div>
+
+                <!-- 串聯主計算器與複製明細按鈕 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                  <button
+                    id="btn-fcu-to-calc"
+                    type="button"
+                    class="action-btn min-h-[44px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    style="background-color: var(--accent); color: var(--accent-ink);"
+                  >
+                    <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
+                    <span>帶入計算器算總壓損</span>
+                  </button>
+                  <button
+                    id="btn-fcu-copy"
+                    type="button"
+                    class="action-btn min-h-[44px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    style="background-color: var(--surface-subtle); border: 1px solid var(--border); color: var(--ink);"
+                  >
+                    <i data-lucide="copy" class="w-4 h-4" style="color: var(--accent);"></i>
+                    <span>複製幹管明細（貼 LINE）</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 已選 FCU 累計明細卡片 -->
+            <section
+              id="fcu-breakdown-card"
+              hidden
+              class="panel-card rounded-2xl p-4 space-y-2.5"
+              aria-labelledby="fcu-breakdown-heading"
+            >
+              <h3 id="fcu-breakdown-heading" class="text-xs font-bold tracking-wide uppercase m-0" style="color: var(--muted);">
+                本次納入累計之 FCU 機型明細
+              </h3>
+              <div id="fcu-breakdown-list" class="space-y-1.5 text-xs"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           TAB 3：空調配管水量速查表（1/2" 至 16"）
            =================================================================== -->
       <section
         id="panel-table"
@@ -1884,6 +2159,22 @@
       const STORAGE_KEY = "chengan_chw_pipe_v1";
       const THEME_STORAGE_KEY = "color-scheme";
 
+      const FCU_MODELS = [
+        { id: "400",  label: "FCU-400",  cfm: 400,  defaultRt: 1.0, branch: '3/4" (20A)' },
+        { id: "600",  label: "FCU-600",  cfm: 600,  defaultRt: 1.5, branch: '3/4" (20A)' },
+        { id: "800",  label: "FCU-800",  cfm: 800,  defaultRt: 2.0, branch: '3/4" (20A)' },
+        { id: "1200", label: "FCU-1200", cfm: 1200, defaultRt: 3.0, branch: '1" (25A)' },
+        { id: "1400", label: "FCU-1400", cfm: 1400, defaultRt: 3.5, branch: '1" (25A)' }
+      ];
+
+      function createDefaultFcuCounts() {
+        return { "400": 0, "600": 0, "800": 0, "1200": 0, "1400": 0 };
+      }
+
+      function createDefaultFcuRtMap() {
+        return { "400": 1.0, "600": 1.5, "800": 2.0, "1200": 3.0, "1400": 3.5 };
+      }
+
       const DEFAULT_STATE = {
         systemMode: "chw",     // "chw" | "cw" | "custom"
         customDt: 5.0,         // °C
@@ -1899,10 +2190,18 @@
         fittingFactor: 1.4,
         refMaterial: "black_sch40",
         refSearch: "",
-        refFilterOnly: false
+        refFilterOnly: false,
+        fcuCounts: createDefaultFcuCounts(),
+        fcuRtMap: createDefaultFcuRtMap(),
+        fcuMaterial: "black_sch40",
+        fcuDiversity: 1.0
       };
 
-      let state = { ...DEFAULT_STATE };
+      let state = {
+        ...DEFAULT_STATE,
+        fcuCounts: createDefaultFcuCounts(),
+        fcuRtMap: createDefaultFcuRtMap()
+      };
 
       function loadState() {
         try {
@@ -1910,7 +2209,12 @@
           if (!raw) return;
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === "object") {
-            state = { ...DEFAULT_STATE, ...parsed };
+            state = {
+              ...DEFAULT_STATE,
+              ...parsed,
+              fcuCounts: { ...createDefaultFcuCounts(), ...(parsed.fcuCounts ?? {}) },
+              fcuRtMap: { ...createDefaultFcuRtMap(), ...(parsed.fcuRtMap ?? {}) }
+            };
           }
         } catch {}
       }
@@ -2083,6 +2387,7 @@
       const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
       const panels = [
         document.getElementById("panel-calc"),
+        document.getElementById("panel-fcu"),
         document.getElementById("panel-table")
       ];
 
@@ -2753,7 +3058,7 @@
           refSearchInput.value = state.refSearch;
         }
         renderRefTable();
-        activateTab(1, false);
+        activateTab(2, false);
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
@@ -2807,14 +3112,423 @@
         renderRefTable();
       });
 
+      /* ======================================================================
+         10B. FCU 送風機幹管尺寸估算（400 / 600 / 800 / 1200 / 1400 CFM）
+         ====================================================================== */
+      const fcuRowsContainer = document.getElementById("fcu-rows-container");
+      const fcuMatSubtitle = document.getElementById("fcu-mat-subtitle");
+      const fcuStatusBadge = document.getElementById("fcu-status-badge");
+      const fcuEmptyBox = document.getElementById("fcu-empty-box");
+      const fcuResultBody = document.getElementById("fcu-result-body");
+      const fcuRecId = document.getElementById("fcu-rec-id");
+      const fcuRecInch = document.getElementById("fcu-rec-inch");
+      const fcuRecA = document.getElementById("fcu-rec-a");
+      const fcuRecSpec = document.getElementById("fcu-rec-spec");
+      const fcuTotalUnits = document.getElementById("fcu-total-units");
+      const fcuTotalCfm = document.getElementById("fcu-total-cfm");
+      const fcuTotalRt = document.getElementById("fcu-total-rt");
+      const fcuRawRtNote = document.getElementById("fcu-raw-rt-note");
+      const fcuTotalGpm = document.getElementById("fcu-total-gpm");
+      const fcuTotalLpm = document.getElementById("fcu-total-lpm");
+      const fcuRecVel = document.getElementById("fcu-rec-vel");
+      const fcuRecHf = document.getElementById("fcu-rec-hf");
+      const fcuNeighborList = document.getElementById("fcu-neighbor-list");
+      const fcuBreakdownCard = document.getElementById("fcu-breakdown-card");
+      const fcuBreakdownList = document.getElementById("fcu-breakdown-list");
+
+      function buildFcuRowsDom() {
+        fcuRowsContainer.innerHTML = FCU_MODELS.map((m) => `
+          <div class="fcu-row-card" data-fcu-row="${m.id}" data-active="false">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono-num text-sm font-bold" style="color: var(--ink);">${m.label}</span>
+                  <span class="font-mono-num text-[11px] font-semibold px-2 py-0.5 rounded-md" style="background-color: var(--surface); border: 1px solid var(--border); color: var(--accent);">
+                    ${m.cfm} CFM
+                  </span>
+                  <span class="text-[11px]" style="color: var(--muted);">
+                    單台接管 ${m.branch}
+                  </span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <label for="fcu-rt-${m.id}" class="text-[11px]" style="color: var(--muted);">單台能力</label>
+                  <input
+                    id="fcu-rt-${m.id}"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    autocorrect="off"
+                    spellcheck="false"
+                    data-fcu-rt-input="${m.id}"
+                    value="${m.defaultRt.toFixed(1)}"
+                    aria-label="${m.label} 單台冷凍噸數 (RT)"
+                    class="font-mono-num font-bold text-right w-16 px-2 py-1 rounded-lg text-xs"
+                    style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+                  />
+                  <span class="font-mono-num text-[11px]" style="color: var(--muted);">RT</span>
+                  <span data-fcu-unit-flow="${m.id}" class="font-mono-num text-[11px]" style="color: var(--muted);">
+                    (2.4 GPM / 9.1 LPM)
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                <div class="text-left sm:text-right">
+                  <span data-fcu-sub-rt="${m.id}" class="block font-mono-num text-xs font-bold" style="color: var(--ink);">0.0 RT</span>
+                  <span data-fcu-sub-flow="${m.id}" class="block font-mono-num text-[11px]" style="color: var(--muted);">0.0 GPM</span>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    class="fcu-step-btn"
+                    data-fcu-dec="${m.id}"
+                    aria-label="減少一台 ${m.label}"
+                  >−</button>
+                  <input
+                    id="fcu-qty-${m.id}"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    autocorrect="off"
+                    spellcheck="false"
+                    data-fcu-qty-input="${m.id}"
+                    value="0"
+                    aria-label="${m.label} 台數"
+                    class="field-control font-mono-num font-bold text-center w-16 px-1 rounded-xl"
+                    style="min-height: 44px;"
+                  />
+                  <button
+                    type="button"
+                    class="fcu-step-btn"
+                    data-fcu-inc="${m.id}"
+                    aria-label="增加一台 ${m.label}"
+                  >+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join("");
+
+        for (const m of FCU_MODELS) {
+          const decBtn = fcuRowsContainer.querySelector(`[data-fcu-dec="${m.id}"]`);
+          const incBtn = fcuRowsContainer.querySelector(`[data-fcu-inc="${m.id}"]`);
+          const qtyInput = fcuRowsContainer.querySelector(`[data-fcu-qty-input="${m.id}"]`);
+          const rtInput = fcuRowsContainer.querySelector(`[data-fcu-rt-input="${m.id}"]`);
+
+          decBtn.addEventListener("click", () => {
+            const cur = Math.max(0, Math.floor(Number(state.fcuCounts[m.id]) || 0));
+            state.fcuCounts[m.id] = Math.max(0, cur - 1);
+            qtyInput.value = String(state.fcuCounts[m.id]);
+            renderFcuPanel();
+          });
+
+          incBtn.addEventListener("click", () => {
+            const cur = Math.max(0, Math.floor(Number(state.fcuCounts[m.id]) || 0));
+            state.fcuCounts[m.id] = cur + 1;
+            qtyInput.value = String(state.fcuCounts[m.id]);
+            renderFcuPanel();
+          });
+
+          qtyInput.addEventListener("input", () => {
+            const digits = qtyInput.value.replace(/[^\d]/g, "");
+            const val = digits === "" ? 0 : Math.min(999, parseInt(digits, 10));
+            state.fcuCounts[m.id] = val;
+            renderFcuPanel(qtyInput);
+          });
+
+          qtyInput.addEventListener("blur", () => {
+            qtyInput.value = String(Math.max(0, Math.floor(Number(state.fcuCounts[m.id]) || 0)));
+          });
+
+          rtInput.addEventListener("input", () => {
+            const val = parseFloat(rtInput.value);
+            if (Number.isFinite(val) && val > 0 && val <= 30) {
+              state.fcuRtMap[m.id] = val;
+              renderFcuPanel(rtInput);
+            }
+          });
+
+          rtInput.addEventListener("blur", () => {
+            const val = parseFloat(rtInput.value);
+            if (!Number.isFinite(val) || val <= 0 || val > 30) {
+              state.fcuRtMap[m.id] = m.defaultRt;
+            }
+            rtInput.value = state.fcuRtMap[m.id].toFixed(1);
+            renderFcuPanel();
+          });
+        }
+      }
+
+      function computeFcuSummary() {
+        const mat = PIPE_CATALOG[state.fcuMaterial] ?? PIPE_CATALOG.black_sch40;
+        const diversity = Number(state.fcuDiversity) > 0 ? Number(state.fcuDiversity) : 1.0;
+        const gpmPerRt = 2.4; // 冰水系統標準 ΔT=5°C (1 RT = 2.4 GPM)
+
+        let totalUnits = 0;
+        let totalCfm = 0;
+        let rawRt = 0;
+        const items = [];
+
+        for (const m of FCU_MODELS) {
+          const qty = Math.max(0, Math.floor(Number(state.fcuCounts[m.id]) || 0));
+          const unitRt = Number(state.fcuRtMap[m.id]) > 0 ? Number(state.fcuRtMap[m.id]) : m.defaultRt;
+          const unitGpm = unitRt * gpmPerRt;
+          const unitLpm = unitGpm * GPM_TO_LPM;
+          const subRt = qty * unitRt;
+          const subGpm = qty * unitGpm;
+          const subLpm = qty * unitLpm;
+
+          totalUnits += qty;
+          totalCfm += qty * m.cfm;
+          rawRt += subRt;
+
+          items.push({ m, qty, unitRt, unitGpm, unitLpm, subRt, subGpm, subLpm });
+        }
+
+        const designRt = rawRt * diversity;
+        const designGpm = designRt * gpmPerRt;
+        const designLpm = designGpm * GPM_TO_LPM;
+        const recIdx = designLpm > 0 ? findRecommendedIndex(designLpm, mat) : -1;
+
+        return { mat, diversity, gpmPerRt, totalUnits, totalCfm, rawRt, designRt, designGpm, designLpm, recIdx, items };
+      }
+
+      function renderFcuPanel(skipInputEl = null) {
+        const summary = computeFcuSummary();
+        const { mat, diversity, totalUnits, totalCfm, rawRt, designRt, designGpm, designLpm, recIdx, items } = summary;
+
+        // 同步各機型列數據
+        for (const item of items) {
+          const id = item.m.id;
+          const rowEl = fcuRowsContainer.querySelector(`[data-fcu-row="${id}"]`);
+          const qtyInput = fcuRowsContainer.querySelector(`[data-fcu-qty-input="${id}"]`);
+          const rtInput = fcuRowsContainer.querySelector(`[data-fcu-rt-input="${id}"]`);
+          const unitFlowEl = fcuRowsContainer.querySelector(`[data-fcu-unit-flow="${id}"]`);
+          const subRtEl = fcuRowsContainer.querySelector(`[data-fcu-sub-rt="${id}"]`);
+          const subFlowEl = fcuRowsContainer.querySelector(`[data-fcu-sub-flow="${id}"]`);
+
+          if (rowEl) rowEl.dataset.active = String(item.qty > 0);
+          if (qtyInput && skipInputEl !== qtyInput) qtyInput.value = String(item.qty);
+          if (rtInput && skipInputEl !== rtInput) rtInput.value = item.unitRt.toFixed(1);
+          if (unitFlowEl) unitFlowEl.textContent = `(${formatNum(item.unitGpm, 1)} GPM / ${formatNum(item.unitLpm, 1)} LPM)`;
+          if (subRtEl) {
+            subRtEl.textContent = `${formatNum(item.subRt, 1)} RT`;
+            subRtEl.style.color = item.qty > 0 ? "var(--accent)" : "var(--muted)";
+          }
+          if (subFlowEl) subFlowEl.textContent = `${formatNum(item.subGpm, 1)} GPM`;
+        }
+
+        // 同步管材與同時使用率按鈕狀態
+        for (const btn of document.querySelectorAll("[data-fcu-mat]")) {
+          btn.setAttribute("aria-pressed", String(btn.dataset.fcuMat === mat.id));
+        }
+        for (const btn of document.querySelectorAll("[data-fcu-div]")) {
+          btn.setAttribute("aria-pressed", String(Math.abs(Number(btn.dataset.fcuDiv) - diversity) < 0.01));
+        }
+
+        fcuMatSubtitle.textContent = `${mat.name} ・ C = ${mat.c} ・ 冰水 ΔT=5°C (1 RT = 2.4 GPM)`;
+
+        if (totalUnits === 0 || recIdx < 0) {
+          fcuEmptyBox.hidden = false;
+          fcuResultBody.hidden = true;
+          fcuBreakdownCard.hidden = true;
+          fcuStatusBadge.textContent = "待輸入台數";
+          fcuStatusBadge.style.backgroundColor = "var(--surface-subtle)";
+          fcuStatusBadge.style.color = "var(--muted)";
+          saveState();
+          return;
+        }
+
+        fcuEmptyBox.hidden = true;
+        fcuResultBody.hidden = false;
+        fcuBreakdownCard.hidden = false;
+
+        const recSize = mat.sizes[recIdx];
+        const recH = calcHydraulics(designLpm, recSize.id, mat.c);
+        const recStatus = evaluatePipeStatus(recH);
+
+        applyStyleTone(fcuStatusBadge, recStatus.level);
+        fcuStatusBadge.textContent = recStatus.label;
+
+        fcuRecInch.textContent = recSize.inch;
+        fcuRecA.textContent = recSize.extra ? `(${recSize.a} / ${recSize.extra})` : `(${recSize.a})`;
+        fcuRecId.textContent = `真實內徑 ${recSize.id.toFixed(1)} mm`;
+        fcuRecSpec.textContent = `OD ${recSize.od} mm ・ 壁厚 ${recSize.t} mm ・ 流速 ${formatNum(recH.velMs, 2)} m/s ・ 壓損 ${formatNum(recH.hfMmAqPerM, 1)} mmAq/m`;
+
+        fcuTotalUnits.textContent = `${totalUnits} 台`;
+        fcuTotalCfm.textContent = `${totalCfm.toLocaleString("en-US")} CFM`;
+        fcuTotalRt.textContent = `${formatNum(designRt, 1)} RT`;
+        fcuRawRtNote.textContent =
+          diversity < 0.999
+            ? `設備合計 ${formatNum(rawRt, 1)} RT × ${Math.round(diversity * 100)}%`
+            : "100% 滿載不折減";
+        fcuTotalGpm.textContent = `${formatNum(designGpm, 1)} GPM`;
+        fcuTotalLpm.textContent = `${formatNum(designLpm, 1)} LPM`;
+        fcuRecVel.textContent = `${formatNum(recH.velMs, 2)} m/s`;
+        fcuRecHf.textContent = `${formatNum(recH.hfMmAqPerM, 1)} mmAq/m`;
+
+        // 上下鄰號對照
+        const neighborSlots = [
+          { title: "小一號", idx: recIdx - 1, rec: false },
+          { title: "★ 建議幹管", idx: recIdx, rec: true },
+          { title: "大一號", idx: recIdx + 1, rec: false }
+        ];
+
+        fcuNeighborList.innerHTML = neighborSlots
+          .map((slot) => {
+            const s = mat.sizes[slot.idx];
+            if (!s) {
+              return `
+                <div class="rounded-xl p-2.5" style="background-color: var(--surface-subtle); border: 1px solid var(--border); opacity: 0.55;">
+                  <span class="block text-[10px] font-bold" style="color: var(--muted);">${slot.title}</span>
+                  <span class="block font-mono-num text-xs font-bold mt-1" style="color: var(--muted);">—</span>
+                </div>
+              `;
+            }
+            const h = calcHydraulics(designLpm, s.id, mat.c);
+            const over = h.velMs > TARGET_V_MAX || h.hfMmAqPerM > TARGET_HF_MAX;
+            return `
+              <div
+                class="rounded-xl p-2.5"
+                style="background-color: ${slot.rec ? "var(--ok-soft)" : "var(--surface-subtle)"}; border: 1px solid ${slot.rec ? "var(--ok)" : "var(--border)"};"
+              >
+                <span class="block text-[10px] font-bold" style="color: ${slot.rec ? "var(--ok)" : "var(--muted)"};">${slot.title}</span>
+                <span class="block font-mono-num text-sm font-bold mt-0.5" style="color: var(--ink);">${s.inch} (${s.a})</span>
+                <span class="block font-mono-num text-[10px] mt-0.5" style="color: ${over ? "var(--danger)" : "var(--muted)"};">
+                  ${formatNum(h.velMs, 2)} m/s · ${formatNum(h.hfMmAqPerM, 1)}
+                </span>
+              </div>
+            `;
+          })
+          .join("");
+
+        // 累計機型明細列
+        fcuBreakdownList.innerHTML = items
+          .filter((it) => it.qty > 0)
+          .map((it) => `
+            <div class="flex items-center justify-between gap-2 py-1.5 border-b last:border-b-0" style="border-color: var(--border);">
+              <div>
+                <span class="font-mono-num font-bold" style="color: var(--ink);">${it.m.label}</span>
+                <span class="font-mono-num ml-1.5" style="color: var(--accent);">× ${it.qty} 台</span>
+                <span class="text-[11px] ml-1.5" style="color: var(--muted);">(單台 ${it.unitRt.toFixed(1)} RT・支管 ${it.m.branch})</span>
+              </div>
+              <div class="font-mono-num text-right shrink-0">
+                <span class="font-bold" style="color: var(--ink);">${formatNum(it.subRt, 1)} RT</span>
+                <span class="text-[11px] ml-1" style="color: var(--muted);">${formatNum(it.subGpm, 1)} GPM</span>
+              </div>
+            </div>
+          `)
+          .join("");
+
+        saveState();
+      }
+
+      // 綁定 FCU 面板控制按鈕
+      for (const btn of document.querySelectorAll("[data-fcu-mat]")) {
+        btn.addEventListener("click", () => {
+          state.fcuMaterial = btn.dataset.fcuMat;
+          renderFcuPanel();
+        });
+      }
+
+      for (const btn of document.querySelectorAll("[data-fcu-div]")) {
+        btn.addEventListener("click", () => {
+          state.fcuDiversity = Number(btn.dataset.fcuDiv);
+          renderFcuPanel();
+        });
+      }
+
+      document.getElementById("btn-fcu-sample").addEventListener("click", () => {
+        state.fcuCounts = { "400": 4, "600": 3, "800": 2, "1200": 1, "1400": 0 };
+        renderFcuPanel();
+        showToast("已載入範例：400×4、600×3、800×2、1200×1（共 10 台）");
+      });
+
+      document.getElementById("btn-fcu-reset-rt").addEventListener("click", () => {
+        state.fcuRtMap = createDefaultFcuRtMap();
+        renderFcuPanel();
+        showToast("已恢復各 FCU 機型標準能力（400 CFM = 1.0 RT）");
+      });
+
+      document.getElementById("btn-fcu-clear").addEventListener("click", () => {
+        state.fcuCounts = createDefaultFcuCounts();
+        renderFcuPanel();
+        showToast("已清空所有 FCU 台數");
+      });
+
+      document.getElementById("btn-fcu-to-calc").addEventListener("click", () => {
+        const s = computeFcuSummary();
+        if (s.totalUnits === 0 || s.recIdx < 0) return;
+
+        // 切換計算器至冰水模式並帶入 FCU 總 RT 與管材
+        state.systemMode = "chw";
+        const chwRadio = document.querySelector('input[name="systemMode"][value="chw"]');
+        if (chwRadio) chwRadio.checked = true;
+
+        if (s.mat.id === "sus_sch10s") {
+          state.materialGroup = "sus_sch";
+          state.susSchedule = "10s";
+        } else if (s.mat.id === "sus_sch40s") {
+          state.materialGroup = "sus_sch";
+          state.susSchedule = "40s";
+        } else {
+          state.materialGroup = s.mat.id;
+        }
+        const matRadio = document.querySelector(`input[name="pipeMaterial"][value="${state.materialGroup}"]`);
+        if (matRadio) matRadio.checked = true;
+
+        state.anchorUnit = "rt";
+        state.rt = Number(s.designRt.toFixed(2));
+        state.selectedSizeIdx = s.recIdx;
+        state.autoSizeLock = true;
+        recalculateFlowsFromAnchor();
+        renderCalculator();
+        activateTab(0, false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showToast(`已帶入 FCU 合計 ${formatNum(s.designRt, 1)} RT（建議幹管 ${formatPipeLabel(s.mat.sizes[s.recIdx])}）`);
+      });
+
+      document.getElementById("btn-fcu-copy").addEventListener("click", async () => {
+        const s = computeFcuSummary();
+        if (s.totalUnits === 0 || s.recIdx < 0) return;
+        const recSize = s.mat.sizes[s.recIdx];
+        const recH = calcHydraulics(s.designLpm, recSize.id, s.mat.c);
+
+        const lines = [
+          "【呈安工程｜FCU 送風機冰水幹管估算】",
+          ...s.items
+            .filter((it) => it.qty > 0)
+            .map((it) => `・${it.m.label} × ${it.qty} 台（${formatNum(it.subRt, 1)} RT / ${formatNum(it.subGpm, 1)} GPM）`),
+          `・設備合計：共 ${s.totalUnits} 台（${s.totalCfm.toLocaleString("en-US")} CFM，${formatNum(s.rawRt, 1)} RT）`,
+          `・同時使用率：${Math.round(s.diversity * 100)}% → 設計水量 ${formatNum(s.designRt, 1)} RT (${formatNum(s.designGpm, 1)} GPM / ${formatNum(s.designLpm, 1)} LPM)`,
+          `・管材規格：${s.mat.name} (C=${s.mat.c})`,
+          `・建議幹管：${formatPipeLabel(recSize)}（內徑 ${recSize.id.toFixed(1)} mm｜流速 ${formatNum(recH.velMs, 2)} m/s｜壓損 ${formatNum(recH.hfMmAqPerM, 1)} mmAq/m）`
+        ];
+
+        try {
+          await navigator.clipboard.writeText(lines.join("\n"));
+          showToast("✓ 已複製 FCU 幹管估算明細（可直接貼上 LINE）");
+        } catch {
+          showToast("瀏覽器未授權剪貼簿，請手動複製");
+        }
+      });
+
       // 重設預設值
       document.getElementById("btn-reset-calc").addEventListener("click", () => {
-        state = { ...DEFAULT_STATE };
+        state = {
+          ...DEFAULT_STATE,
+          fcuCounts: { ...state.fcuCounts },
+          fcuRtMap: { ...state.fcuRtMap },
+          fcuMaterial: state.fcuMaterial,
+          fcuDiversity: state.fcuDiversity
+        };
         hydrateFormControls();
         recalculateFlowsFromAnchor();
         renderCalculator();
         renderRefTable();
-        showToast("已重設為預設值（冰水 50 RT、黑鐵管 Sch.40）");
+        showToast("已重設水力計算器為預設值（冰水 50 RT、黑鐵管 Sch.40）");
       });
 
       // 複製計算摘要（方便貼到 LINE 或工地紀錄）
@@ -2871,9 +3585,11 @@
       }
 
       loadState();
+      buildFcuRowsDom();
       hydrateFormControls();
       recalculateFlowsFromAnchor();
       renderCalculator();
+      renderFcuPanel();
       renderRefTable();
       refreshIcons();
       window.addEventListener("DOMContentLoaded", refreshIcons);
