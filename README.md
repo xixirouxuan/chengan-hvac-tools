@@ -12,7 +12,7 @@ chengan-hvac-tools/
 ├── style.css                                   # 現代工業極簡風 + 雙主題設計系統
 ├── app.js                                      # TOOLS_DATA 工具清單與互動邏輯
 ├── tools/
-│   └── 台灣風管鐵皮與保溫計算機_離線版.html       # 既有離線計算機（原封不動整合）
+│   └── 台灣風管鐵皮與保溫計算機_離線版.html       # 既有離線計算機（正式版，鐵皮損耗預設 20%）
 └── .agents/skills/modern-web-guidance/         # Chrome Modern Web Guidance 開發規範
 ```
 

@@ -59,7 +59,7 @@ const CATEGORIES = [
 
 const TOOLS_DATA = [
   // --------------------------------------------------------------------------
-  // 1. 【已上線 - 整合現有 APP】原封不動連結至 tools/ 內的既有離線計算機
+  // 1. 【已上線 - 整合現有 APP】連結至 tools/ 內的正式版離線計算機（鐵皮損耗預設 20%）
   // --------------------------------------------------------------------------
   {
     id: "taiwan-duct-calculator",
@@ -67,7 +67,7 @@ const TOOLS_DATA = [
     category: "calc",
     status: "online",
     actionType: "link",
-    url: "./台灣風管鐵皮與保溫計算機_離線版.html",
+    url: "./tools/台灣風管鐵皮與保溫計算機_離線版.html",
     openInNewTab: false,
     icon: "layers",
     description: "台製 3'×7' 鐵皮張數、20% 耗損與保溫材快速估算",
