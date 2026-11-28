@@ -12,7 +12,6 @@
  *                 "calc"     = 估算與料單計算
  *                 "site"     = 現場管理與點檢
  *                 "cad"      = AutoCAD 與標準規範
- *                 "external" = 常用外部系統入口
  * - status      : "online"（已上線，可直接使用） 或 "upcoming"（即將上線，點擊顯示提示）
  * - actionType  : 點擊後的行為模式：
  *                 "link"     = 開啟本機子網頁或外部網址（配合 url 欄位）
@@ -55,13 +54,6 @@ const CATEGORIES = [
     shortName: "CAD 規範",
     subtitle: "LISP 指令速查、圖塊規範、採購法表單",
     icon: "drafting-compass"
-  },
-  {
-    id: "external",
-    name: "常用外部系統入口",
-    shortName: "外部系統",
-    subtitle: "公司雲端硬碟、標案系統等自訂捷徑",
-    icon: "external-link"
   }
 ];
 
@@ -146,36 +138,6 @@ const TOOLS_DATA = [
     description: "手機現場快速填寫出工紀錄、TAB 風量平衡查核點與驗收缺失拍照追蹤清單，支援匯出文字回報。",
     tags: ["施工日誌", "驗收缺失", "TAB 點檢"],
     keywords: "工地 施工日誌 驗收 缺失 點檢 TAB 測試 安全查核"
-  },
-
-  // --------------------------------------------------------------------------
-  // 4. 【常用外部系統入口】未來可直接替換為公司專屬網址
-  // --------------------------------------------------------------------------
-  {
-    id: "company-google-drive",
-    title: "公司雲端硬碟（Google Drive）",
-    category: "external",
-    status: "online",
-    actionType: "link",
-    url: "https://drive.google.com/",
-    openInNewTab: true,
-    icon: "hard-drive",
-    description: "快速開啟公司共用圖說、報價單、廠商型錄與專案歸檔資料夾（可於 app.js 修改為指定資料夾連結）。",
-    tags: ["雲端圖說", "專案檔案", "外部捷徑"],
-    keywords: "雲端硬碟 Google Drive 檔案 圖說 資料夾"
-  },
-  {
-    id: "gov-procurement-portal",
-    title: "政府電子採購網（標案查詢）",
-    category: "external",
-    status: "online",
-    actionType: "link",
-    url: "https://web.pcc.gov.tw/",
-    openInNewTab: true,
-    icon: "landmark",
-    description: "直達行政院公共工程委員會政府電子採購網，快速查詢最新空調機電招標公告與決標資訊。",
-    tags: ["標案系統", "招標公告", "外部捷徑"],
-    keywords: "標案 採購網 政府電子採購網 PCC 招標 公共工程"
   }
 ];
 
