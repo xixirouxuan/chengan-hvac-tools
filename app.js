@@ -71,7 +71,7 @@ const TOOLS_DATA = [
   // --------------------------------------------------------------------------
   {
     id: "taiwan-duct-calculator",
-    title: "台灣風管鐵皮與保溫計算機",
+    url: "./台灣風管鐵皮與保溫計算機_離線版.html",
     category: "calc",
     status: "online",
     actionType: "link",
