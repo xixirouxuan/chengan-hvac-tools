@@ -1,0 +1,485 @@
+/* ==========================================================================
+   呈安工程｜空調機電數位工具箱 Design System
+   風格：現代工業極簡風（Modern Industrial Minimalism）＋ 微玻璃擬態（Glassmorphism）
+   規範：遵循 Google Chrome Modern Web Guidance（dark-mode / dark-mode-toggle /
+         card / dialog / light-dismiss-a-dialog / prevent-page-scroll-under-modal-dialog）
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+:root {
+  /* ------------------------------------------------------------------------
+     雙主題原始色票（Light = 工地強光高對比模式 / Dark = 辦公室護眼深色模式）
+     ------------------------------------------------------------------------ */
+  --bg-light: #edf1f6;
+  --bg-dark: #0f172a;
+
+  --surface-light: #ffffff;
+  --surface-dark: #1e293b;
+
+  --surface-glass-light: rgba(255, 255, 255, 0.88);
+  --surface-glass-dark: rgba(30, 41, 59, 0.78);
+
+  --surface-subtle-light: #f8fafc;
+  --surface-subtle-dark: #162033;
+
+  --border-light: #cbd5e1;
+  --border-dark: rgba(148, 163, 184, 0.2);
+
+  --border-strong-light: #94a3b8;
+  --border-strong-dark: rgba(56, 189, 248, 0.45);
+
+  --ink-light: #0f172a;
+  --ink-dark: #f1f5f9;
+
+  --ink-secondary-light: #334155;
+  --ink-secondary-dark: #cbd5e1;
+
+  --ink-muted-light: #475569;
+  --ink-muted-dark: #94a3b8;
+
+  /* 工程冷氣藍（主強調色） */
+  --accent-light: #0284c7;
+  --accent-dark: #38bdf8;
+
+  --accent-ink-light: #ffffff;
+  --accent-ink-dark: #082032;
+
+  --accent-soft-light: rgba(2, 132, 199, 0.12);
+  --accent-soft-dark: rgba(56, 189, 248, 0.14);
+
+  /* 安全橘（輔助警示色） */
+  --warn-light: #d97706;
+  --warn-dark: #f59e0b;
+
+  --warn-soft-light: rgba(217, 119, 6, 0.13);
+  --warn-soft-dark: rgba(245, 158, 11, 0.16);
+
+  /* 狀態綠與超標紅 */
+  --ok-light: #15803d;
+  --ok-dark: #22c55e;
+
+  --ok-soft-light: rgba(21, 128, 61, 0.12);
+  --ok-soft-dark: rgba(34, 197, 94, 0.16);
+
+  --danger-light: #dc2626;
+  --danger-dark: #f87171;
+
+  --danger-soft-light: rgba(220, 38, 38, 0.12);
+  --danger-soft-dark: rgba(248, 113, 113, 0.16);
+
+  --shadow-card-light: 0 2px 6px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-card-dark: 0 6px 20px rgba(2, 6, 23, 0.38), 0 1px 2px rgba(2, 6, 23, 0.5);
+
+  --shadow-hover-light: 0 10px 24px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(2, 132, 199, 0.12);
+  --shadow-hover-dark: 0 14px 32px rgba(2, 6, 23, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.22);
+
+  /* 舊瀏覽器退回值（不支援 light-dark() 時使用） */
+  --bg: var(--bg-light);
+  --surface: var(--surface-light);
+  --surface-glass: var(--surface-glass-light);
+  --surface-subtle: var(--surface-subtle-light);
+  --border: var(--border-light);
+  --border-strong: var(--border-strong-light);
+  --ink: var(--ink-light);
+  --ink-secondary: var(--ink-secondary-light);
+  --ink-muted: var(--ink-muted-light);
+  --accent: var(--accent-light);
+  --accent-ink: var(--accent-ink-light);
+  --accent-soft: var(--accent-soft-light);
+  --warn: var(--warn-light);
+  --warn-soft: var(--warn-soft-light);
+  --ok: var(--ok-light);
+  --ok-soft: var(--ok-soft-light);
+  --danger: var(--danger-light);
+  --danger-soft: var(--danger-soft-light);
+  --shadow-card: var(--shadow-card-light);
+  --shadow-hover: var(--shadow-hover-light);
+
+  @media (prefers-color-scheme: dark) {
+    --bg: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --surface-glass: var(--surface-glass-dark);
+    --surface-subtle: var(--surface-subtle-dark);
+    --border: var(--border-dark);
+    --border-strong: var(--border-strong-dark);
+    --ink: var(--ink-dark);
+    --ink-secondary: var(--ink-secondary-dark);
+    --ink-muted: var(--ink-muted-dark);
+    --accent: var(--accent-dark);
+    --accent-ink: var(--accent-ink-dark);
+    --accent-soft: var(--accent-soft-dark);
+    --warn: var(--warn-dark);
+    --warn-soft: var(--warn-soft-dark);
+    --ok: var(--ok-dark);
+    --ok-soft: var(--ok-soft-dark);
+    --danger: var(--danger-dark);
+    --danger-soft: var(--danger-soft-dark);
+    --shadow-card: var(--shadow-card-dark);
+    --shadow-hover: var(--shadow-hover-dark);
+  }
+
+  /* 現代瀏覽器 light-dark() 動態色票 */
+  @supports (color: light-dark(white, black)) {
+    --bg: light-dark(var(--bg-light), var(--bg-dark));
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --surface-glass: light-dark(var(--surface-glass-light), var(--surface-glass-dark));
+    --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+    --border: light-dark(var(--border-light), var(--border-dark));
+    --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+    --ink: light-dark(var(--ink-light), var(--ink-dark));
+    --ink-secondary: light-dark(var(--ink-secondary-light), var(--ink-secondary-dark));
+    --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+    --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+    --warn: light-dark(var(--warn-light), var(--warn-dark));
+    --warn-soft: light-dark(var(--warn-soft-light), var(--warn-soft-dark));
+    --ok: light-dark(var(--ok-light), var(--ok-dark));
+    --ok-soft: light-dark(var(--ok-soft-light), var(--ok-soft-dark));
+    --danger: light-dark(var(--danger-light), var(--danger-dark));
+    --danger-soft: light-dark(var(--danger-soft-light), var(--danger-soft-dark));
+  }
+
+  /* 讓 :root color-scheme 與 <meta name="color-scheme"> 保持同步 */
+  color-scheme: light dark;
+  accent-color: var(--accent);
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+    --shadow-card: var(--shadow-card-dark);
+    --shadow-hover: var(--shadow-hover-dark);
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+    --shadow-card: var(--shadow-card-light);
+    --shadow-hover: var(--shadow-hover-light);
+  }
+
+  --font-sans: "Noto Sans TC", "Microsoft JhengHei UI", "PingFang TC", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* 不支援 light-dark() 的瀏覽器在手動切換主題時的相容退回 */
+@supports not (color: light-dark(white, black)) {
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    --bg: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --surface-glass: var(--surface-glass-dark);
+    --surface-subtle: var(--surface-subtle-dark);
+    --border: var(--border-dark);
+    --border-strong: var(--border-strong-dark);
+    --ink: var(--ink-dark);
+    --ink-secondary: var(--ink-secondary-dark);
+    --ink-muted: var(--ink-muted-dark);
+    --accent: var(--accent-dark);
+    --accent-ink: var(--accent-ink-dark);
+    --accent-soft: var(--accent-soft-dark);
+    --warn: var(--warn-dark);
+    --warn-soft: var(--warn-soft-dark);
+    --ok: var(--ok-dark);
+    --ok-soft: var(--ok-soft-dark);
+    --danger: var(--danger-dark);
+    --danger-soft: var(--danger-soft-dark);
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="light"]) {
+    --bg: var(--bg-light);
+    --surface: var(--surface-light);
+    --surface-glass: var(--surface-glass-light);
+    --surface-subtle: var(--surface-subtle-light);
+    --border: var(--border-light);
+    --border-strong: var(--border-strong-light);
+    --ink: var(--ink-light);
+    --ink-secondary: var(--ink-secondary-light);
+    --ink-muted: var(--ink-muted-light);
+    --accent: var(--accent-light);
+    --accent-ink: var(--accent-ink-light);
+    --accent-soft: var(--accent-soft-light);
+    --warn: var(--warn-light);
+    --warn-soft: var(--warn-soft-light);
+    --ok: var(--ok-light);
+    --ok-soft: var(--ok-soft-light);
+    --danger: var(--danger-light);
+    --danger-soft: var(--danger-soft-light);
+  }
+}
+
+html {
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  min-height: 100dvh;
+  background-image: radial-gradient(circle at 12% -10%, var(--accent-soft), transparent 42%);
+  background-attachment: fixed;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   微玻璃擬態表面與頂部狀態列
+   ========================================================================== */
+
+.glass-bar {
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.surface-panel {
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+}
+
+/* 主題切換鈕：依 dark-mode-toggle 規範以純 CSS 控制雙狀態顯示 */
+.theme-option-light {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-option-dark {
+    display: none;
+  }
+
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-option-light {
+    display: inline-flex;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-dark {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-light {
+  display: inline-flex;
+}
+
+/* ==========================================================================
+   左側導覽列 & 分類按鈕
+   ========================================================================== */
+
+.nav-item {
+  border: 1px solid transparent;
+  color: var(--ink-secondary);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.nav-item:hover {
+  background-color: var(--accent-soft);
+  color: var(--ink);
+}
+
+.nav-item[aria-pressed="true"] {
+  background-color: var(--accent-soft);
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.nav-item[aria-pressed="true"] .nav-icon {
+  color: var(--accent);
+}
+
+.nav-item[aria-pressed="true"] .nav-count {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* 手機版橫向分類列隱藏原生捲軸 */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   工具卡片（Modern Web Guidance `card`：container-type + stretched-link）
+   ========================================================================== */
+
+.tool-card {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 0.75rem;
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.tool-card a.card-link,
+.tool-card button.card-link {
+  color: inherit;
+  text-decoration: none;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tool-card a.card-link::after,
+.tool-card button.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.tool-card a.card-link:focus-visible,
+.tool-card button.card-link:focus-visible {
+  outline: none;
+}
+
+.tool-card:has(.card-link:hover) {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-hover);
+}
+
+.tool-card:has(.card-link:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tool-card:has(.card-link) .card-action-btn {
+  position: relative;
+  z-index: 1;
+}
+
+.tool-card-upcoming {
+  border-style: dashed;
+}
+
+.tool-card:has(.card-link:hover) .cta-arrow {
+  transform: translateX(3px);
+}
+
+.cta-arrow {
+  transition: transform 150ms ease;
+}
+
+@container (min-width: 24rem) {
+  .tool-card {
+    padding: 1.35rem;
+  }
+}
+
+/* ==========================================================================
+   原生 <dialog> 抽屜與彈窗（Modern Web Guidance: dialog + scroll lock）
+   ========================================================================== */
+
+/* 絕不對閉合狀態的 dialog 設 display，僅針對 dialog[open] 排版 */
+dialog:modal {
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(2, 6, 23, 0.62);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* 右側滑出抽屜（桌機右側對齊、手機全寬底部抽屜） */
+dialog.drawer-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 0 auto;
+  width: min(100vw, 31rem);
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  border-radius: 0;
+  border-right: 0;
+  border-top: 0;
+  border-bottom: 0;
+  box-shadow: -12px 0 36px rgba(2, 6, 23, 0.45);
+}
+
+@media (max-width: 639px) {
+  dialog.drawer-dialog[open] {
+    margin: auto 0 0 0;
+    width: 100vw;
+    height: min(92dvh, 46rem);
+    border-left: 0;
+    border-top: 1px solid var(--border-strong);
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+}
+
+/* 置中提示彈窗（即將上線） */
+dialog.modal-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+  width: min(calc(100vw - 2rem), 26rem);
+  border-radius: 1rem;
+  box-shadow: 0 24px 48px rgba(2, 6, 23, 0.5);
+}
+
+/* 風速狀態儀表條 */
+.velocity-meter-track {
+  position: relative;
+  height: 0.75rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--accent) 22%,
+    var(--ok) 22%,
+    var(--ok) 58%,
+    var(--warn) 58%,
+    var(--warn) 78%,
+    var(--danger) 78%,
+    var(--danger) 100%
+  );
+}
+
+.velocity-meter-marker {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 1.25rem;
+  border-radius: 999px;
+  background-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--surface);
+  transform: translateX(-50%);
+  transition: left 180ms ease;
+}
+
+/* 減弱動態偏好尊重 */
+@media (prefers-reduced-motion: reduce) {
+  .tool-card,
+  .cta-arrow,
+  .nav-item,
+  .velocity-meter-marker {
+    transition: none;
+  }
+}

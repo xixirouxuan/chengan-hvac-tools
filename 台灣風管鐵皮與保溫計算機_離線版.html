@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣風管鐵皮 &amp; 保溫材料計算機</title>
+  <style>
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.col-span-full{grid-column:1/-1}.m-0{margin:0}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.ml-1{margin-left:.25rem}.ml-1\.5{margin-left:.375rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-36{height:9rem}.h-4{height:1rem}.w-24{width:6rem}.w-4{width:1rem}.w-full{width:100%}.max-w-6xl{max-width:72rem}.flex-1{flex:1 1 0%}.border-collapse{border-collapse:collapse}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.resize-y{resize:vertical}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-3\.5{gap:.875rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-0\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.125rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.125rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.875rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.875rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-\[var\(--border\)\]>:not([hidden])~:not([hidden]){border-color:var(--border)}.overflow-x-auto{overflow-x:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-\[var\(--border\)\]{border-color:var(--border)}.border-\[var\(--primary\)\]{border-color:var(--primary)}.border-\[var\(--warning\)\]{border-color:var(--warning)}.bg-\[var\(--background\)\]{background-color:var(--background)}.bg-\[var\(--card\)\]{background-color:var(--card)}.bg-\[var\(--foreground\)\]{background-color:var(--foreground)}.bg-\[var\(--primary\)\]{background-color:var(--primary)}.bg-\[var\(--secondary\)\]{background-color:var(--secondary)}.p-0{padding:0}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-2{padding-bottom:.5rem}.pb-4{padding-bottom:1rem}.pr-3{padding-right:.75rem}.pt-0\.5{padding-top:.125rem}.pt-1{padding-top:.25rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-.025em}.text-\[var\(--background\)\]{color:var(--background)}.text-\[var\(--error\)\]{color:var(--error)}.text-\[var\(--foreground\)\]{color:var(--foreground)}.text-\[var\(--link\)\]{color:var(--link)}.text-\[var\(--muted-foreground\)\]{color:var(--muted-foreground)}.text-\[var\(--primary\)\]{color:var(--primary)}.text-\[var\(--primary-foreground\)\]{color:var(--primary-foreground)}.text-\[var\(--secondary-foreground\)\]{color:var(--secondary-foreground)}.text-\[var\(--warning\)\]{color:var(--warning)}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.accent-\[var\(--primary\)\]{accent-color:var(--primary)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}:root{--background:#f4f6f9;--content:#fff;--card:#fff;--sidebar:#eef2f6;--border:#d8e0ea;--card-border:#d8e0ea;--foreground:#0f172a;--muted-foreground:#475569;--placeholder:#94a3b8;--code-foreground:#0f172a;--primary:#1d4ed8;--primary-foreground:#fff;--secondary:#e2e8f0;--secondary-foreground:#1e293b;--accent:#dbeafe;--link:#1d4ed8;--success:#15803d;--warning:#d97706;--error:#dc2626}html[data-theme=dark]{--background:#0f172a;--content:#1e293b;--card:#162032;--sidebar:#111827;--border:#2a3950;--card-border:#2a3950;--foreground:#f1f5f9;--muted-foreground:#94a3b8;--placeholder:#64748b;--code-foreground:#e2e8f0;--primary:#38bdf8;--primary-foreground:#0b1220;--secondary:#223149;--secondary-foreground:#e2e8f0;--accent:#1e3a5f;--link:#60a5fa;--success:#4ade80;--warning:#fbbf24;--error:#f87171}body,html{font-family:Microsoft JhengHei UI,Microsoft JhengHei,Segoe UI,system-ui,-apple-system,sans-serif;font-size:14px}.placeholder\:text-\[var\(--placeholder\)\]::-moz-placeholder{color:var(--placeholder)}.placeholder\:text-\[var\(--placeholder\)\]::placeholder{color:var(--placeholder)}.hover\:bg-\[var\(--background\)\]:hover{background-color:var(--background)}.hover\:bg-\[var\(--secondary\)\]:hover{background-color:var(--secondary)}.hover\:text-\[var\(--foreground\)\]:hover{color:var(--foreground)}.hover\:underline:hover{text-decoration-line:underline}.hover\:opacity-90:hover{opacity:.9}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-\[var\(--primary\)\]:focus{--tw-ring-color:var(--primary)}@media (min-width:640px){.sm\:inline{display:inline}.sm\:flex-none{flex:none}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:justify-between{justify-content:space-between}.sm\:p-5{padding:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}@media (min-width:768px){.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1024px){.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+  <style>
+    * { box-sizing: border-box; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.65;
+    }
+    .seg-btn {
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .seg-btn[data-active="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .quick-pct-btn {
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+    .quick-pct-btn[data-active="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .gauge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 50;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight text-[var(--foreground)]">台灣風管鐵皮 &amp; 保溫材料計算機</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          依台灣空調工程（SMACNA / CNS）長邊番號規範，自動計算鐵皮番號張數與保溫耗材才數（含獨立損耗設定）
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-toggle-theme" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer transition-colors">
+          深色模式
+        </button>
+        <button id="btn-toggle-ref" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer transition-colors">
+          番號與公式對照表
+        </button>
+        <button id="btn-load-sample" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer transition-colors">
+          載入範例工程
+        </button>
+      </div>
+    </header>
+
+    <!-- Collapsible Reference Panel -->
+    <section id="ref-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-[var(--foreground)]">台灣矩形風管番號對照與計算基準</h2>
+        <button id="btn-close-ref" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">收合</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
+                <th class="py-1.5 pr-3 font-medium">鐵皮番號</th>
+                <th class="py-1.5 pr-3 font-medium">標稱厚度</th>
+                <th class="py-1.5 pr-3 font-medium">風管長邊 (cm)</th>
+                <th class="py-1.5 pr-3 font-medium">風管長邊 (英吋)</th>
+                <th class="py-1.5 font-medium text-right">參考面重</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)] tabular-nums">
+              <tr><td class="py-1.5 pr-3 font-semibold">#26</td><td class="py-1.5 pr-3">0.5 mm</td><td class="py-1.5 pr-3">≤ 30 cm</td><td class="py-1.5 pr-3">≤ 12"</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">4.13 kg/m²</td></tr>
+              <tr><td class="py-1.5 pr-3 font-semibold">#24</td><td class="py-1.5 pr-3">0.6 mm</td><td class="py-1.5 pr-3">31 ~ 75 cm</td><td class="py-1.5 pr-3">13" ~ 30"</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">4.91 kg/m²</td></tr>
+              <tr><td class="py-1.5 pr-3 font-semibold">#22</td><td class="py-1.5 pr-3">0.8 mm</td><td class="py-1.5 pr-3">76 ~ 150 cm</td><td class="py-1.5 pr-3">31" ~ 60"</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">6.48 kg/m²</td></tr>
+              <tr><td class="py-1.5 pr-3 font-semibold">#20</td><td class="py-1.5 pr-3">1.0 mm</td><td class="py-1.5 pr-3">151 ~ 225 cm</td><td class="py-1.5 pr-3">61" ~ 90"</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">8.08 kg/m²</td></tr>
+              <tr><td class="py-1.5 pr-3 font-semibold">#18</td><td class="py-1.5 pr-3">1.2 mm</td><td class="py-1.5 pr-3">&gt; 225 cm</td><td class="py-1.5 pr-3">&gt; 90"</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">9.65 kg/m²</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] space-y-2 leading-relaxed">
+          <p class="font-semibold text-[var(--foreground)]">計算公式說明</p>
+          <p><strong class="text-[var(--foreground)]">1. 風管淨展開面積：</strong>2 × (寬 + 高) × 長 × 數量（換算為 m²）</p>
+          <p><strong class="text-[var(--foreground)]">2. 最終鐵皮張數：</strong>(淨展開面積 ÷ 單張板材面積) × (1 + 鐵皮損耗%)<br />
+            ・3×7尺（台灣風管最常用）= 21才 (1.951 m²)｜4×8尺 = 32才 (2.973 m²)｜3×6尺 = 18才 (1.672 m²)</p>
+          <p><strong class="text-[var(--foreground)]">3. 最終保溫才數：</strong>2 × (寬 + 高 + 4 × 保溫厚度) × 長 × 數量 × 才數係數 × (1 + 保溫損耗%)<br />
+            ・預設英制才：1 才 = 1 ft² = 0.0929 m²（1 m² = 10.764 才），亦可切換台尺才 (10.892) 或簡算才 (11.111)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Global Engineering Spec Bar -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <!-- Unit -->
+        <div>
+          <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">輸入尺寸單位（寬×高 / 長）</label>
+          <div id="unit-group" class="grid grid-cols-3 gap-1">
+            <button type="button" data-unit="cm" data-active="true" class="seg-btn px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">cm / m</button>
+            <button type="button" data-unit="mm" data-active="false" class="seg-btn px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">mm / m</button>
+            <button type="button" data-unit="in" data-active="false" class="seg-btn px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">英吋 / m</button>
+          </div>
+        </div>
+
+        <!-- Sheet Spec -->
+        <div>
+          <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">台灣鍍鋅白鐵皮規格</label>
+          <div id="sheet-group" class="grid grid-cols-3 gap-1">
+            <button type="button" data-sheet="3x7" data-active="true" class="seg-btn px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">3×7尺(21才)</button>
+            <button type="button" data-sheet="4x8" data-active="false" class="seg-btn px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">4×8尺(32才)</button>
+            <button type="button" data-sheet="3x6" data-active="false" class="seg-btn px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">3×6尺(18才)</button>
+          </div>
+        </div>
+
+        <!-- Insulation Wrap Mode -->
+        <div>
+          <label for="sel-insul-thick" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">保溫包覆計法</label>
+          <select id="sel-insul-thick"
+            class="w-full px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+            <option value="0">依風管外表面積（標準估價）</option>
+            <option value="0.025">含 1" (25mm) 保溫厚外擴</option>
+            <option value="0.050">含 2" (50mm) 保溫厚外擴</option>
+          </select>
+        </div>
+
+        <!-- Cai Conversion Basis -->
+        <div>
+          <label for="sel-cai-basis" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">才數換算基準</label>
+          <select id="sel-cai-basis"
+            class="w-full px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+            <option value="imperial">英制才 1 ft² (10.764 才/m²)</option>
+            <option value="taiwan">台尺才 30.3cm² (10.892 才/m²)</option>
+            <option value="simple">簡算才 30cm² (11.111 才/m²)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Calculator Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left: Input Form & Independent Waste Controls (7 cols) -->
+      <section class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">風管尺寸與損耗設定</h2>
+          <span id="auto-gauge-hint" class="gauge-pill">自動判定：#24 (0.6mm)</span>
+        </div>
+
+        <!-- W, H, L, Qty -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="in-w" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">
+              風管寬度 W (<span class="unit-wh-label">cm</span>)
+            </label>
+            <input id="in-w" type="number" min="0" step="any" value="60"
+              class="w-full px-3 py-2 rounded-lg text-sm font-mono tabular-nums border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+          <div>
+            <label for="in-h" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">
+              風管高度 H (<span class="unit-wh-label">cm</span>)
+            </label>
+            <input id="in-h" type="number" min="0" step="any" value="40"
+              class="w-full px-3 py-2 rounded-lg text-sm font-mono tabular-nums border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+          <div>
+            <label for="in-l" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">
+              風管長度 L (m)
+            </label>
+            <input id="in-l" type="number" min="0" step="any" value="10"
+              class="w-full px-3 py-2 rounded-lg text-sm font-mono tabular-nums border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+          <div>
+            <label for="in-qty" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">
+              數量 (組/段)
+            </label>
+            <input id="in-qty" type="number" min="1" step="1" value="1"
+              class="w-full px-3 py-2 rounded-lg text-sm font-mono tabular-nums border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+        </div>
+
+        <!-- Gauge Override, Insulation Toggle & Label -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <div>
+            <label for="sel-gauge" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">番號指定</label>
+            <select id="sel-gauge"
+              class="w-full px-2.5 py-2 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+              <option value="auto">自動依長邊判定（推薦）</option>
+              <option value="26">#26（0.5mm）</option>
+              <option value="24">#24（0.6mm）</option>
+              <option value="22">#22（0.8mm）</option>
+              <option value="20">#20（1.0mm）</option>
+              <option value="18">#18（1.2mm）</option>
+            </select>
+          </div>
+          <div>
+            <label for="in-note" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">段別名稱 / 備註（選填）</label>
+            <input id="in-note" type="text" placeholder="例：1F 主送風管"
+              class="w-full px-3 py-2 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+          <div class="flex flex-col justify-end">
+            <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer select-none">
+              <span class="text-xs font-medium text-[var(--foreground)]">此段需施作保溫</span>
+              <input id="chk-insulated" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Independent Waste % Controls -->
+        <div class="border-t border-[var(--border)] pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Sheet Metal Waste % -->
+          <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="in-sheet-waste" class="text-xs font-semibold text-[var(--foreground)]">風管鐵皮損耗率</label>
+              <span class="text-xs text-[var(--muted-foreground)]">獨立計算鐵皮張數</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="in-sheet-waste" type="number" min="0" max="100" step="0.5" value="15"
+                class="w-24 px-2.5 py-1.5 rounded-lg text-sm font-mono font-semibold tabular-nums border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              <span class="text-sm font-semibold text-[var(--muted-foreground)]">%</span>
+              <div id="sheet-waste-presets" class="flex flex-wrap gap-1 ml-auto">
+                <button type="button" data-val="0" class="quick-pct-btn px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">0%</button>
+                <button type="button" data-val="10" class="quick-pct-btn px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">10%</button>
+                <button type="button" data-val="15" data-active="true" class="quick-pct-btn px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">15%</button>
+                <button type="button" data-val="20" class="quick-pct-btn px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">20%</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Insulation Waste % -->
+          <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="in-insul-waste" class="text-xs font-semibold text-[var(--foreground)]">保溫耗材損耗率</label>
+              <span class="text-xs text-[var(--muted-foreground)]">獨立計算保溫才數</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="in-insul-waste" type="number" min="0" max="100" step="0.5" value="10"
+                class="w-24 px-2.5 py-1.5 rounded-lg text-sm font-mono font-semibold tabular-nums border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              <span class="text-sm font-semibold text-[var(--muted-foreground)]">%</span>
+              <div id="insul-waste-presets" class="flex flex-wrap gap-1 ml-auto">
+                <button type="button" data-val="0" class="quick-pct-btn px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">0%</button>
+                <button type="button" data-val="5" class="quick-pct-btn px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">5%</button>
+                <button type="button" data-val="10" data-active="true" class="quick-pct-btn px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">10%</button>
+                <button type="button" data-val="15" class="quick-pct-btn px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">15%</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <button id="btn-add-item" type="button"
+            class="flex-1 sm:flex-none px-5 py-2.5 rounded-lg text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer transition-opacity">
+            ＋ 加入估料清單
+          </button>
+          <button id="btn-cancel-edit" type="button"
+            class="hidden px-4 py-2.5 rounded-lg text-xs font-medium border border-[var(--warning)] bg-[var(--background)] text-[var(--warning)] hover:bg-[var(--secondary)] cursor-pointer transition-colors">
+            取消編輯
+          </button>
+          <button id="btn-reset-input" type="button"
+            class="px-4 py-2.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer transition-colors">
+            重設尺寸
+          </button>
+          <span id="form-action-hint" class="text-xs text-[var(--muted-foreground)] ml-auto hidden sm:inline">提示：按 Enter 可快速加入清單</span>
+        </div>
+      </section>
+
+      <!-- Right: Instant Calculation Output & Cross-Section Blueprint (5 cols) -->
+      <section class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">單段即時試算結果</h2>
+          <span id="live-sheet-spec-tag" class="text-xs text-[var(--muted-foreground)]">3×7尺 (21才/張)</span>
+        </div>
+
+        <!-- Two Primary KPI Outputs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Sheet Result -->
+          <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">最終鐵皮張數</span>
+              <span id="res-gauge-badge" class="gauge-pill">#24 · 0.6mm</span>
+            </div>
+            <div class="flex items-baseline gap-1.5 pt-0.5">
+              <span id="res-final-sheets" class="text-2xl font-bold font-mono tabular-nums text-[var(--foreground)]">11.79</span>
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">張</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] space-y-0.5 pt-1 border-t border-[var(--border)] tabular-nums">
+              <div class="flex justify-between">
+                <span>未含損耗</span>
+                <span id="res-net-sheets" class="font-mono text-[var(--foreground)]">10.25 張</span>
+              </div>
+              <div class="flex justify-between">
+                <span>含損耗 (<span id="res-sheet-waste-lbl">15</span>%)</span>
+                <span id="res-order-sheets" class="font-mono font-semibold text-[var(--primary)]">建議叫料 12 張</span>
+              </div>
+              <div class="flex justify-between">
+                <span>預估鐵皮重量</span>
+                <span id="res-weight" class="font-mono text-[var(--foreground)]">112.9 kg</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Insulation Result -->
+          <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">最終保溫耗材</span>
+              <span id="res-insul-status" class="text-xs font-medium text-[var(--muted-foreground)]">單位：才</span>
+            </div>
+            <div class="flex items-baseline gap-1.5 pt-0.5">
+              <span id="res-final-cai" class="text-2xl font-bold font-mono tabular-nums text-[var(--foreground)]">236.8</span>
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">才</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] space-y-0.5 pt-1 border-t border-[var(--border)] tabular-nums">
+              <div class="flex justify-between">
+                <span>淨保溫面積</span>
+                <span id="res-net-cai" class="font-mono text-[var(--foreground)]">215.3 才</span>
+              </div>
+              <div class="flex justify-between">
+                <span>含損耗 (<span id="res-insul-waste-lbl">10</span>%)</span>
+                <span id="res-insul-ceil" class="font-mono font-semibold text-[var(--primary)]">計 237 才</span>
+              </div>
+              <div class="flex justify-between">
+                <span>展開面積</span>
+                <span id="res-area-m2" class="font-mono text-[var(--foreground)]">20.00 m²</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Duct Cross-Section SVG -->
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1.5">
+            <span>風管斷面示意（長邊決定番號）</span>
+            <span id="svg-dim-summary" class="font-mono tabular-nums text-[var(--foreground)]">60 × 40 cm · 長 10 m</span>
+          </div>
+          <svg id="duct-svg" viewBox="0 0 360 148" class="w-full h-36 block" aria-label="風管斷面示意圖"></svg>
+        </div>
+      </section>
+    </div>
+
+    <!-- Aggregated Project BOM Summary -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">工程材料總計（依番號自動彙總）</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            清單中所有風管依番號加總鐵皮張數，並同步彙總全案保溫總才數；調整上方損耗%時會即時重算
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-toggle-import" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer transition-opacity">
+            匯入修改 (CSV / Excel)
+          </button>
+          <button id="btn-copy-summary" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer transition-colors">
+            複製叫料摘要
+          </button>
+          <button id="btn-export-csv" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer transition-colors">
+            匯出 CSV (Excel)
+          </button>
+          <button id="btn-export-json" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer transition-colors">
+            匯出專案檔 (.json)
+          </button>
+          <button id="btn-clear-list" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--error)] hover:bg-[var(--secondary)] cursor-pointer transition-colors">
+            清空清單
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Import Panel -->
+      <div id="import-panel" class="hidden rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+          <div>
+            <h3 class="text-xs font-semibold text-[var(--foreground)]">匯入估料單進行修改（支援先前匯出的 CSV、JSON 專案檔，或直接從 Excel 複製貼上）</h3>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">自動相容 UTF-8 與台灣 Excel 另存的 Big5 編碼 CSV，匯入後可直接在清單中按「編輯」修改任一段尺寸</p>
+          </div>
+          <button id="btn-close-import" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">收合</button>
+        </div>
+
+        <!-- Import Options -->
+        <div class="flex flex-wrap items-center gap-4 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-[var(--muted-foreground)] font-medium">匯入方式：</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="import-mode" value="replace" checked class="accent-[var(--primary)] cursor-pointer" />
+              <span>覆蓋目前清單</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" name="import-mode" value="append" class="accent-[var(--primary)] cursor-pointer" />
+              <span>附加至目前清單</span>
+            </label>
+          </div>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="chk-import-settings" type="checkbox" checked class="accent-[var(--primary)] cursor-pointer" />
+            <span class="text-[var(--muted-foreground)]">若檔案含板材規格與損耗%，同步還原設定</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Method 1: File Upload / Drag & Drop -->
+          <div id="import-dropzone"
+            class="rounded-xl border border-dashed border-[var(--border)] bg-[var(--card)] p-4 flex flex-col items-center justify-center text-center gap-2.5 transition-colors">
+            <div class="text-xs font-semibold text-[var(--foreground)]">方式一：選擇或拖曳檔案（.csv / .json）</div>
+            <p class="text-xs text-[var(--muted-foreground)]">把之前匯出的估料單 CSV 或 JSON 檔拖曳到這裡，或點擊選擇檔案</p>
+            <input id="in-import-file" type="file" accept=".csv,.json,.txt,text/csv,application/json" class="hidden" />
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <button id="btn-pick-file" type="button"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+                選擇 CSV / JSON 檔案
+              </button>
+              <button id="btn-download-template" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer">
+                下載空白 Excel 範本
+              </button>
+            </div>
+          </div>
+
+          <!-- Method 2: Paste from Excel / CSV Text -->
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-[var(--foreground)]">方式二：直接從 Excel 複製貼上</span>
+              <span class="text-xs text-[var(--muted-foreground)]">格式：寬, 高, 長（或含標題列）</span>
+            </div>
+            <textarea id="in-paste-text" rows="4"
+              placeholder="可直接從 Excel 選取欄位複製貼上，例：&#10;主送風管&#9;80&#9;40&#9;15&#10;支管&#9;40&#9;25&#9;12"
+              class="w-full px-2.5 py-2 rounded-lg text-xs font-mono border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] resize-y"></textarea>
+            <div class="flex items-center justify-end gap-2">
+              <button id="btn-clear-paste" type="button"
+                class="px-2.5 py-1 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">清除</button>
+              <button id="btn-import-paste" type="button"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+                解析並匯入貼上資料
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Cards by Gauge + Total Insulation -->
+      <div id="bom-summary-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Duct Schedule Table -->
+      <div class="overflow-x-auto border border-[var(--border)] rounded-xl">
+        <table class="w-full text-xs border-collapse">
+          <thead>
+            <tr class="bg-[var(--background)] border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
+              <th class="py-2.5 px-3 font-medium">#</th>
+              <th class="py-2.5 px-3 font-medium">備註 / 段別</th>
+              <th class="py-2.5 px-3 font-medium">風管尺寸 (W×H×L)</th>
+              <th class="py-2.5 px-3 font-medium text-right">數量</th>
+              <th class="py-2.5 px-3 font-medium">番號</th>
+              <th class="py-2.5 px-3 font-medium text-right">鐵皮淨張數</th>
+              <th class="py-2.5 px-3 font-medium text-right">最終鐵皮張數</th>
+              <th class="py-2.5 px-3 font-medium text-right">保溫淨才數</th>
+              <th class="py-2.5 px-3 font-medium text-right">最終保溫才數</th>
+              <th class="py-2.5 px-3 font-medium text-center">操作</th>
+            </tr>
+          </thead>
+          <tbody id="bom-tbody" class="divide-y divide-[var(--border)] tabular-nums">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--foreground)] text-[var(--background)] shadow-lg"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'tw_hvac_duct_calc_v2';
+      const LEGACY_STORAGE_KEY = 'tw_hvac_duct_calc_v1';
+
+      // Taiwan HVAC galvanized sheet gauges (SMACNA / CNS standard)
+      const GAUGE_META = {
+        '26': { label: '#26', mm: '0.5mm', kgPerM2: 4.13, cmRange: '≤30cm', inRange: '≤12"' },
+        '24': { label: '#24', mm: '0.6mm', kgPerM2: 4.91, cmRange: '31~75cm', inRange: '13"~30"' },
+        '22': { label: '#22', mm: '0.8mm', kgPerM2: 6.48, cmRange: '76~150cm', inRange: '31"~60"' },
+        '20': { label: '#20', mm: '1.0mm', kgPerM2: 8.08, cmRange: '151~225cm', inRange: '61"~90"' },
+        '18': { label: '#18', mm: '1.2mm', kgPerM2: 9.65, cmRange: '>225cm', inRange: '>90"' }
+      };
+
+      const GAUGE_ORDER = ['26', '24', '22', '20', '18'];
+
+      // Taiwan galvanized sheet sizes (area in m²)
+      const SHEET_SPECS = {
+        '3x7': { name: '3×7尺 (21才/張)', short: '3×7尺', cai: 21, areaM2: 21 * 0.09290304 },
+        '4x8': { name: '4×8尺 (32才/張)', short: '4×8尺', cai: 32, areaM2: 32 * 0.09290304 },
+        '3x6': { name: '3×6尺 (18才/張)', short: '3×6尺', cai: 18, areaM2: 18 * 0.09290304 }
+      };
+
+      // Cai conversion factors (才 per m²)
+      const CAI_BASIS = {
+        imperial: { label: '英制才 (1 ft²)', perM2: 1 / 0.09290304 },
+        taiwan:   { label: '台尺才 (30.3cm²)', perM2: 1 / (0.303 * 0.303) },
+        simple:   { label: '簡算才 (30cm²)', perM2: 1 / (0.30 * 0.30) }
+      };
+
+      const UNIT_LABELS = { cm: 'cm', mm: 'mm', in: '英吋' };
+
+      // App state
+      let state = {
+        unit: 'cm',
+        sheetSpec: '3x7',
+        insulThickM: 0,
+        caiBasis: 'imperial',
+        sheetWastePct: 15,
+        insulWastePct: 10,
+        items: []
+      };
+
+      let editingId = null;
+
+      // DOM elements
+      const el = {
+        inW: document.getElementById('in-w'),
+        inH: document.getElementById('in-h'),
+        inL: document.getElementById('in-l'),
+        inQty: document.getElementById('in-qty'),
+        selGauge: document.getElementById('sel-gauge'),
+        inNote: document.getElementById('in-note'),
+        chkInsulated: document.getElementById('chk-insulated'),
+        inSheetWaste: document.getElementById('in-sheet-waste'),
+        inInsulWaste: document.getElementById('in-insul-waste'),
+        selInsulThick: document.getElementById('sel-insul-thick'),
+        selCaiBasis: document.getElementById('sel-cai-basis'),
+        autoGaugeHint: document.getElementById('auto-gauge-hint'),
+        liveSheetSpecTag: document.getElementById('live-sheet-spec-tag'),
+        resGaugeBadge: document.getElementById('res-gauge-badge'),
+        resFinalSheets: document.getElementById('res-final-sheets'),
+        resNetSheets: document.getElementById('res-net-sheets'),
+        resSheetWasteLbl: document.getElementById('res-sheet-waste-lbl'),
+        resOrderSheets: document.getElementById('res-order-sheets'),
+        resWeight: document.getElementById('res-weight'),
+        resInsulStatus: document.getElementById('res-insul-status'),
+        resFinalCai: document.getElementById('res-final-cai'),
+        resNetCai: document.getElementById('res-net-cai'),
+        resInsulWasteLbl: document.getElementById('res-insul-waste-lbl'),
+        resInsulCeil: document.getElementById('res-insul-ceil'),
+        resAreaM2: document.getElementById('res-area-m2'),
+        svgDimSummary: document.getElementById('svg-dim-summary'),
+        ductSvg: document.getElementById('duct-svg'),
+        bomSummaryGrid: document.getElementById('bom-summary-grid'),
+        bomTbody: document.getElementById('bom-tbody'),
+        refPanel: document.getElementById('ref-panel'),
+        btnAddItem: document.getElementById('btn-add-item'),
+        btnCancelEdit: document.getElementById('btn-cancel-edit'),
+        formActionHint: document.getElementById('form-action-hint'),
+        importPanel: document.getElementById('import-panel'),
+        importDropzone: document.getElementById('import-dropzone'),
+        inImportFile: document.getElementById('in-import-file'),
+        inPasteText: document.getElementById('in-paste-text'),
+        chkImportSettings: document.getElementById('chk-import-settings'),
+        toast: document.getElementById('toast')
+      };
+
+      // Load saved state
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              if (UNIT_LABELS[parsed.unit]) state.unit = parsed.unit;
+              if (SHEET_SPECS[parsed.sheetSpec]) state.sheetSpec = parsed.sheetSpec;
+              if (typeof parsed.insulThickM === 'number') state.insulThickM = parsed.insulThickM;
+              if (CAI_BASIS[parsed.caiBasis]) state.caiBasis = parsed.caiBasis;
+              if (typeof parsed.sheetWastePct === 'number') state.sheetWastePct = parsed.sheetWastePct;
+              if (typeof parsed.insulWastePct === 'number') state.insulWastePct = parsed.insulWastePct;
+              if (Array.isArray(parsed.items)) state.items = parsed.items;
+            }
+            return;
+          }
+          // Migrate saved duct items & waste settings from v1 while adopting 3x7 default sheet spec
+          const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (legacyRaw) {
+            const parsed = JSON.parse(legacyRaw);
+            if (parsed && typeof parsed === 'object') {
+              if (UNIT_LABELS[parsed.unit]) state.unit = parsed.unit;
+              if (typeof parsed.insulThickM === 'number') state.insulThickM = parsed.insulThickM;
+              if (CAI_BASIS[parsed.caiBasis]) state.caiBasis = parsed.caiBasis;
+              if (typeof parsed.sheetWastePct === 'number') state.sheetWastePct = parsed.sheetWastePct;
+              if (typeof parsed.insulWastePct === 'number') state.insulWastePct = parsed.insulWastePct;
+              if (Array.isArray(parsed.items)) state.items = parsed.items;
+            }
+          }
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2200);
+      }
+
+      // Conversion helpers
+      function toMeters(val, unit) {
+        if (unit === 'cm') return val / 100;
+        if (unit === 'mm') return val / 1000;
+        if (unit === 'in') return val * 0.0254;
+        return val / 100;
+      }
+
+      function detectGauge(w, h, unit) {
+        const longSide = Math.max(w, h);
+        if (unit === 'cm') {
+          if (longSide <= 30) return '26';
+          if (longSide <= 75) return '24';
+          if (longSide <= 150) return '22';
+          if (longSide <= 225) return '20';
+          return '18';
+        }
+        if (unit === 'mm') {
+          if (longSide <= 300) return '26';
+          if (longSide <= 750) return '24';
+          if (longSide <= 1500) return '22';
+          if (longSide <= 2250) return '20';
+          return '18';
+        }
+        // inches
+        if (longSide <= 12) return '26';
+        if (longSide <= 30) return '24';
+        if (longSide <= 60) return '22';
+        if (longSide <= 90) return '20';
+        return '18';
+      }
+
+      // Core calculation for a single duct record
+      function calcDuct(item) {
+        const w = Math.max(0, Number(item.w) || 0);
+        const h = Math.max(0, Number(item.h) || 0);
+        const l = Math.max(0, Number(item.l) || 0);
+        const qty = Math.max(1, Math.floor(Number(item.qty) || 1));
+        const unit = item.unit || state.unit;
+
+        const wM = toMeters(w, unit);
+        const hM = toMeters(h, unit);
+        const lM = l;
+
+        const autoGauge = detectGauge(w, h, unit);
+        const gauge = (item.gaugeOverride && item.gaugeOverride !== 'auto') ? item.gaugeOverride : autoGauge;
+        const gMeta = GAUGE_META[gauge] || GAUGE_META['24'];
+
+        const sheetSpec = SHEET_SPECS[state.sheetSpec];
+        const caiPerM2 = CAI_BASIS[state.caiBasis].perM2;
+        const sheetWaste = Math.max(0, Number(state.sheetWastePct) || 0);
+        const insulWaste = Math.max(0, Number(state.insulWastePct) || 0);
+
+        const netAreaM2 = (wM > 0 && hM > 0 && lM > 0) ? 2 * (wM + hM) * lM * qty : 0;
+        const netSheets = netAreaM2 / sheetSpec.areaM2;
+        const finalSheets = netSheets * (1 + sheetWaste / 100);
+        const orderSheets = finalSheets > 0 ? Math.ceil(finalSheets) : 0;
+        const weightKg = netAreaM2 * (1 + sheetWaste / 100) * gMeta.kgPerM2;
+
+        let netInsulCai = 0;
+        let finalInsulCai = 0;
+        if (item.insulated && netAreaM2 > 0) {
+          const tM = state.insulThickM;
+          const insulAreaM2 = 2 * (wM + hM + 4 * tM) * lM * qty;
+          netInsulCai = insulAreaM2 * caiPerM2;
+          finalInsulCai = netInsulCai * (1 + insulWaste / 100);
+        }
+
+        return {
+          w, h, l, qty, unit,
+          autoGauge,
+          gauge,
+          gMeta,
+          netAreaM2,
+          netSheets,
+          finalSheets,
+          orderSheets,
+          weightKg,
+          insulated: !!item.insulated,
+          netInsulCai,
+          finalInsulCai
+        };
+      }
+
+      function fmt(n, digits = 2) {
+        return Number.isFinite(n) ? n.toFixed(digits) : '0.00';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Render cross-section SVG
+      function renderSvg(calc) {
+        const svg = el.ductSvg;
+        const w = calc.w;
+        const h = calc.h;
+        const maxDim = Math.max(w, h, 1);
+        const maxBoxW = 160;
+        const maxBoxH = 82;
+
+        let rectW = (w / maxDim) * maxBoxW;
+        let rectH = (h / maxDim) * maxBoxH;
+        // Keep aspect ratio clamped cleanly
+        if (w > 0 && h > 0) {
+          const ratio = w / h;
+          if (ratio > maxBoxW / maxBoxH) {
+            rectW = maxBoxW;
+            rectH = Math.max(24, maxBoxW / ratio);
+          } else {
+            rectH = maxBoxH;
+            rectW = Math.max(28, maxBoxH * ratio);
+          }
+        } else {
+          rectW = 90;
+          rectH = 56;
+        }
+
+        const cx = 180;
+        const cy = 78;
+        const x = cx - rectW / 2;
+        const y = cy - rectH / 2;
+        const u = UNIT_LABELS[calc.unit];
+        const wIsLong = w >= h;
+        const pad = 9;
+
+        const insulRect = calc.insulated
+          ? `<rect x="${x - pad}" y="${y - pad}" width="${rectW + pad * 2}" height="${rectH + pad * 2}" rx="6"
+               fill="none" stroke="var(--warning)" stroke-width="2" stroke-dasharray="5 3" opacity="0.85" />
+             <text x="${x + rectW + pad + 8}" y="${y - pad + 10}" fill="var(--warning)" font-size="11" font-weight="600">保溫層</text>`
+          : `<text x="${x + rectW + 10}" y="${y + 10}" fill="var(--muted-foreground)" font-size="11">無保溫</text>`;
+
+        svg.innerHTML = `
+          ${insulRect}
+          <!-- Duct body -->
+          <rect x="${x}" y="${y}" width="${rectW}" height="${rectH}" rx="2"
+            fill="var(--secondary)" stroke="var(--primary)" stroke-width="2.2" />
+          <!-- Diagonal cross lines (HVAC duct symbol) -->
+          <line x1="${x}" y1="${y}" x2="${x + rectW}" y2="${y + rectH}" stroke="var(--muted-foreground)" stroke-width="1" opacity="0.35" />
+          <line x1="${x + rectW}" y1="${y}" x2="${x}" y2="${y + rectH}" stroke="var(--muted-foreground)" stroke-width="1" opacity="0.35" />
+          <!-- Center gauge label -->
+          <rect x="${cx - 34}" y="${cy - 11}" width="68" height="22" rx="4" fill="var(--card)" stroke="var(--border)" stroke-width="1" />
+          <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="var(--foreground)" font-size="11" font-weight="700" font-family="monospace">${calc.gMeta.label} ${calc.gMeta.mm}</text>
+
+          <!-- Width dimension top -->
+          <text x="${cx}" y="${y - (calc.insulated ? 16 : 8)}" text-anchor="middle"
+            fill="${wIsLong ? 'var(--primary)' : 'var(--muted-foreground)'}" font-size="12" font-weight="${wIsLong ? '700' : '500'}" font-family="monospace">
+            寬 W = ${w || 0} ${u}${wIsLong ? ' (長邊)' : ''}
+          </text>
+
+          <!-- Height dimension left -->
+          <text x="${x - (calc.insulated ? 16 : 10)}" y="${cy + 4}" text-anchor="end"
+            fill="${!wIsLong ? 'var(--primary)' : 'var(--muted-foreground)'}" font-size="12" font-weight="${!wIsLong ? '700' : '500'}" font-family="monospace">
+            高 H = ${h || 0} ${u}${!wIsLong ? ' (長邊)' : ''}
+          </text>
+
+          <!-- Length note bottom -->
+          <text x="${cx}" y="${y + rectH + (calc.insulated ? 24 : 18)}" text-anchor="middle"
+            fill="var(--muted-foreground)" font-size="11" font-family="monospace">
+            長度 L = ${calc.l || 0} m × ${calc.qty} 段
+          </text>
+        `;
+
+        el.svgDimSummary.textContent = `${w || 0} × ${h || 0} ${u} · 長 ${calc.l || 0} m`;
+      }
+
+      // Render live single-duct preview
+      function renderLivePreview() {
+        const draft = {
+          w: el.inW.value,
+          h: el.inH.value,
+          l: el.inL.value,
+          qty: el.inQty.value,
+          unit: state.unit,
+          gaugeOverride: el.selGauge.value,
+          insulated: el.chkInsulated.checked
+        };
+        const c = calcDuct(draft);
+        const autoMeta = GAUGE_META[c.autoGauge];
+        const isManual = el.selGauge.value !== 'auto';
+
+        el.autoGaugeHint.textContent = isManual
+          ? `手動指定：${c.gMeta.label} (${c.gMeta.mm})`
+          : `自動判定：${autoMeta.label} (${autoMeta.mm})`;
+
+        el.liveSheetSpecTag.textContent = SHEET_SPECS[state.sheetSpec].name;
+        el.resGaugeBadge.textContent = `${c.gMeta.label} · ${c.gMeta.mm}`;
+        el.resFinalSheets.textContent = fmt(c.finalSheets, 2);
+        el.resNetSheets.textContent = `${fmt(c.netSheets, 2)} 張`;
+        el.resSheetWasteLbl.textContent = state.sheetWastePct;
+        el.resOrderSheets.textContent = `建議叫料 ${c.orderSheets} 張`;
+        el.resWeight.textContent = `${fmt(c.weightKg, 1)} kg`;
+
+        el.resInsulWasteLbl.textContent = state.insulWastePct;
+        el.resAreaM2.textContent = `${fmt(c.netAreaM2, 2)} m²`;
+
+        if (c.insulated) {
+          el.resInsulStatus.textContent = state.insulThickM > 0
+            ? `含 ${Math.round(state.insulThickM * 1000)}mm 厚外擴`
+            : '依表面積 (才)';
+          el.resFinalCai.textContent = fmt(c.finalInsulCai, 1);
+          el.resNetCai.textContent = `${fmt(c.netInsulCai, 1)} 才`;
+          el.resInsulCeil.textContent = `進位 ${Math.ceil(c.finalInsulCai)} 才`;
+        } else {
+          el.resInsulStatus.textContent = '此段不施作保溫';
+          el.resFinalCai.textContent = '0.0';
+          el.resNetCai.textContent = '0.0 才';
+          el.resInsulCeil.textContent = '0 才';
+        }
+
+        renderSvg(c);
+      }
+
+      // Render BOM summary and table
+      function renderBom() {
+        const computed = state.items.map((item) => ({ item, calc: calcDuct(item) }));
+
+        // Aggregate by gauge
+        const byGauge = {};
+        let totalNetSheets = 0;
+        let totalFinalSheets = 0;
+        let totalWeight = 0;
+        let totalNetCai = 0;
+        let totalFinalCai = 0;
+
+        computed.forEach(({ calc }) => {
+          const g = calc.gauge;
+          if (!byGauge[g]) {
+            byGauge[g] = { gauge: g, meta: calc.gMeta, netSheets: 0, finalSheets: 0, weightKg: 0, count: 0 };
+          }
+          byGauge[g].netSheets += calc.netSheets;
+          byGauge[g].finalSheets += calc.finalSheets;
+          byGauge[g].weightKg += calc.weightKg;
+          byGauge[g].count += 1;
+
+          totalNetSheets += calc.netSheets;
+          totalFinalSheets += calc.finalSheets;
+          totalWeight += calc.weightKg;
+          totalNetCai += calc.netInsulCai;
+          totalFinalCai += calc.finalInsulCai;
+        });
+
+        // Summary cards
+        const activeGauges = GAUGE_ORDER.filter((g) => byGauge[g]);
+        const sheetName = SHEET_SPECS[state.sheetSpec].short;
+
+        if (computed.length === 0) {
+          el.bomSummaryGrid.innerHTML = `
+            <div class="col-span-full p-5 rounded-xl border border-dashed border-[var(--border)] bg-[var(--background)] text-center space-y-1.5">
+              <p class="text-xs font-medium text-[var(--foreground)]">目前估料清單為空</p>
+              <p class="text-xs text-[var(--muted-foreground)]">在上方輸入風管寬、高、長後點擊「＋ 加入估料清單」，系統將自動依鐵皮番號（#26～#18）分類彙總張數與保溫總才數。</p>
+            </div>
+          `;
+        } else {
+          const gaugeCardsHtml = activeGauges.map((g) => {
+            const d = byGauge[g];
+            const orderCount = Math.ceil(d.finalSheets);
+            return `
+              <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="gauge-pill">${d.meta.label} · ${d.meta.mm}</span>
+                  <span class="text-xs text-[var(--muted-foreground)]">${d.count} 筆</span>
+                </div>
+                <div class="flex items-baseline gap-1.5 pt-0.5">
+                  <span class="text-xl font-bold font-mono tabular-nums text-[var(--foreground)]">${fmt(d.finalSheets, 2)}</span>
+                  <span class="text-xs text-[var(--muted-foreground)]">張 (${sheetName})</span>
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)] space-y-0.5 pt-1 border-t border-[var(--border)] tabular-nums">
+                  <div class="flex justify-between">
+                    <span>建議叫料 (進位)</span>
+                    <span class="font-mono font-semibold text-[var(--primary)]">${orderCount} 張</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span>淨張數 / 預估重</span>
+                    <span class="font-mono text-[var(--foreground)]">${fmt(d.netSheets, 2)} 張 · ${fmt(d.weightKg, 0)} kg</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          const totalOrderSheets = activeGauges.reduce((acc, g) => acc + Math.ceil(byGauge[g].finalSheets), 0);
+          // 1 standard Taiwan glass-wool insulation roll (1.2m x 15m = 18 m² ≈ 193.75 才)
+          const refRolls = totalFinalCai / (18 * CAI_BASIS[state.caiBasis].perM2);
+
+          const totalSummaryCards = `
+            <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--secondary)] space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-[var(--secondary-foreground)]">鐵皮全案合計</span>
+                <span class="text-xs text-[var(--muted-foreground)]">含 ${state.sheetWastePct}% 損耗</span>
+              </div>
+              <div class="flex items-baseline gap-1.5 pt-0.5">
+                <span class="text-xl font-bold font-mono tabular-nums text-[var(--foreground)]">${totalOrderSheets}</span>
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">張 (分番進位叫料)</span>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)] space-y-0.5 pt-1 border-t border-[var(--border)] tabular-nums">
+                <div class="flex justify-between">
+                  <span>精確總張數</span>
+                  <span class="font-mono text-[var(--foreground)]">${fmt(totalFinalSheets, 2)} 張 (淨 ${fmt(totalNetSheets, 2)})</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>全案鐵皮總重</span>
+                  <span class="font-mono text-[var(--foreground)]">${fmt(totalWeight, 1)} kg</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--secondary)] space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-[var(--secondary-foreground)]">保溫耗材總計</span>
+                <span class="text-xs text-[var(--muted-foreground)]">含 ${state.insulWastePct}% 損耗</span>
+              </div>
+              <div class="flex items-baseline gap-1.5 pt-0.5">
+                <span class="text-xl font-bold font-mono tabular-nums text-[var(--foreground)]">${fmt(totalFinalCai, 1)}</span>
+                <span class="text-xs font-medium text-[var(--muted-foreground)]">才（進位 ${Math.ceil(totalFinalCai)} 才）</span>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)] space-y-0.5 pt-1 border-t border-[var(--border)] tabular-nums">
+                <div class="flex justify-between">
+                  <span>全案淨保溫才數</span>
+                  <span class="font-mono text-[var(--foreground)]">${fmt(totalNetCai, 1)} 才</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>約當 1.2×15m 捲料</span>
+                  <span class="font-mono text-[var(--foreground)]">${fmt(refRolls, 1)} 捲 (供參考)</span>
+                </div>
+              </div>
+            </div>
+          `;
+
+          el.bomSummaryGrid.innerHTML = gaugeCardsHtml + totalSummaryCards;
+        }
+
+        // Table rows
+        if (computed.length === 0) {
+          el.bomTbody.innerHTML = `
+            <tr>
+              <td colspan="10" class="py-8 text-center text-xs text-[var(--muted-foreground)]">
+                尚無風管項目，請於上方輸入尺寸並加入清單，或點擊「匯入修改」上傳 CSV / 貼上 Excel 資料。
+              </td>
+            </tr>
+          `;
+        } else {
+          el.bomTbody.innerHTML = computed.map(({ item, calc }, idx) => {
+            const u = UNIT_LABELS[calc.unit];
+            const isEditing = item.id === editingId;
+            const noteText = item.note ? escapeHtml(item.note) : `<span class="text-[var(--muted-foreground)]">風管段 ${idx + 1}</span>`;
+            const manualTag = (item.gaugeOverride && item.gaugeOverride !== 'auto')
+              ? `<span class="text-[var(--muted-foreground)] ml-1">(手動)</span>` : '';
+            const editingBadge = isEditing
+              ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium">編輯中</span>` : '';
+            return `
+              <tr class="${isEditing ? 'bg-[var(--secondary)]' : 'hover:bg-[var(--background)]'} transition-colors">
+                <td class="py-2.5 px-3 font-mono text-[var(--muted-foreground)]">${idx + 1}</td>
+                <td class="py-2.5 px-3 font-medium text-[var(--foreground)]">
+                  ${noteText}${editingBadge}
+                  ${!calc.insulated ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] text-xs">無保溫</span>' : ''}
+                </td>
+                <td class="py-2.5 px-3 font-mono">${calc.w} × ${calc.h} ${u} × ${calc.l} m</td>
+                <td class="py-2.5 px-3 text-right font-mono">${calc.qty}</td>
+                <td class="py-2.5 px-3"><span class="gauge-pill">${calc.gMeta.label} (${calc.gMeta.mm})</span>${manualTag}</td>
+                <td class="py-2.5 px-3 text-right font-mono text-[var(--muted-foreground)]">${fmt(calc.netSheets, 2)}</td>
+                <td class="py-2.5 px-3 text-right font-mono font-semibold text-[var(--foreground)]">${fmt(calc.finalSheets, 2)} 張</td>
+                <td class="py-2.5 px-3 text-right font-mono text-[var(--muted-foreground)]">${calc.insulated ? fmt(calc.netInsulCai, 1) : '—'}</td>
+                <td class="py-2.5 px-3 text-right font-mono font-semibold text-[var(--foreground)]">${calc.insulated ? fmt(calc.finalInsulCai, 1) + ' 才' : '0 才'}</td>
+                <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                  <button type="button" data-action="edit" data-id="${item.id}"
+                    class="px-2 py-1 rounded text-xs font-medium text-[var(--link)] hover:underline cursor-pointer">${isEditing ? '編輯中' : '編輯'}</button>
+                  <button type="button" data-action="del" data-id="${item.id}"
+                    class="px-2 py-1 rounded text-xs text-[var(--error)] hover:underline cursor-pointer">刪除</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      // Sync edit mode UI state
+      function setEditMode(id) {
+        editingId = id;
+        if (editingId) {
+          const idx = state.items.findIndex((it) => it.id === editingId);
+          el.btnAddItem.textContent = '✓ 儲存修改';
+          el.btnCancelEdit.classList.remove('hidden');
+          el.formActionHint.textContent = idx >= 0 ? `正在修改第 ${idx + 1} 筆風管段，按 Enter 可直接儲存` : '編輯模式中';
+        } else {
+          el.btnAddItem.textContent = '＋ 加入估料清單';
+          el.btnCancelEdit.classList.add('hidden');
+          el.formActionHint.textContent = '提示：按 Enter 可快速加入清單';
+        }
+      }
+
+      // Sync UI controls from state
+      function syncControls() {
+        document.querySelectorAll('#unit-group button').forEach((btn) => {
+          btn.dataset.active = btn.dataset.unit === state.unit ? 'true' : 'false';
+        });
+        document.querySelectorAll('.unit-wh-label').forEach((sp) => {
+          sp.textContent = UNIT_LABELS[state.unit];
+        });
+        document.querySelectorAll('#sheet-group button').forEach((btn) => {
+          btn.dataset.active = btn.dataset.sheet === state.sheetSpec ? 'true' : 'false';
+        });
+        el.selInsulThick.value = String(state.insulThickM);
+        el.selCaiBasis.value = state.caiBasis;
+        el.inSheetWaste.value = state.sheetWastePct;
+        el.inInsulWaste.value = state.insulWastePct;
+        syncWastePresets('sheet-waste-presets', state.sheetWastePct);
+        syncWastePresets('insul-waste-presets', state.insulWastePct);
+      }
+
+      function syncWastePresets(groupId, val) {
+        document.querySelectorAll(`#${groupId} button`).forEach((btn) => {
+          btn.dataset.active = Number(btn.dataset.val) === Number(val) ? 'true' : 'false';
+        });
+      }
+
+      function updateAll() {
+        saveState();
+        renderLivePreview();
+        renderBom();
+      }
+
+      // Add new item or save edited item in BOM list
+      function addCurrentItem() {
+        const w = Number(el.inW.value);
+        const h = Number(el.inH.value);
+        const l = Number(el.inL.value);
+        const qty = Math.max(1, Math.floor(Number(el.inQty.value) || 1));
+
+        if (!(w > 0 && h > 0 && l > 0)) {
+          showToast('請輸入大於 0 的風管寬、高、長數值');
+          return;
+        }
+
+        const payload = {
+          w,
+          h,
+          l,
+          qty,
+          unit: state.unit,
+          gaugeOverride: el.selGauge.value,
+          insulated: el.chkInsulated.checked,
+          note: el.inNote.value.trim()
+        };
+
+        if (editingId) {
+          const idx = state.items.findIndex((it) => it.id === editingId);
+          if (idx !== -1) {
+            state.items[idx] = { ...state.items[idx], ...payload };
+            setEditMode(null);
+            el.inNote.value = '';
+            updateAll();
+            showToast(`已更新第 ${idx + 1} 筆風管段`);
+            return;
+          }
+          setEditMode(null);
+        }
+
+        state.items.push({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          ...payload
+        });
+
+        el.inNote.value = '';
+        updateAll();
+        showToast('已加入估料清單');
+      }
+
+      // Build plain-text order summary for LINE / clipboard
+      function buildTextSummary() {
+        if (state.items.length === 0) return '';
+        const computed = state.items.map((item) => ({ item, calc: calcDuct(item) }));
+        const byGauge = {};
+        let totalFinalCai = 0;
+        let totalNetCai = 0;
+
+        computed.forEach(({ calc }) => {
+          const g = calc.gauge;
+          if (!byGauge[g]) byGauge[g] = { meta: calc.gMeta, net: 0, final: 0, weight: 0 };
+          byGauge[g].net += calc.netSheets;
+          byGauge[g].final += calc.finalSheets;
+          byGauge[g].weight += calc.weightKg;
+          totalNetCai += calc.netInsulCai;
+          totalFinalCai += calc.finalInsulCai;
+        });
+
+        const lines = [];
+        lines.push('【台灣風管材料與保溫叫料估算單】');
+        lines.push(`板材規格：${SHEET_SPECS[state.sheetSpec].name}`);
+        lines.push(`獨立損耗：鐵皮 ${state.sheetWastePct}% ｜ 保溫 ${state.insulWastePct}%`);
+        lines.push(`才數基準：${CAI_BASIS[state.caiBasis].label}` + (state.insulThickM > 0 ? `（含 ${Math.round(state.insulThickM * 1000)}mm 厚外擴）` : '（依風管表面積）'));
+        lines.push('');
+        lines.push('■ 依番號鐵皮張數彙總：');
+        GAUGE_ORDER.filter((g) => byGauge[g]).forEach((g) => {
+          const d = byGauge[g];
+          lines.push(`  ${d.meta.label} (${d.meta.mm})：最終 ${fmt(d.final, 2)} 張 → 建議叫料 ${Math.ceil(d.final)} 張（淨 ${fmt(d.net, 2)} 張 / 約 ${fmt(d.weight, 0)} kg）`);
+        });
+        lines.push('');
+        lines.push('■ 保溫耗材總計：');
+        lines.push(`  最終保溫總才數：${fmt(totalFinalCai, 1)} 才（進位 ${Math.ceil(totalFinalCai)} 才｜淨 ${fmt(totalNetCai, 1)} 才）`);
+        lines.push('');
+        lines.push('■ 風管明細：');
+        computed.forEach(({ item, calc }, i) => {
+          const u = UNIT_LABELS[calc.unit];
+          const label = item.note || `風管段${i + 1}`;
+          const insulTxt = calc.insulated ? `保溫 ${fmt(calc.finalInsulCai, 1)} 才` : '無保溫';
+          lines.push(`  ${i + 1}. ${label}｜${calc.w}×${calc.h}${u}×${calc.l}m (×${calc.qty})｜${calc.gMeta.label} ${fmt(calc.finalSheets, 2)}張｜${insulTxt}`);
+        });
+        return lines.join('\n');
+      }
+
+      function triggerDownload(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // Export CSV (UTF-8 with BOM for Excel in Taiwan)
+      function exportCsv() {
+        if (state.items.length === 0) {
+          showToast('清單目前沒有資料可匯出');
+          return;
+        }
+        const computed = state.items.map((item) => ({ item, calc: calcDuct(item) }));
+        const rows = [
+          ['序號', '備註/段別', '寬度', '高度', '寬高單位', '長度(m)', '數量', '鐵皮番號', '板厚', '板材規格', '鐵皮損耗%', '鐵皮淨張數', '鐵皮最終張數', '預估鐵皮重(kg)', '是否保溫', '保溫損耗%', '保溫淨才數', '保溫最終才數']
+        ];
+        computed.forEach(({ item, calc }, i) => {
+          rows.push([
+            i + 1,
+            item.note || `風管段${i + 1}`,
+            calc.w,
+            calc.h,
+            UNIT_LABELS[calc.unit],
+            calc.l,
+            calc.qty,
+            calc.gMeta.label,
+            calc.gMeta.mm,
+            SHEET_SPECS[state.sheetSpec].name,
+            state.sheetWastePct,
+            fmt(calc.netSheets, 2),
+            fmt(calc.finalSheets, 2),
+            fmt(calc.weightKg, 1),
+            calc.insulated ? '是' : '否',
+            state.insulWastePct,
+            fmt(calc.netInsulCai, 1),
+            fmt(calc.finalInsulCai, 1)
+          ]);
+        });
+
+        const csvContent = '\uFEFF' + rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+        triggerDownload(csvContent, `台灣風管材料估料單_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+        showToast('已匯出 CSV 估料表（可直接再匯入修改）');
+      }
+
+      // Export JSON project file (preserves all settings + items losslessly)
+      function exportJson() {
+        if (state.items.length === 0) {
+          showToast('清單目前沒有資料可匯出');
+          return;
+        }
+        const payload = {
+          app: 'tw_hvac_duct_calc',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          settings: {
+            unit: state.unit,
+            sheetSpec: state.sheetSpec,
+            insulThickM: state.insulThickM,
+            caiBasis: state.caiBasis,
+            sheetWastePct: state.sheetWastePct,
+            insulWastePct: state.insulWastePct
+          },
+          items: state.items
+        };
+        triggerDownload(JSON.stringify(payload, null, 2), `台灣風管估料專案_${new Date().toISOString().slice(0, 10)}.json`, 'application/json;charset=utf-8;');
+        showToast('已匯出 JSON 專案檔');
+      }
+
+      // Download blank Excel-ready CSV template
+      function downloadTemplateCsv() {
+        const rows = [
+          ['備註/段別', '寬度', '高度', '寬高單位', '長度(m)', '數量', '鐵皮番號', '是否保溫'],
+          ['1F 主送風管', '100', '50', 'cm', '12', '1', '自動', '是'],
+          ['1F 支管', '45', '30', 'cm', '8', '2', '自動', '是'],
+          ['廁所排風管', '35', '25', 'cm', '10', '1', '自動', '否']
+        ];
+        const csvContent = '\uFEFF' + rows.map((r) => r.map((cell) => `"${cell}"`).join(',')).join('\r\n');
+        triggerDownload(csvContent, '台灣風管匯入範本.csv', 'text/csv;charset=utf-8;');
+        showToast('已下載空白 Excel 匯入範本');
+      }
+
+      // ---- Import Engine (CSV / TSV / JSON, UTF-8 + Big5 fallback) ----
+      function getImportMode() {
+        const checked = document.querySelector('input[name="import-mode"]:checked');
+        return checked ? checked.value : 'replace';
+      }
+
+      function normalizeUnit(raw) {
+        const s = String(raw || '').trim().toLowerCase();
+        if (s === 'mm' || s.includes('公釐') || s.includes('毫米')) return 'mm';
+        if (s === 'in' || s === '"' || s.includes('英吋') || s.includes('吋') || s.includes('inch')) return 'in';
+        if (s === 'cm' || s.includes('公分')) return 'cm';
+        return state.unit;
+      }
+
+      function normalizeInsulated(raw) {
+        if (raw === undefined || raw === null || String(raw).trim() === '') return true;
+        const s = String(raw).trim().toLowerCase();
+        if (['否', '無', '無保溫', '不保溫', 'false', '0', 'no', 'n'].includes(s)) return false;
+        return true;
+      }
+
+      function normalizeGauge(raw, w, h, unit) {
+        const s = String(raw || '').trim();
+        if (!s || s.includes('自動') || s.toLowerCase() === 'auto') return 'auto';
+        const m = s.match(/(26|24|22|20|18)/);
+        if (!m) return 'auto';
+        const g = m[1];
+        // If imported gauge matches auto-detected gauge, keep 'auto' so future dimension edits stay automatic
+        return g === detectGauge(w, h, unit) ? 'auto' : g;
+      }
+
+      function normalizeSheetSpec(raw) {
+        const s = String(raw || '').trim().toLowerCase();
+        if (!s) return null;
+        if (s.includes('3×7') || s.includes('3x7') || s.includes('21')) return '3x7';
+        if (s.includes('4×8') || s.includes('4x8') || s.includes('32')) return '4x8';
+        if (s.includes('3×6') || s.includes('3x6') || s.includes('18')) return '3x6';
+        return null;
+      }
+
+      function parseNum(raw) {
+        if (raw === undefined || raw === null) return NaN;
+        const cleaned = String(raw).replace(/[,%\s"']/g, '').trim();
+        if (!cleaned) return NaN;
+        return Number(cleaned);
+      }
+
+      // RFC-4180 aware CSV / TSV parser
+      function parseDelimitedText(text) {
+        const clean = String(text || '').replace(/^\uFEFF/, '');
+        const firstLine = clean.split(/\r?\n/).find((ln) => ln.trim().length > 0) || '';
+        const delimiter = firstLine.includes('\t') ? '\t' : ',';
+
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          const next = clean[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === delimiter) {
+              row.push(field.trim());
+              field = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field.trim());
+          rows.push(row);
+        }
+        return rows.filter((r) => r.some((cell) => cell !== ''));
+      }
+
+      function applyImportedData(newItems, importedSettings, sourceLabel) {
+        if (!newItems || newItems.length === 0) {
+          showToast('找不到有效的風管資料列（需包含大於 0 的寬、高、長）');
+          return false;
+        }
+        const mode = getImportMode();
+        const applySettings = el.chkImportSettings.checked;
+
+        if (applySettings && importedSettings) {
+          if (importedSettings.unit && UNIT_LABELS[importedSettings.unit]) state.unit = importedSettings.unit;
+          if (importedSettings.sheetSpec && SHEET_SPECS[importedSettings.sheetSpec]) state.sheetSpec = importedSettings.sheetSpec;
+          if (typeof importedSettings.insulThickM === 'number' && !Number.isNaN(importedSettings.insulThickM)) {
+            state.insulThickM = importedSettings.insulThickM;
+          }
+          if (importedSettings.caiBasis && CAI_BASIS[importedSettings.caiBasis]) state.caiBasis = importedSettings.caiBasis;
+          if (typeof importedSettings.sheetWastePct === 'number' && !Number.isNaN(importedSettings.sheetWastePct)) {
+            state.sheetWastePct = Math.max(0, importedSettings.sheetWastePct);
+          }
+          if (typeof importedSettings.insulWastePct === 'number' && !Number.isNaN(importedSettings.insulWastePct)) {
+            state.insulWastePct = Math.max(0, importedSettings.insulWastePct);
+          }
+        }
+
+        setEditMode(null);
+        if (mode === 'replace') {
+          state.items = newItems;
+        } else {
+          state.items = state.items.concat(newItems);
+        }
+
+        syncControls();
+        updateAll();
+        el.importPanel.classList.add('hidden');
+        showToast(`已從 ${sourceLabel} ${mode === 'replace' ? '匯入並覆蓋' : '附加'} ${newItems.length} 筆風管資料`);
+        return true;
+      }
+
+      function importFromText(text, sourceLabel) {
+        const trimmed = String(text || '').replace(/^\uFEFF/, '').trim();
+        if (!trimmed) {
+          showToast('匯入內容是空的');
+          return false;
+        }
+
+        // Check if JSON
+        if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            const rawItems = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
+            const validItems = rawItems
+              .map((it) => {
+                const w = parseNum(it.w);
+                const h = parseNum(it.h);
+                const l = parseNum(it.l);
+                if (!(w > 0 && h > 0 && l > 0)) return null;
+                const unit = normalizeUnit(it.unit);
+                return {
+                  id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                  w,
+                  h,
+                  l,
+                  qty: Math.max(1, Math.floor(parseNum(it.qty) || 1)),
+                  unit,
+                  gaugeOverride: normalizeGauge(it.gaugeOverride, w, h, unit),
+                  insulated: it.insulated !== false,
+                  note: String(it.note || '').trim()
+                };
+              })
+              .filter(Boolean);
+            return applyImportedData(validItems, parsed.settings || null, sourceLabel);
+          } catch (_) {
+            showToast('JSON 格式解析失敗，請確認檔案未損毀');
+            return false;
+          }
+        }
+
+        // Parse CSV / TSV
+        const grid = parseDelimitedText(trimmed);
+        if (grid.length === 0) {
+          showToast('沒有偵測到可解析的表格列');
+          return false;
+        }
+
+        const firstRow = grid[0].map((c) => c.toLowerCase());
+        const findCol = (patterns) => firstRow.findIndex((cell) => patterns.some((p) => cell === p || cell.includes(p)));
+
+        const colW = findCol(['寬度', '寬', 'width']);
+        const colH = findCol(['高度', '高', 'height']);
+        const colL = findCol(['長度', '米數', '長', 'length']);
+        const hasHeader = (colW !== -1 && colH !== -1 && colL !== -1);
+
+        const colNote = hasHeader ? findCol(['備註', '段別', '名稱', '項目', 'note', 'name']) : -1;
+        const colUnit = hasHeader ? findCol(['寬高單位', '單位', 'unit']) : -1;
+        const colQty = hasHeader ? findCol(['數量', '組數', '段數', 'qty']) : -1;
+        const colGauge = hasHeader ? findCol(['鐵皮番號', '番號', 'gauge']) : -1;
+        const colInsul = hasHeader ? findCol(['是否保溫', '保溫', 'insulated']) : -1;
+        const colSheetSpec = hasHeader ? findCol(['板材規格', '規格']) : -1;
+        const colSheetWaste = hasHeader ? findCol(['鐵皮損耗']) : -1;
+        const colInsulWaste = hasHeader ? findCol(['保溫損耗']) : -1;
+
+        const dataRows = hasHeader ? grid.slice(1) : grid;
+        const importedItems = [];
+        let extractedSettings = null;
+
+        dataRows.forEach((r) => {
+          let w, h, l, qty = 1, unit = state.unit, gaugeRaw = 'auto', insulRaw = '是', note = '';
+
+          if (hasHeader) {
+            w = parseNum(r[colW]);
+            h = parseNum(r[colH]);
+            l = parseNum(r[colL]);
+            if (colQty !== -1) qty = Math.max(1, Math.floor(parseNum(r[colQty]) || 1));
+            if (colUnit !== -1 && r[colUnit]) unit = normalizeUnit(r[colUnit]);
+            if (colGauge !== -1) gaugeRaw = r[colGauge];
+            if (colInsul !== -1) insulRaw = r[colInsul];
+            if (colNote !== -1) note = String(r[colNote] || '').trim();
+
+            if (!extractedSettings && (colSheetSpec !== -1 || colSheetWaste !== -1 || colInsulWaste !== -1)) {
+              extractedSettings = {};
+              if (colSheetSpec !== -1) {
+                const sp = normalizeSheetSpec(r[colSheetSpec]);
+                if (sp) extractedSettings.sheetSpec = sp;
+              }
+              if (colSheetWaste !== -1) {
+                const sw = parseNum(r[colSheetWaste]);
+                if (!Number.isNaN(sw)) extractedSettings.sheetWastePct = sw;
+              }
+              if (colInsulWaste !== -1) {
+                const iw = parseNum(r[colInsulWaste]);
+                if (!Number.isNaN(iw)) extractedSettings.insulWastePct = iw;
+              }
+            }
+          } else {
+            // Headerless paste from Excel:
+            // Format A: [note, w, h, l, qty?, insul?]  (col 0 non-numeric, cols 1-3 numeric)
+            // Format B: [w, h, l, qty?, note?]         (cols 0-2 numeric)
+            const n0 = parseNum(r[0]);
+            const n1 = parseNum(r[1]);
+            const n2 = parseNum(r[2]);
+            const n3 = parseNum(r[3]);
+
+            if (Number.isNaN(n0) && n1 > 0 && n2 > 0 && n3 > 0) {
+              note = String(r[0] || '').trim();
+              w = n1;
+              h = n2;
+              l = n3;
+              if (r[4] !== undefined && parseNum(r[4]) > 0) qty = Math.max(1, Math.floor(parseNum(r[4])));
+              if (r[5] !== undefined) insulRaw = r[5];
+            } else if (n0 > 0 && n1 > 0 && n2 > 0) {
+              w = n0;
+              h = n1;
+              l = n2;
+              if (r[3] !== undefined && parseNum(r[3]) > 0) qty = Math.max(1, Math.floor(parseNum(r[3])));
+              if (r[4] !== undefined) note = String(r[4] || '').trim();
+            } else {
+              return;
+            }
+          }
+
+          if (!(w > 0 && h > 0 && l > 0)) return;
+
+          importedItems.push({
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            w,
+            h,
+            l,
+            qty,
+            unit,
+            gaugeOverride: normalizeGauge(gaugeRaw, w, h, unit),
+            insulated: normalizeInsulated(insulRaw),
+            note
+          });
+        });
+
+        return applyImportedData(importedItems, extractedSettings, sourceLabel);
+      }
+
+      function decodeBufferSmart(buf) {
+        try {
+          return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+        } catch (_) {
+          try {
+            return new TextDecoder('big5').decode(buf);
+          } catch (__) {
+            return new TextDecoder('utf-8').decode(buf);
+          }
+        }
+      }
+
+      function handleImportFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const text = decodeBufferSmart(ev.target.result);
+          importFromText(text, file.name);
+        };
+        reader.onerror = () => showToast('讀取檔案失敗，請重試');
+        reader.readAsArrayBuffer(file);
+      }
+
+      // Event Listeners
+      document.getElementById('unit-group').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-unit]');
+        if (!btn) return;
+        const nextUnit = btn.dataset.unit;
+        if (nextUnit === state.unit) return;
+
+        // Convert current W & H gracefully for convenience
+        const curW = Number(el.inW.value) || 0;
+        const curH = Number(el.inH.value) || 0;
+        const wM = toMeters(curW, state.unit);
+        const hM = toMeters(curH, state.unit);
+
+        const fromMeters = (m, u) => {
+          if (u === 'cm') return Math.round(m * 100 * 10) / 10;
+          if (u === 'mm') return Math.round(m * 1000);
+          return Math.round((m / 0.0254) * 10) / 10;
+        };
+
+        state.unit = nextUnit;
+        if (curW > 0) el.inW.value = fromMeters(wM, nextUnit);
+        if (curH > 0) el.inH.value = fromMeters(hM, nextUnit);
+
+        syncControls();
+        updateAll();
+      });
+
+      document.getElementById('sheet-group').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-sheet]');
+        if (!btn) return;
+        state.sheetSpec = btn.dataset.sheet;
+        syncControls();
+        updateAll();
+      });
+
+      el.selInsulThick.addEventListener('change', () => {
+        state.insulThickM = Number(el.selInsulThick.value) || 0;
+        updateAll();
+      });
+
+      el.selCaiBasis.addEventListener('change', () => {
+        state.caiBasis = el.selCaiBasis.value;
+        updateAll();
+      });
+
+      [el.inW, el.inH, el.inL, el.inQty, el.selGauge, el.chkInsulated].forEach((node) => {
+        node.addEventListener('input', renderLivePreview);
+        node.addEventListener('change', renderLivePreview);
+      });
+
+      // Enter key to add or save edit
+      [el.inW, el.inH, el.inL, el.inQty, el.inNote].forEach((node) => {
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addCurrentItem();
+          }
+        });
+      });
+
+      el.inSheetWaste.addEventListener('input', () => {
+        state.sheetWastePct = Math.max(0, Number(el.inSheetWaste.value) || 0);
+        syncWastePresets('sheet-waste-presets', state.sheetWastePct);
+        updateAll();
+      });
+
+      el.inInsulWaste.addEventListener('input', () => {
+        state.insulWastePct = Math.max(0, Number(el.inInsulWaste.value) || 0);
+        syncWastePresets('insul-waste-presets', state.insulWastePct);
+        updateAll();
+      });
+
+      document.getElementById('sheet-waste-presets').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-val]');
+        if (!btn) return;
+        state.sheetWastePct = Number(btn.dataset.val);
+        el.inSheetWaste.value = state.sheetWastePct;
+        syncWastePresets('sheet-waste-presets', state.sheetWastePct);
+        updateAll();
+      });
+
+      document.getElementById('insul-waste-presets').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-val]');
+        if (!btn) return;
+        state.insulWastePct = Number(btn.dataset.val);
+        el.inInsulWaste.value = state.insulWastePct;
+        syncWastePresets('insul-waste-presets', state.insulWastePct);
+        updateAll();
+      });
+
+      el.btnAddItem.addEventListener('click', addCurrentItem);
+
+      el.btnCancelEdit.addEventListener('click', () => {
+        setEditMode(null);
+        el.inNote.value = '';
+        renderBom();
+        showToast('已取消編輯');
+      });
+
+      document.getElementById('btn-reset-input').addEventListener('click', () => {
+        setEditMode(null);
+        el.inW.value = state.unit === 'mm' ? 600 : (state.unit === 'in' ? 24 : 60);
+        el.inH.value = state.unit === 'mm' ? 400 : (state.unit === 'in' ? 16 : 40);
+        el.inL.value = 10;
+        el.inQty.value = 1;
+        el.selGauge.value = 'auto';
+        el.chkInsulated.checked = true;
+        el.inNote.value = '';
+        renderLivePreview();
+        renderBom();
+      });
+
+      el.bomTbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const idx = state.items.findIndex((it) => it.id === id);
+        if (idx === -1) return;
+
+        if (btn.dataset.action === 'del') {
+          if (editingId === id) setEditMode(null);
+          state.items.splice(idx, 1);
+          updateAll();
+          showToast('已刪除該風管段');
+        } else if (btn.dataset.action === 'edit') {
+          const it = state.items[idx];
+          state.unit = it.unit || 'cm';
+          setEditMode(it.id);
+          syncControls();
+          el.inW.value = it.w;
+          el.inH.value = it.h;
+          el.inL.value = it.l;
+          el.inQty.value = it.qty;
+          el.selGauge.value = it.gaugeOverride || 'auto';
+          el.chkInsulated.checked = !!it.insulated;
+          el.inNote.value = it.note || '';
+          renderLivePreview();
+          renderBom();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast(`已載入第 ${idx + 1} 筆至上方表單，修改後按「儲存修改」`);
+        }
+      });
+
+      // Import Panel Events
+      document.getElementById('btn-toggle-import').addEventListener('click', () => {
+        el.importPanel.classList.toggle('hidden');
+      });
+      document.getElementById('btn-close-import').addEventListener('click', () => {
+        el.importPanel.classList.add('hidden');
+      });
+      document.getElementById('btn-pick-file').addEventListener('click', () => {
+        el.inImportFile.value = '';
+        el.inImportFile.click();
+      });
+      el.inImportFile.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleImportFile(e.target.files[0]);
+        }
+      });
+
+      // Drag and drop on dropzone
+      ['dragenter', 'dragover'].forEach((evt) => {
+        el.importDropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.importDropzone.classList.add('border-[var(--primary)]', 'bg-[var(--secondary)]');
+        });
+      });
+      ['dragleave', 'drop'].forEach((evt) => {
+        el.importDropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.importDropzone.classList.remove('border-[var(--primary)]', 'bg-[var(--secondary)]');
+        });
+      });
+      el.importDropzone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleImportFile(file);
+      });
+
+      document.getElementById('btn-download-template').addEventListener('click', downloadTemplateCsv);
+      document.getElementById('btn-clear-paste').addEventListener('click', () => {
+        el.inPasteText.value = '';
+      });
+      document.getElementById('btn-import-paste').addEventListener('click', () => {
+        const ok = importFromText(el.inPasteText.value, '貼上資料');
+        if (ok !== false) el.inPasteText.value = '';
+      });
+
+      document.getElementById('btn-toggle-ref').addEventListener('click', () => {
+        el.refPanel.classList.toggle('hidden');
+      });
+      document.getElementById('btn-close-ref').addEventListener('click', () => {
+        el.refPanel.classList.add('hidden');
+      });
+
+      document.getElementById('btn-load-sample').addEventListener('click', () => {
+        setEditMode(null);
+        state.unit = 'cm';
+        state.items = [
+          { id: 's1', w: 120, h: 50, l: 15, qty: 1, unit: 'cm', gaugeOverride: 'auto', insulated: true,  note: '空調箱主送風管' },
+          { id: 's2', w: 60,  h: 40, l: 18, qty: 1, unit: 'cm', gaugeOverride: 'auto', insulated: true,  note: '辦公區主幹管' },
+          { id: 's3', w: 30,  h: 20, l: 12, qty: 2, unit: 'cm', gaugeOverride: 'auto', insulated: true,  note: '會議室分支管' },
+          { id: 's4', w: 50,  h: 30, l: 10, qty: 1, unit: 'cm', gaugeOverride: 'auto', insulated: false, note: '廁所排風管 (無保溫)' }
+        ];
+        syncControls();
+        el.inW.value = 60;
+        el.inH.value = 40;
+        el.inL.value = 10;
+        updateAll();
+        showToast('已載入 4 段台灣商辦空調風管範例');
+      });
+
+      document.getElementById('btn-clear-list').addEventListener('click', () => {
+        if (state.items.length === 0) return;
+        setEditMode(null);
+        state.items = [];
+        updateAll();
+        showToast('已清空估料清單');
+      });
+
+      document.getElementById('btn-copy-summary').addEventListener('click', async () => {
+        const text = buildTextSummary();
+        if (!text) {
+          showToast('清單目前為空，請先加入風管項目');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('已複製叫料摘要，可直接貼上 LINE 或報價單');
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('已複製叫料摘要');
+        }
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', exportCsv);
+      document.getElementById('btn-export-json').addEventListener('click', exportJson);
+
+      // Desktop light/dark theme persistence
+      const THEME_KEY = 'tw_hvac_duct_theme';
+      const btnToggleTheme = document.getElementById('btn-toggle-theme');
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        if (btnToggleTheme) {
+          btnToggleTheme.textContent = theme === 'dark' ? '淺色模式' : '深色模式';
+        }
+        try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+      }
+      (function initTheme() {
+        let saved = '';
+        try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (_) {}
+        if (!saved) {
+          saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        applyTheme(saved);
+      })();
+      if (btnToggleTheme) {
+        btnToggleTheme.addEventListener('click', () => {
+          const cur = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+          applyTheme(cur === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      // Initialize
+      loadState();
+      syncControls();
+      renderLivePreview();
+      renderBom();
+    })();
+  </script>
+</body>
+</html>
