@@ -409,7 +409,8 @@ const TOOLS_DATA = [
         if (tool.actionType === "link") {
           const safeHref = encodeURI(tool.url);
           const targetAttr = tool.openInNewTab ? ' target="_blank" rel="noopener noreferrer"' : "";
-          titleTriggerHtml = `<a class="card-link" href="${safeHref}"${targetAttr}>${escapeHtml(tool.title)}</a>`;
+          const workspaceAttr = !tool.openInNewTab ? ` data-workspace-tool="${escapeHtml(tool.id)}"` : "";
+          titleTriggerHtml = `<a class="card-link" href="${safeHref}"${targetAttr}${workspaceAttr}>${escapeHtml(tool.title)}</a>`;
           ctaHtml = isExternal
             ? `<span class="inline-flex items-center gap-1 text-xs font-bold" style="color: var(--accent);" aria-hidden="true">前往系統 <i data-lucide="external-link" class="cta-arrow w-3.5 h-3.5"></i></span>`
             : `<span class="inline-flex items-center gap-1 text-xs font-bold" style="color: var(--accent);" aria-hidden="true">開啟計算機 <i data-lucide="arrow-right" class="cta-arrow w-3.5 h-3.5"></i></span>`;
@@ -460,6 +461,20 @@ const TOOLS_DATA = [
         `;
       })
       .join("");
+
+    // 綁定站內工具卡片：改以整合工作區開啟，讓背景音樂跨工具連續播放不中斷
+    // （若按住 Ctrl / Cmd / Shift 或中鍵點擊，仍保留瀏覽器原生新分頁開啟行為）
+    for (const link of toolsGrid.querySelectorAll("a[data-workspace-tool]")) {
+      link.addEventListener("click", (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+          return;
+        }
+        const tool = TOOLS_DATA.find((t) => t.id === link.dataset.workspaceTool);
+        if (!tool) return;
+        event.preventDefault();
+        openToolInWorkspace(tool, { pushHistory: true, triggerEl: link });
+      });
+    }
 
     // 綁定卡片內建抽屜與「即將上線」按鈕
     for (const btn of toolsGrid.querySelectorAll("[data-open-drawer]")) {
@@ -617,10 +632,114 @@ const TOOLS_DATA = [
   });
 
   /* --------------------------------------------------------------------------
-   * 7. 初次啟動渲染
+   * 7. 整合式工具工作區（跨工具操作時背景音樂持續播放不中斷）
+   * -------------------------------------------------------------------------- */
+  const toolWorkspace = document.getElementById("tool-workspace");
+  const toolFrame = document.getElementById("tool-frame");
+  const workspaceTitle = document.getElementById("workspace-tool-title");
+  const workspaceOpenStandalone = document.getElementById("workspace-open-standalone");
+  const btnCloseWorkspace = document.getElementById("btn-close-workspace");
+
+  let activeWorkspaceToolId = null;
+  let lastWorkspaceTrigger = null;
+
+  function openToolInWorkspace(tool, { pushHistory = true, triggerEl = null } = {}) {
+    if (!toolWorkspace || !toolFrame || !tool?.url) return;
+    const encodedUrl = encodeURI(tool.url);
+    activeWorkspaceToolId = tool.id;
+    if (triggerEl) lastWorkspaceTrigger = triggerEl;
+
+    if (workspaceTitle) workspaceTitle.textContent = tool.title;
+    if (workspaceOpenStandalone) workspaceOpenStandalone.href = encodedUrl;
+    toolFrame.title = tool.title;
+
+    if (toolFrame.getAttribute("src") !== encodedUrl) {
+      toolFrame.setAttribute("src", encodedUrl);
+    }
+
+    toolWorkspace.hidden = false;
+    document.body.classList.add("workspace-open");
+    document.title = `${tool.title}｜呈安工程`;
+
+    if (pushHistory) {
+      const targetHash = `#tool=${encodeURIComponent(tool.id)}`;
+      if (window.location.hash !== targetHash) {
+        try {
+          window.history.pushState({ toolId: tool.id }, "", targetHash);
+        } catch {}
+      }
+    }
+    refreshIcons();
+  }
+
+  function closeToolWorkspace({ updateHistory = true } = {}) {
+    if (!toolWorkspace || toolWorkspace.hidden) return;
+    toolWorkspace.hidden = true;
+    document.body.classList.remove("workspace-open");
+    document.title = "呈安工程｜空調機電數位工具箱";
+    activeWorkspaceToolId = null;
+
+    if (updateHistory && window.location.hash.startsWith("#tool=")) {
+      try {
+        window.history.pushState({}, "", window.location.pathname + window.location.search);
+      } catch {
+        window.location.hash = "";
+      }
+    }
+
+    if (lastWorkspaceTrigger && document.contains(lastWorkspaceTrigger)) {
+      lastWorkspaceTrigger.focus();
+    }
+  }
+
+  btnCloseWorkspace?.addEventListener("click", () => {
+    closeToolWorkspace({ updateHistory: true });
+  });
+
+  // 攔截同源子工具頁內的「返回工具箱」連結，改以平滑關閉工作區方式回到首頁，不中斷背景音樂
+  toolFrame?.addEventListener("load", () => {
+    try {
+      const doc = toolFrame.contentDocument;
+      if (!doc) return;
+      doc.addEventListener("click", (event) => {
+        const anchor = event.target.closest?.("a[href]");
+        if (!anchor) return;
+        const href = anchor.getAttribute("href") ?? "";
+        if (href === "../index.html" || href === "./index.html" || href === "../") {
+          event.preventDefault();
+          closeToolWorkspace({ updateHistory: true });
+        }
+      });
+    } catch {
+      // 跨網域或受限情境略過
+    }
+  });
+
+  // 瀏覽器上一頁 / 下一頁或網址 hash 變動時同步工作區狀態
+  function syncWorkspaceFromHash() {
+    const match = window.location.hash.match(/^#tool=([^&]+)$/);
+    if (match) {
+      const toolId = decodeURIComponent(match[1]);
+      const tool = TOOLS_DATA.find((t) => t.id === toolId && t.actionType === "link" && !t.openInNewTab);
+      if (tool) {
+        if (activeWorkspaceToolId !== tool.id) {
+          openToolInWorkspace(tool, { pushHistory: false });
+        }
+        return;
+      }
+    }
+    closeToolWorkspace({ updateHistory: false });
+  }
+
+  window.addEventListener("popstate", syncWorkspaceFromHash);
+  window.addEventListener("hashchange", syncWorkspaceFromHash);
+
+  /* --------------------------------------------------------------------------
+   * 8. 初次啟動渲染
    * -------------------------------------------------------------------------- */
   loadMemo();
   renderCategories();
   renderTools();
   refreshIcons();
+  syncWorkspaceFromHash();
 })();

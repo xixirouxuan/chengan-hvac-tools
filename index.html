@@ -27,7 +27,7 @@
   <script src="https://unpkg.com/lucide@latest" defer></script>
 
   <!-- 自訂設計系統樣式 -->
-  <link rel="stylesheet" href="./style.css?v=20261128" />
+  <link rel="stylesheet" href="./style.css?v=20261130" />
 </head>
 <body class="antialiased flex flex-col min-h-dvh">
 
@@ -59,7 +59,39 @@
           </a>
 
           <!-- 手機版快捷控制群組 -->
-          <div class="flex items-center gap-2 lg:hidden">
+          <div class="flex items-center gap-1.5 lg:hidden">
+            <div
+              class="h-10 rounded-xl inline-flex items-center overflow-hidden"
+              style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+            >
+              <button
+                type="button"
+                data-bgm-play-toggle
+                aria-pressed="false"
+                aria-label="播放或暫停背景音樂"
+                title="播放／暫停背景音樂"
+                class="h-full px-2.5 inline-flex items-center justify-center cursor-pointer"
+                style="color: var(--accent);"
+              >
+                <span data-bgm-play-icon>
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                </span>
+              </button>
+              <button
+                type="button"
+                data-bgm-panel-trigger
+                popovertarget="bgm-popover"
+                aria-label="開啟背景音樂選單"
+                title="選擇背景樂曲與音量"
+                class="h-full pr-2.5 pl-1.5 inline-flex items-center justify-center gap-1 cursor-pointer border-l"
+                style="border-color: var(--border);"
+              >
+                <span class="bgm-eq" data-bgm-eq data-playing="false" style="color: var(--accent);" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </span>
+              </button>
+            </div>
+
             <button
               type="button"
               data-theme-toggle
@@ -122,8 +154,41 @@
           </button>
         </div>
 
-        <!-- 桌機版右側：深淺色切換鈕 + 今日工地備忘快速便籤 -->
+        <!-- 桌機版右側：輕快背景音樂 + 深淺色切換鈕 + 今日工地備忘快速便籤 -->
         <div class="hidden lg:flex items-center gap-2.5 shrink-0">
+          <div
+            class="h-10 rounded-xl inline-flex items-center overflow-hidden"
+            style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+          >
+            <button
+              type="button"
+              data-bgm-play-toggle
+              aria-pressed="false"
+              aria-label="播放或暫停背景音樂"
+              title="播放／暫停背景音樂"
+              class="h-full px-3 inline-flex items-center justify-center cursor-pointer transition-colors"
+              style="color: var(--accent);"
+            >
+              <span data-bgm-play-icon>
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+              </span>
+            </button>
+            <button
+              type="button"
+              data-bgm-panel-trigger
+              popovertarget="bgm-popover"
+              aria-label="開啟背景音樂選單"
+              title="選擇樂曲、調整音量或匯入本機音樂"
+              class="h-full px-3 inline-flex items-center gap-2 text-xs font-semibold cursor-pointer border-l transition-colors"
+              style="border-color: var(--border); color: var(--ink);"
+            >
+              <span class="bgm-eq" data-bgm-eq data-playing="false" style="color: var(--accent);" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              <span data-bgm-track-label class="max-w-28 truncate">背景音樂</span>
+            </button>
+          </div>
+
           <button
             id="btn-theme-toggle"
             type="button"
@@ -377,6 +442,114 @@
     </div>
   </dialog>
 
-  <script src="./app.js?v=20261128-6" defer></script>
+  <!-- =======================================================================
+       整合式工具工作區（內嵌開啟各計算機，背景音樂跨工具持續播放不中斷）
+       ======================================================================= -->
+  <section
+    id="tool-workspace"
+    class="tool-workspace"
+    hidden
+    aria-label="工具作業區"
+  >
+    <div class="glass-bar h-12 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <button
+          id="btn-close-workspace"
+          type="button"
+          class="h-8 px-2.5 sm:px-3 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer shrink-0 transition-colors"
+          style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+        >
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+          <span>返回工具箱</span>
+        </button>
+
+        <span
+          id="workspace-tool-title"
+          class="text-xs sm:text-sm font-bold truncate"
+          style="color: var(--ink);"
+        >
+          工具名稱
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- 工具工作區內建 BGM 快捷控制（與主頁共用同一個不中斷音訊引擎） -->
+        <div
+          class="h-8 rounded-lg inline-flex items-center overflow-hidden"
+          style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+        >
+          <button
+            type="button"
+            data-bgm-play-toggle
+            aria-pressed="false"
+            aria-label="播放或暫停背景音樂"
+            title="播放／暫停背景音樂"
+            class="h-full px-2.5 inline-flex items-center justify-center cursor-pointer"
+            style="color: var(--accent);"
+          >
+            <span data-bgm-play-icon>
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            </span>
+          </button>
+          <button
+            type="button"
+            data-bgm-panel-trigger
+            popovertarget="bgm-popover"
+            aria-label="開啟背景音樂選單"
+            title="選擇背景樂曲與調整音量"
+            class="h-full px-2 sm:px-2.5 inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer border-l"
+            style="border-color: var(--border); color: var(--ink);"
+          >
+            <span class="bgm-eq" data-bgm-eq data-playing="false" style="color: var(--accent);" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+            <span data-bgm-track-label class="hidden sm:inline max-w-24 truncate">背景音樂</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          data-open-memo
+          class="relative h-8 px-2.5 rounded-lg inline-flex items-center gap-1 text-xs font-medium cursor-pointer"
+          style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+          title="開啟今日工地備忘便籤"
+          aria-label="開啟今日工地備忘便籤"
+        >
+          <i data-lucide="notebook-pen" class="w-3.5 h-3.5" style="color: var(--warn);"></i>
+          <span class="hidden md:inline">便籤</span>
+          <span
+            data-memo-dot
+            class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full"
+            style="background-color: var(--warn);"
+            aria-hidden="true"
+          ></span>
+        </button>
+
+        <a
+          id="workspace-open-standalone"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="h-8 px-2.5 rounded-lg inline-flex items-center gap-1 text-xs font-medium transition-colors"
+          style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink-muted);"
+          title="在新分頁單獨開啟此工具"
+          aria-label="在新分頁單獨開啟此工具"
+        >
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">獨立視窗</span>
+        </a>
+      </div>
+    </div>
+
+    <iframe
+      id="tool-frame"
+      class="flex-1 w-full border-0"
+      style="background-color: var(--bg);"
+      title="呈安工程計算工具"
+    ></iframe>
+  </section>
+
+  <script src="./bgm-player.js?v=20261130" defer></script>
+  <script src="./app.js?v=20261130" defer></script>
 </body>
 </html>

@@ -468,6 +468,37 @@ dialog.modal-dialog[open] {
   transition: left 180ms ease;
 }
 
+/* ==========================================================================
+   整合式工具工作區（跨工具不中斷播放背景音樂）
+   ========================================================================== */
+
+.tool-workspace {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+}
+
+.tool-workspace[hidden] {
+  display: none;
+}
+
+body.workspace-open {
+  overflow: hidden;
+}
+
+[data-bgm-play-toggle][aria-pressed="true"] {
+  background-color: var(--accent-soft);
+}
+
+[data-bgm-play-toggle]:focus-visible,
+[data-bgm-panel-trigger]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 /* 減弱動態偏好尊重 */
 @media (prefers-reduced-motion: reduce) {
   .tool-card,
