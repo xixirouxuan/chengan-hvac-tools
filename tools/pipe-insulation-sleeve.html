@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>冰水管＋保溫外徑與預留套管／洗孔對應表｜呈安工程</title>
+  <meta name="description" content="呈安工程冰水管與保溫厚度完成外徑對應表：支援 CNS 鍍鋅鋼管 GIP、不銹鋼管 SUS304 (Sch.10S/40S) 與南亞 PVC 排水管，各管徑可獨立微調保溫厚度，自動對照 PVC 套管內徑與台灣現場 RC 洗孔鑽石管吋數／公分尺寸。" />
+
+  <!-- Google Fonts: Noto Sans TC + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+
+  <style>
+    /* ========================================================================
+       呈安工程｜空調機電數位工具箱 Design System
+       規範：Modern Industrial Minimalism + Glassmorphism
+       標準：Modern Web Guidance (dark-mode-toggle / responsive-table)
+       ======================================================================== */
+    :root {
+      color-scheme: light dark;
+
+      --bg-light: #edf1f6;
+      --bg-dark: #0f172a;
+
+      --surface-light: #ffffff;
+      --surface-dark: #1e293b;
+
+      --surface-glass-light: rgba(255, 255, 255, 0.9);
+      --surface-glass-dark: rgba(30, 41, 59, 0.84);
+
+      --surface-subtle-light: #f8fafc;
+      --surface-subtle-dark: #162033;
+
+      --border-light: #cbd5e1;
+      --border-dark: rgba(148, 163, 184, 0.22);
+
+      --border-strong-light: #94a3b8;
+      --border-strong-dark: rgba(56, 189, 248, 0.45);
+
+      --ink-light: #0f172a;
+      --ink-dark: #f1f5f9;
+
+      --ink-sec-light: #334155;
+      --ink-sec-dark: #cbd5e1;
+
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+
+      /* 主強調色：工程冷氣藍 */
+      --accent-light: #0284c7;
+      --accent-dark: #38bdf8;
+      --accent-ink-light: #ffffff;
+      --accent-ink-dark: #082032;
+      --accent-soft-light: rgba(2, 132, 199, 0.11);
+      --accent-soft-dark: rgba(56, 189, 248, 0.15);
+
+      /* 輔助警示色：安全橘 */
+      --warn-light: #d97706;
+      --warn-dark: #f59e0b;
+      --warn-soft-light: rgba(217, 119, 6, 0.13);
+      --warn-soft-dark: rgba(245, 158, 11, 0.16);
+
+      /* 狀態綠與超標紅 */
+      --ok-light: #15803d;
+      --ok-dark: #22c55e;
+      --ok-soft-light: rgba(21, 128, 61, 0.12);
+      --ok-soft-dark: rgba(34, 197, 94, 0.16);
+
+      --danger-light: #dc2626;
+      --danger-dark: #f87171;
+      --danger-soft-light: rgba(220, 38, 38, 0.12);
+      --danger-soft-dark: rgba(248, 113, 113, 0.16);
+
+      --scrollbar-track-light: #e2e8f0;
+      --scrollbar-track-dark: #0f172a;
+      --scrollbar-thumb-light: #64748b;
+      --scrollbar-thumb-dark: #475569;
+
+      /* 舊瀏覽器退回值 */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-glass: var(--surface-glass-light);
+      --surface-subtle: var(--surface-subtle-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --ink: var(--ink-light);
+      --ink-sec: var(--ink-sec-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-ink: var(--accent-ink-light);
+      --accent-soft: var(--accent-soft-light);
+      --warn: var(--warn-light);
+      --warn-soft: var(--warn-soft-light);
+      --ok: var(--ok-light);
+      --ok-soft: var(--ok-soft-light);
+      --danger: var(--danger-light);
+      --danger-soft: var(--danger-soft-light);
+      --scrollbar-track: var(--scrollbar-track-light);
+      --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-glass: var(--surface-glass-dark);
+        --surface-subtle: var(--surface-subtle-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --ink: var(--ink-dark);
+        --ink-sec: var(--ink-sec-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-ink: var(--accent-ink-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --warn: var(--warn-dark);
+        --warn-soft: var(--warn-soft-dark);
+        --ok: var(--ok-dark);
+        --ok-soft: var(--ok-soft-dark);
+        --danger: var(--danger-dark);
+        --danger-soft: var(--danger-soft-dark);
+        --scrollbar-track: var(--scrollbar-track-dark);
+        --scrollbar-thumb: var(--scrollbar-thumb-dark);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-glass: light-dark(var(--surface-glass-light), var(--surface-glass-dark));
+        --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+        --ink: light-dark(var(--ink-light), var(--ink-dark));
+        --ink-sec: light-dark(var(--ink-sec-light), var(--ink-sec-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+        --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --warn-soft: light-dark(var(--warn-soft-light), var(--warn-soft-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --ok-soft: light-dark(var(--ok-soft-light), var(--ok-soft-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --danger-soft: light-dark(var(--danger-soft-light), var(--danger-soft-dark));
+        --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+        --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+      }
+
+      /* 讓 :root color-scheme 與 <meta name="color-scheme"> 保持同步 */
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+
+      accent-color: var(--accent);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      --font-sans: "Noto Sans TC", "Microsoft JhengHei UI", "PingFang TC", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    @supports not (color: light-dark(white, black)) {
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-glass: var(--surface-glass-dark);
+        --surface-subtle: var(--surface-subtle-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --ink: var(--ink-dark);
+        --ink-sec: var(--ink-sec-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-ink: var(--accent-ink-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --warn: var(--warn-dark);
+        --warn-soft: var(--warn-soft-dark);
+        --ok: var(--ok-dark);
+        --ok-soft: var(--ok-soft-dark);
+        --danger: var(--danger-dark);
+        --danger-soft: var(--danger-soft-dark);
+        --scrollbar-track: var(--scrollbar-track-dark);
+        --scrollbar-thumb: var(--scrollbar-thumb-dark);
+      }
+
+      :root:has(> head > meta[name="color-scheme"][content="light"]) {
+        --bg: var(--bg-light);
+        --surface: var(--surface-light);
+        --surface-glass: var(--surface-glass-light);
+        --surface-subtle: var(--surface-subtle-light);
+        --border: var(--border-light);
+        --border-strong: var(--border-strong-light);
+        --ink: var(--ink-light);
+        --ink-sec: var(--ink-sec-light);
+        --muted: var(--muted-light);
+        --accent: var(--accent-light);
+        --accent-ink: var(--accent-ink-light);
+        --accent-soft: var(--accent-soft-light);
+        --warn: var(--warn-light);
+        --warn-soft: var(--warn-soft-light);
+        --ok: var(--ok-light);
+        --ok-soft: var(--ok-soft-light);
+        --danger: var(--danger-light);
+        --danger-soft: var(--danger-soft-light);
+        --scrollbar-track: var(--scrollbar-track-light);
+        --scrollbar-thumb: var(--scrollbar-thumb-light);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: var(--ink);
+    }
+
+    .font-mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .glass-bar {
+      background-color: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px -16px rgba(15, 23, 42, 0.35);
+    }
+
+    /* 主題切換鈕圖示分支（不依賴 JS class） */
+    .theme-option-dark { display: inline-flex; }
+    .theme-option-light { display: none; }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-option-dark { display: none; }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-option-light { display: inline-flex; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-dark { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-light { display: inline-flex; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-option-dark { display: inline-flex; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-option-light { display: none; }
+
+    /* 表單控制項 */
+    .field-control {
+      min-height: 42px;
+      background-color: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+      border-radius: 0.75rem;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .field-control:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .row-select {
+      min-height: 36px;
+      padding: 0.25rem 0.5rem;
+      background-color: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+      border-radius: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .row-select.is-modified {
+      border-color: var(--warn);
+      background-color: var(--warn-soft);
+      color: var(--ink);
+    }
+
+    .row-select:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .chip-btn {
+      min-height: 32px;
+      padding: 0.25rem 0.65rem;
+      border-radius: 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background-color: var(--surface-subtle);
+      color: var(--ink-sec);
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chip-btn[aria-pressed="true"] {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .action-btn:hover {
+      border-color: var(--accent) !important;
+    }
+
+    .action-btn:focus-visible,
+    .chip-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ========================================================================
+       Responsive Data Table (遵循 Modern Web Guidance: responsive-table)
+       ======================================================================== */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(680px, 74vh);
+      container-type: inline-size;
+      border-radius: 0.9rem;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.875rem;
+    }
+
+    .data-table caption {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      background-color: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+
+    .data-table thead th {
+      background-color: var(--surface-subtle);
+      color: var(--ink-sec);
+      font-weight: 700;
+      font-size: 0.76rem;
+      letter-spacing: 0.02em;
+      text-align: left;
+      padding: 0.75rem 0.85rem;
+      border-bottom: 1.5px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .data-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background-color: var(--surface);
+      text-align: left;
+      font-weight: 700;
+      padding: 0.72rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .data-table tbody td {
+      padding: 0.72rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .data-table tbody tr:hover th,
+    .data-table tbody tr:hover td {
+      background-color: var(--accent-soft);
+    }
+
+    .data-table tbody tr.is-highlighted th,
+    .data-table tbody tr.is-highlighted td {
+      background-color: var(--warn-soft);
+    }
+
+    /* 小螢幕自動轉卡片堆疊模式（Container Query） */
+    @container (width < 700px) {
+      .data-table.stackable,
+      .data-table.stackable thead,
+      .data-table.stackable tbody,
+      .data-table.stackable tr,
+      .data-table.stackable th,
+      .data-table.stackable td {
+        display: block;
+      }
+
+      .data-table.stackable thead {
+        display: none;
+      }
+
+      .data-table.stackable tbody {
+        padding: 0.75rem;
+      }
+
+      .data-table.stackable tbody tr {
+        margin-block-end: 0.9rem;
+        border: 1px solid var(--border);
+        border-radius: 0.85rem;
+        overflow: hidden;
+        background-color: var(--surface);
+      }
+
+      .data-table.stackable tbody tr:last-child {
+        margin-block-end: 0;
+      }
+
+      .data-table.stackable tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        inset-inline-start: auto;
+        z-index: 2;
+        background-color: var(--surface-subtle);
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 0.65rem 0.85rem;
+      }
+
+      .data-table.stackable tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.6rem 0.85rem;
+        border-bottom: 1px dashed var(--border);
+      }
+
+      .data-table.stackable tbody td:last-child {
+        border-bottom: none;
+      }
+
+      .data-table.stackable tbody td::before {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+
+      .data-table.stackable {
+        --label-2: "管材外徑 (mm)";
+        --label-3: "保溫厚度 (mm)";
+        --label-4: "含保溫完成外徑";
+        --label-5: "建議 PVC 套管";
+        --label-6: "建議 RC 洗孔尺寸";
+      }
+
+      .data-table.stackable td:nth-child(2)::before { content: var(--label-2); }
+      .data-table.stackable td:nth-child(3)::before { content: var(--label-3); }
+      .data-table.stackable td:nth-child(4)::before { content: var(--label-4); }
+      .data-table.stackable td:nth-child(5)::before { content: var(--label-5); }
+      .data-table.stackable td:nth-child(6)::before { content: var(--label-6); }
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 60;
+      padding: 0.7rem 1rem;
+      border-radius: 0.85rem;
+      background-color: var(--surface);
+      border: 1.5px solid var(--accent);
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .toast, .chip-btn, .field-control { transition: none; }
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-dvh">
+
+  <!-- =======================================================================
+       頂部工具導覽列（返回首頁 + 標題 + 複製 + 主題切換）
+       ======================================================================= -->
+  <header class="glass-bar sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <a
+            href="../index.html"
+            class="action-btn inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-semibold shrink-0 transition-colors"
+            style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4" style="color: var(--accent);"></i>
+            <span>返回工具箱首頁</span>
+          </a>
+
+          <div class="min-w-0 leading-tight">
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight truncate" style="color: var(--ink);">
+                冰水管＋保溫外徑與套管／洗孔對應表
+              </h1>
+              <span
+                class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono-num font-bold shrink-0"
+                style="background-color: var(--accent-soft); color: var(--accent);"
+              >
+                CNS 標準
+              </span>
+            </div>
+            <p class="text-xs truncate mt-0.5" style="color: var(--muted);">
+              呈安工程｜預留 PVC 套管內徑檢核・台灣 RC 鑽石管洗孔吋數／公分對照
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="btn-copy-table"
+            type="button"
+            class="action-btn inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-semibold cursor-pointer transition-colors"
+            style="background-color: var(--accent-soft); border: 1px solid var(--border-strong); color: var(--accent);"
+            title="複製目前對照表文字摘要（方便貼到 LINE 或標單備忘）"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">複製對應表</span>
+            <span class="sm:hidden">複製</span>
+          </button>
+
+          <button
+            id="btn-theme-toggle"
+            type="button"
+            data-theme-toggle
+            class="action-btn inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-semibold cursor-pointer transition-colors"
+            style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+            title="切換辦公室護眼深色模式／工地強光高對比淺色模式"
+          >
+            <span class="theme-option-dark items-center gap-1.5">
+              <i data-lucide="moon" class="w-4 h-4" style="color: var(--accent);"></i>
+              <span class="hidden sm:inline">辦公室深色</span>
+              <span class="sr-only">切換為辦公室護眼深色模式</span>
+            </span>
+            <span class="theme-option-light items-center gap-1.5">
+              <i data-lucide="sun" class="w-4 h-4" style="color: var(--warn);"></i>
+              <span class="hidden sm:inline">工地高對比</span>
+              <span class="sr-only">切換為工地強光高對比淺色模式</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       主內容區
+       ======================================================================= -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-5">
+
+    <!-- 參數設定控制列 -->
+    <section class="panel-card rounded-2xl p-4 sm:p-5 space-y-4" aria-labelledby="controls-heading">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b" style="border-color: var(--border);">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background-color: var(--accent-soft); color: var(--accent);" aria-hidden="true">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h2 id="controls-heading" class="text-sm sm:text-base font-bold" style="color: var(--ink);">管材、套管與間隙設定</h2>
+            <p class="text-[11px]" style="color: var(--muted);">
+              核心公式：<span class="font-mono-num font-semibold" style="color: var(--ink-sec);">完成外徑 = 管材外徑 + (保溫厚度 × 2)</span>；套管以<strong style="color: var(--ink-sec);">實測內徑 ≥ 完成外徑 + 間隙</strong>向上選級
+            </p>
+          </div>
+        </div>
+
+        <button
+          id="btn-reset-insulation"
+          type="button"
+          class="action-btn inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl text-xs font-semibold cursor-pointer"
+          style="background-color: var(--warn-soft); border: 1px solid var(--warn); color: var(--warn);"
+        >
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>重置為預設保溫</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+        <!-- 1. 管材選擇 -->
+        <div class="lg:col-span-4 space-y-1.5">
+          <label for="select-material" class="block text-xs font-bold" style="color: var(--muted);">
+            1. 管材規格（CNS 台灣常用外徑）
+          </label>
+          <select id="select-material" class="field-control w-full px-3 text-sm font-semibold">
+            <option value="gip">鍍鋅鋼管 GIP（CNS 6445・預設）</option>
+            <option value="sus_sch">不銹鋼管 SUS304（CNS 6331・Sch.10S / 40S）</option>
+            <option value="pvc_drain">PVC 排水管（CNS 1298 南亞 A/B 管・預設保溫 19mm）</option>
+          </select>
+        </div>
+
+        <!-- 2. 套管等級 -->
+        <div class="lg:col-span-3 space-y-1.5">
+          <label for="select-sleeve-class" class="block text-xs font-bold" style="color: var(--muted);">
+            2. 預留 PVC 套管管別（依內徑檢核）
+          </label>
+          <select id="select-sleeve-class" class="field-control w-full px-3 text-sm font-semibold">
+            <option value="A">PVC A 管（VU 薄管・一般套管常用）</option>
+            <option value="B">PVC B 管（VP 厚管・穿樑／高強度）</option>
+          </select>
+        </div>
+
+        <!-- 3. 餘裕間隙 -->
+        <div class="lg:col-span-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="input-clearance" class="block text-xs font-bold" style="color: var(--muted);">
+              3. 施工餘裕間隙（直徑總和）
+            </label>
+            <span class="text-[11px] font-mono-num" style="color: var(--muted);">單邊約 <strong id="half-clearance">2.5</strong> mm</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <input
+                id="input-clearance"
+                type="number"
+                min="0"
+                max="80"
+                step="5"
+                value="5"
+                class="field-control font-mono-num font-bold w-full pl-3 pr-11 text-right text-sm"
+              />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono-num font-semibold" style="color: var(--muted);">mm</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" class="chip-btn font-mono-num" data-clearance="5" aria-pressed="true">+5</button>
+              <button type="button" class="chip-btn font-mono-num" data-clearance="10">+10</button>
+              <button type="button" class="chip-btn font-mono-num" data-clearance="15">+15</button>
+              <button type="button" class="chip-btn font-mono-num" data-clearance="20">+20</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. 快速篩選／外包皮 -->
+        <div class="lg:col-span-2 space-y-1.5">
+          <label class="block text-xs font-bold" style="color: var(--muted);">
+            4. 附加選項
+          </label>
+          <label
+            class="flex items-center gap-2 min-h-[42px] px-3 rounded-xl cursor-pointer select-none text-xs font-semibold"
+            style="background-color: var(--surface-subtle); border: 1.5px solid var(--border); color: var(--ink);"
+          >
+            <input id="chk-cladding" type="checkbox" class="w-4 h-4 rounded cursor-pointer" />
+            <span>外包鋁／白鐵皮 (+2mm)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 當前模式說明條 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs" style="color: var(--muted);">
+        <div id="material-note" class="flex items-center gap-1.5">
+          <i data-lucide="info" class="w-3.5 h-3.5 shrink-0" style="color: var(--accent);"></i>
+          <span>目前選用：鍍鋅鋼管 GIP (CNS 6445)｜預設保溫：15A~32A=25mm、40A~50A=32mm、65A~80A=40mm、100A↑=50mm</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1 text-[11px]">
+            <span class="w-2.5 h-2.5 rounded-sm inline-block" style="background-color: var(--warn-soft); border: 1px solid var(--warn);"></span>
+            橘底表示已手動微調保溫厚度
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 主對應表 -->
+    <section class="panel-card rounded-2xl p-4 sm:p-5 space-y-3" aria-labelledby="main-table-heading">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background-color: var(--accent-soft); color: var(--accent);" aria-hidden="true">
+            <i data-lucide="table-2" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h2 id="main-table-heading" class="text-sm sm:text-base font-bold" style="color: var(--ink);">
+              管徑・保溫外徑・PVC 套管與 RC 洗孔對應總表
+            </h2>
+            <p class="text-[11px]" style="color: var(--muted);">
+              每列「保溫厚度」皆可獨立下拉調整，系統會自動記憶於瀏覽器並即時重算
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="quick-jump" class="text-xs font-semibold" style="color: var(--muted);">快速定位：</label>
+          <select id="quick-jump" class="row-select">
+            <option value="">全部管徑 (15A~300A)</option>
+          </select>
+        </div>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="pipe-table-caption"
+        class="table-wrapper"
+      >
+        <table class="data-table stackable" id="pipe-table">
+          <caption id="pipe-table-caption">
+            單位：mm（洗孔同時標示現場慣用吋數與實際約略公分 cm）。「直接洗孔」為穿保溫管不埋套管；「埋套管開孔」為套管外徑 +10mm 灌漿縫之對應鑽石管。
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">標稱管徑 (A / 吋)</th>
+              <th scope="col">管材外徑 (mm)</th>
+              <th scope="col">保溫厚度 (mm)</th>
+              <th scope="col">含保溫完成外徑</th>
+              <th scope="col">建議預留 PVC 套管（依內徑）</th>
+              <th scope="col">建議 RC 洗孔尺寸（吋／cm）</th>
+            </tr>
+          </thead>
+          <tbody id="pipe-table-body">
+            <!-- JS 動態渲染 -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 現場實務提醒 -->
+      <div
+        class="rounded-xl p-3.5 flex items-start gap-2.5 text-xs leading-relaxed"
+        style="background-color: var(--warn-soft); border: 1px solid var(--warn); color: var(--ink);"
+      >
+        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--warn);"></i>
+        <div>
+          <strong>工地現場與防火區劃提醒：</strong>
+          1. 若管路穿越<strong>防火區劃牆／樓板</strong>，依建築技術規則與消防規範，可燃性橡塑保溫（NBR）通常不得連續貫穿，需改採防火填塞或防火套環，請依設計圖說核對套管尺寸。
+          2. 管段若有接頭（由令、法蘭、溝槽卡箍）需通過孔洞，請依接頭最大外徑再加大一級洗孔。
+        </div>
+      </div>
+    </section>
+
+    <!-- 附表：台灣現場 RC 洗孔鑽石管 吋數 ↔ 公分/mm 速查表 -->
+    <section class="panel-card rounded-2xl p-4 sm:p-5 space-y-3" aria-labelledby="drill-ref-heading">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background-color: var(--accent-soft); color: var(--accent);" aria-hidden="true">
+            <i data-lucide="circle-dot" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h2 id="drill-ref-heading" class="text-sm sm:text-base font-bold" style="color: var(--ink);">
+              台灣現場 RC 洗孔鑽石管（吋 ↔ 公分 / mm）速查對照表
+            </h2>
+            <p class="text-[11px]" style="color: var(--muted);">
+              洗孔師傅報的「3" 約 7.5cm（俗稱 7cm）、3-1/2" 約 9cm、4" 約 10.2cm、4-1/2" 約 11cm」係依台灣標準水鑽鑽石管實測孔徑，非單純 1"×2.54cm
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="drill-table-caption"
+        class="table-wrapper"
+        style="max-block-size: 360px;"
+      >
+        <table class="data-table">
+          <caption id="drill-table-caption">
+            台灣常用 RC 水鑽鑽石管標稱吋數與實際洗孔直徑對照（各廠牌刀頭略有 ±1~2mm 誤差，實際仍以現場鑽管為準）
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">洗孔標稱吋數</th>
+              <th scope="col">實際孔徑 (mm)</th>
+              <th scope="col">現場約略公分 (cm)</th>
+              <th scope="col">常見用途參考</th>
+            </tr>
+          </thead>
+          <tbody id="drill-table-body">
+            <!-- JS 動態渲染 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 pb-8 pt-2 text-xs flex flex-wrap items-center justify-between gap-2" style="color: var(--muted);">
+    <span>呈安工程｜空調機電數位工具箱・所有設定僅存於本機瀏覽器 localStorage</span>
+    <span class="font-mono-num">CNS 6445 / CNS 6331 / CNS 1298</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ======================================================================
+         1. 工程標準資料庫（CNS 台灣實務基準）
+         ====================================================================== */
+      const STORAGE_KEY = "chengan_pipe_sleeve_v2";
+      const THEME_STORAGE_KEY = "color-scheme";
+
+      // 管徑清單（15A ~ 300A）
+      // steelOd: CNS 6445 (GIP) & CNS 6331 (SUS304 Sch.10S/40S) 相同外徑
+      // pvcOd  : CNS 1298 南亞 PVC-U A/B 管平均外徑
+      const PIPE_SIZES = [
+        { a: 15,  inch: '1/2"',   pvcMark: "16 (4分)",  steelOd: 21.7,  pvcOd: 22.0 },
+        { a: 20,  inch: '3/4"',   pvcMark: "20 (6分)",  steelOd: 27.2,  pvcOd: 26.0 },
+        { a: 25,  inch: '1"',     pvcMark: "27 (1\")",  steelOd: 34.0,  pvcOd: 34.0 },
+        { a: 32,  inch: '1-1/4"', pvcMark: "35 (1\"2)", steelOd: 42.7,  pvcOd: 42.0 },
+        { a: 40,  inch: '1-1/2"', pvcMark: "40 (1\"半)", steelOd: 48.6,  pvcOd: 48.0 },
+        { a: 50,  inch: '2"',     pvcMark: "50 (2\")",  steelOd: 60.5,  pvcOd: 60.0 },
+        { a: 65,  inch: '2-1/2"', pvcMark: "65 (2\"半)", steelOd: 76.3,  pvcOd: 76.0 },
+        { a: 80,  inch: '3"',     pvcMark: "80 (3\")",  steelOd: 89.1,  pvcOd: 89.0 },
+        { a: 100, inch: '4"',     pvcMark: "100 (4\")", steelOd: 114.3, pvcOd: 114.0 },
+        { a: 125, inch: '5"',     pvcMark: "125 (5\")", steelOd: 139.8, pvcOd: 140.0 },
+        { a: 150, inch: '6"',     pvcMark: "150 (6\")", steelOd: 165.2, pvcOd: 165.0 },
+        { a: 200, inch: '8"',     pvcMark: "200 (8\")", steelOd: 216.3, pvcOd: 216.0 },
+        { a: 250, inch: '10"',    pvcMark: "250 (10\")", steelOd: 267.4, pvcOd: 267.0 },
+        { a: 300, inch: '12"',    pvcMark: "300 (12\")", steelOd: 318.5, pvcOd: 318.0 }
+      ];
+
+      // 保溫厚度下拉選項（mm）
+      const INSULATION_OPTIONS = [
+        { val: 9,  label: "9 mm (排水)" },
+        { val: 13, label: "13 mm" },
+        { val: 19, label: "19 mm" },
+        { val: 25, label: "25 mm" },
+        { val: 32, label: "32 mm" },
+        { val: 38, label: "38 mm" },
+        { val: 40, label: "40 mm (棉/PU)" },
+        { val: 50, label: "50 mm" }
+      ];
+
+      // 南亞 PVC-U 套管規格（CNS 1298，常備管徑 2" ~ 24"，內徑依 OD - 2×t 實算）
+      const PVC_SLEEVES = [
+        { a: 50,  inch: '2"',     od: 60,  idA: 56.4,  tA: 1.8,  idB: 51.8,  tB: 4.1 },
+        { a: 65,  inch: '2-1/2"', od: 76,  idA: 71.6,  tA: 2.2,  idB: 67.8,  tB: 4.1 },
+        { a: 80,  inch: '3"',     od: 89,  idA: 83.6,  tA: 2.7,  idB: 78.2,  tB: 5.4 },
+        { a: 100, inch: '4"',     od: 114, idA: 107.8, tA: 3.1,  idB: 100.8, tB: 6.6 },
+        { a: 125, inch: '5"',     od: 140, idA: 131.8, tA: 4.1,  idB: 126.0, tB: 7.0 },
+        { a: 150, inch: '6"',     od: 165, idA: 154.8, tA: 5.1,  idB: 147.2, tB: 8.9 },
+        { a: 200, inch: '8"',     od: 216, idA: 203.2, tA: 6.4,  idB: 195.4, tB: 10.3 },
+        { a: 250, inch: '10"',    od: 267, idA: 251.4, tA: 7.8,  idB: 241.6, tB: 12.7 },
+        { a: 300, inch: '12"',    od: 318, idA: 299.6, tA: 9.2,  idB: 287.8, tB: 15.1 },
+        { a: 350, inch: '14"',    od: 370, idA: 349.2, tA: 10.4, idB: 334.0, tB: 18.0 },
+        { a: 400, inch: '16"',    od: 420, idA: 396.4, tA: 11.8, idB: 379.2, tB: 20.4 },
+        { a: 450, inch: '18"',    od: 470, idA: 443.6, tA: 13.2, idB: 424.2, tB: 22.9 },
+        { a: 500, inch: '20"',    od: 520, idA: 490.8, tA: 14.6, idB: 469.4, tB: 25.3 },
+        { a: 600, inch: '24"',    od: 630, idA: 594.4, tA: 17.8, idB: 568.6, tB: 30.7 }
+      ];
+
+      // 台灣現場 RC 水鑽洗孔鑽石管對照表（依台灣工地標準鑽石管孔徑）
+      const CORE_DRILL_SIZES = [
+        { label: '1"',     mm: 27,  cmText: "約 2.7 cm", note: "小電管／單管穿牆" },
+        { label: '1-1/4"', mm: 33,  cmText: "約 3.3 cm", note: "給水支管" },
+        { label: '1-1/2"', mm: 41,  cmText: "約 4.1 cm", note: "排水／電管" },
+        { label: '2"',     mm: 53,  cmText: "約 5.3 cm", note: "分離式冷氣冷媒管（小孔）" },
+        { label: '2-1/2"', mm: 65,  cmText: "約 6.5 cm", note: "分離式冷氣標準孔／排水穿牆" },
+        { label: '3"',     mm: 75,  cmText: "約 7.5 cm（俗稱 7cm）", note: "冷氣多管／20A~25A 排水管含保溫" },
+        { label: '3-1/2"', mm: 90,  cmText: "約 9.0 cm（俗稱 9cm）", note: "20A~25A 冰水管含保溫常用洗孔" },
+        { label: '4"',     mm: 102, cmText: "約 10.2 cm", note: "32A 冰水管含保溫／3\" 套管開孔" },
+        { label: '4-1/2"', mm: 110, cmText: "約 11.0 cm", note: "32A~40A 冰水管含保溫" },
+        { label: '5"',     mm: 128, cmText: "約 12.8 cm", note: "40A~50A 冰水管含保溫／4\" 套管開孔" },
+        { label: '6"',     mm: 152, cmText: "約 15.2 cm", note: "50A~65A 冰水管含保溫／5\" 套管開孔" },
+        { label: '7"',     mm: 180, cmText: "約 18.0 cm", note: "65A~80A 冰水管含保溫／6\" 套管開孔" },
+        { label: '8"',     mm: 200, cmText: "約 20.0 cm", note: "80A 冰水管含保溫" },
+        { label: '9"',     mm: 230, cmText: "約 23.0 cm", note: "100A 冰水管含保溫／8\" 套管開孔" },
+        { label: '10"',    mm: 253, cmText: "約 25.3 cm", note: "100A~125A 幹管含保溫" },
+        { label: '11"',    mm: 281, cmText: "約 28.1 cm", note: "125A~150A 幹管含保溫／10\" 套管開孔" },
+        { label: '12"',    mm: 306, cmText: "約 30.6 cm", note: "150A 幹管含保溫" },
+        { label: '14"',    mm: 353, cmText: "約 35.3 cm", note: "200A 幹管含保溫／12\" 套管開孔" },
+        { label: '16"',    mm: 400, cmText: "約 40.0 cm", note: "250A 幹管含保溫／14\" 套管開孔" },
+        { label: '18"',    mm: 450, cmText: "約 45.0 cm", note: "300A 幹管含保溫／16\" 套管開孔" },
+        { label: '20"',    mm: 500, cmText: "約 50.0 cm", note: "大口徑幹管／18\" 套管開孔" },
+        { label: '22"',    mm: 550, cmText: "約 55.0 cm", note: "20\" 套管開孔" },
+        { label: '24"',    mm: 600, cmText: "約 60.0 cm", note: "大型預留孔（逾 60cm 改切割工法）" }
+      ];
+
+      const MATERIAL_INFO = {
+        gip: {
+          name: "鍍鋅鋼管 GIP (CNS 6445)",
+          note: "鍍鋅鋼管 GIP (CNS 6445)｜預設保溫：15A~32A=25mm、40A~50A=32mm、65A~80A=40mm、100A↑=50mm"
+        },
+        sus_sch: {
+          name: "不銹鋼管 SUS304 (Sch.10S / 40S)",
+          note: "不銹鋼管 SUS304 (CNS 6331)｜Sch.10S 與 Sch.40S 外徑相同（同 CNS 鋼管外徑），差異僅在壁厚"
+        },
+        pvc_drain: {
+          name: "PVC 排水管 (CNS 1298 南亞 A/B 管)",
+          note: "PVC 排水管 (CNS 1298 南亞 A/B 管，同吋外徑相同)｜預設冷凝排水保溫 19mm，每列可獨立微調"
+        }
+      };
+
+      function getDefaultInsulation(material, sizeA) {
+        if (material === "pvc_drain") return 19;
+        if (sizeA <= 32) return 25;
+        if (sizeA <= 50) return 32;
+        if (sizeA <= 80) return 40;
+        return 50;
+      }
+
+      /* ======================================================================
+         2. 狀態管理與 localStorage
+         ====================================================================== */
+      const defaultState = {
+        material: "gip",
+        sleeveClass: "A",
+        clearance: 5,
+        cladding: false,
+        // 各管材分開記憶手動覆寫的保溫厚度 { gip: { "50": 38 }, pvc_drain: { ... } }
+        overrides: { gip: {}, sus_sch: {}, pvc_drain: {} },
+        highlightA: ""
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            material: MATERIAL_INFO[parsed.material] ? parsed.material : "gip",
+            sleeveClass: parsed.sleeveClass === "B" ? "B" : "A",
+            clearance: Number.isFinite(Number(parsed.clearance)) ? Math.max(0, Math.min(80, Number(parsed.clearance))) : 5,
+            cladding: Boolean(parsed.cladding),
+            overrides: {
+              gip: parsed.overrides?.gip || {},
+              sus_sch: parsed.overrides?.sus_sch || {},
+              pvc_drain: parsed.overrides?.pvc_drain || {}
+            },
+            highlightA: ""
+          };
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            material: state.material,
+            sleeveClass: state.sleeveClass,
+            clearance: state.clearance,
+            cladding: state.cladding,
+            overrides: state.overrides
+          }));
+        } catch {}
+      }
+
+      /* ======================================================================
+         3. 核心計算函式
+         ====================================================================== */
+      function getPipeOd(sizeObj, material) {
+        return material === "pvc_drain" ? sizeObj.pvcOd : sizeObj.steelOd;
+      }
+
+      function getRowInsulation(sizeA) {
+        const custom = state.overrides[state.material]?.[String(sizeA)];
+        return custom !== undefined ? Number(custom) : getDefaultInsulation(state.material, sizeA);
+      }
+
+      function findRecommendedSleeve(minRequiredId, sleeveClass) {
+        for (const s of PVC_SLEEVES) {
+          const id = sleeveClass === "B" ? s.idB : s.idA;
+          const t = sleeveClass === "B" ? s.tB : s.tA;
+          if (id >= minRequiredId) {
+            return { ...s, id, t, classLabel: sleeveClass === "B" ? "B管(厚)" : "A管(薄)" };
+          }
+        }
+        return null;
+      }
+
+      function findCoreDrill(minRequiredMm) {
+        for (const d of CORE_DRILL_SIZES) {
+          if (d.mm >= minRequiredMm) return d;
+        }
+        return null;
+      }
+
+      function formatCm(mm) {
+        return (mm / 10).toFixed(1).replace(/\.0$/, "");
+      }
+
+      /* ======================================================================
+         4. DOM 渲染
+         ====================================================================== */
+      const elMaterial = document.getElementById("select-material");
+      const elSleeveClass = document.getElementById("select-sleeve-class");
+      const elClearance = document.getElementById("input-clearance");
+      const elHalfClearance = document.getElementById("half-clearance");
+      const elCladding = document.getElementById("chk-cladding");
+      const elMaterialNote = document.getElementById("material-note");
+      const elTableBody = document.getElementById("pipe-table-body");
+      const elDrillBody = document.getElementById("drill-table-body");
+      const elQuickJump = document.getElementById("quick-jump");
+      const elToast = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        elToast.textContent = msg;
+        elToast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => elToast.classList.remove("show"), 2200);
+      }
+
+      function renderQuickJump() {
+        const frag = document.createDocumentFragment();
+        const defOpt = document.createElement("option");
+        defOpt.value = "";
+        defOpt.textContent = "全部管徑 (15A~300A)";
+        frag.appendChild(defOpt);
+        for (const row of PIPE_SIZES) {
+          const opt = document.createElement("option");
+          opt.value = String(row.a);
+          opt.textContent = `${row.a}A (${row.inch})`;
+          frag.appendChild(opt);
+        }
+        elQuickJump.replaceChildren(frag);
+      }
+
+      function renderDrillRefTable() {
+        const frag = document.createDocumentFragment();
+        for (const d of CORE_DRILL_SIZES) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <th scope="row" class="font-mono-num">${d.label}</th>
+            <td class="font-mono-num font-bold" style="color: var(--accent);">Ø ${d.mm} mm</td>
+            <td class="font-mono-num font-semibold">${d.cmText}</td>
+            <td class="text-xs" style="color: var(--muted);">${d.note}</td>
+          `;
+          frag.appendChild(tr);
+        }
+        elDrillBody.replaceChildren(frag);
+      }
+
+      function syncControls() {
+        elMaterial.value = state.material;
+        elSleeveClass.value = state.sleeveClass;
+        elClearance.value = String(state.clearance);
+        elHalfClearance.textContent = (state.clearance / 2).toFixed(1).replace(/\.0$/, "");
+        elCladding.checked = state.cladding;
+
+        document.querySelectorAll("[data-clearance]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(Number(btn.dataset.clearance) === state.clearance));
+        });
+
+        elMaterialNote.innerHTML = `
+          <i data-lucide="info" class="w-3.5 h-3.5 shrink-0" style="color: var(--accent);"></i>
+          <span>目前選用：${MATERIAL_INFO[state.material].note}</span>
+        `;
+        if (window.lucide) window.lucide.createIcons({ nodes: [elMaterialNote] });
+      }
+
+      function renderMainTable() {
+        const frag = document.createDocumentFragment();
+        const claddingAdd = state.cladding ? 2 : 0;
+
+        for (const item of PIPE_SIZES) {
+          const od = getPipeOd(item, state.material);
+          const defIns = getDefaultInsulation(state.material, item.a);
+          const ins = getRowInsulation(item.a);
+          const isModified = ins !== defIns;
+
+          const finishOd = +(od + ins * 2 + claddingAdd).toFixed(1);
+          const minTarget = +(finishOd + state.clearance).toFixed(1);
+
+          const sleeve = findRecommendedSleeve(minTarget, state.sleeveClass);
+          const directDrill = findCoreDrill(minTarget);
+          const sleeveDrill = sleeve ? findCoreDrill(sleeve.od + 10) : null;
+
+          const tr = document.createElement("tr");
+          tr.dataset.sizeA = String(item.a);
+          if (state.highlightA === String(item.a)) {
+            tr.classList.add("is-highlighted");
+          }
+
+          // 標稱管徑欄
+          const pvcSub = state.material === "pvc_drain"
+            ? `<div class="text-[11px] font-normal" style="color: var(--muted);">南亞標稱 ${item.pvcMark}</div>`
+            : "";
+
+          // 保溫下拉選單 HTML
+          const selectOpts = INSULATION_OPTIONS.map((o) =>
+            `<option value="${o.val}"${o.val === ins ? " selected" : ""}>${o.label}</option>`
+          ).join("");
+
+          // 套管欄內容
+          let sleeveHtml = "";
+          if (sleeve) {
+            const actualGap = +(sleeve.id - finishOd).toFixed(1);
+            sleeveHtml = `
+              <div class="text-right sm:text-left">
+                <div class="font-mono-num font-bold text-sm" style="color: var(--ink);">
+                  PVC ${sleeve.a}A (${sleeve.inch}) <span class="text-xs font-semibold" style="color: var(--accent);">${sleeve.classLabel}</span>
+                </div>
+                <div class="font-mono-num text-[11px]" style="color: var(--muted);">
+                  內徑 ${sleeve.id}・外徑 ${sleeve.od}・壁厚 ${sleeve.t} mm（淨餘 +${actualGap}mm）
+                </div>
+              </div>
+            `;
+          } else {
+            sleeveHtml = `
+              <span class="font-mono-num text-xs font-bold" style="color: var(--danger);">
+                逾 24" 標準 PVC 管（改鋼套管／預留方孔）
+              </span>
+            `;
+          }
+
+          // 洗孔欄內容
+          const directText = directDrill
+            ? `<strong class="font-mono-num" style="color: var(--accent);">${directDrill.label}</strong> <span class="font-mono-num text-xs">(Ø${directDrill.mm}mm / ${formatCm(directDrill.mm)}cm)</span>`
+            : `<span class="font-mono-num text-xs font-bold" style="color: var(--danger);">逾 24" (改切割開孔)</span>`;
+
+          const sleeveDrillText = sleeveDrill
+            ? `${sleeveDrill.label} (Ø${sleeveDrill.mm}mm / ${formatCm(sleeveDrill.mm)}cm)`
+            : "逾 24\" 改切割";
+
+          tr.innerHTML = `
+            <th scope="row">
+              <div class="font-mono-num text-sm font-bold" style="color: var(--ink);">
+                ${item.a}A <span style="color: var(--muted);">(${item.inch})</span>
+              </div>
+              ${pvcSub}
+            </th>
+            <td class="font-mono-num font-semibold" style="color: var(--ink-sec);">
+              ${od.toFixed(1)} mm
+            </td>
+            <td>
+              <select
+                class="row-select${isModified ? " is-modified" : ""}"
+                data-ins-a="${item.a}"
+                aria-label="${item.a}A 保溫厚度"
+              >
+                ${selectOpts}
+              </select>
+            </td>
+            <td>
+              <div class="text-right sm:text-left">
+                <span class="font-mono-num text-base font-bold" style="color: var(--accent);">
+                  ${finishOd.toFixed(1)} mm
+                </span>
+                <div class="font-mono-num text-[11px]" style="color: var(--muted);">
+                  含間隙 ≥ ${minTarget.toFixed(1)} mm
+                </div>
+              </div>
+            </td>
+            <td>${sleeveHtml}</td>
+            <td>
+              <div class="text-right sm:text-left space-y-0.5">
+                <div class="text-xs">
+                  <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold mr-1" style="background-color: var(--accent-soft); color: var(--accent);">直接洗孔</span>
+                  ${directText}
+                </div>
+                <div class="text-[11px] font-mono-num" style="color: var(--muted);">
+                  埋套管開孔：${sleeveDrillText}
+                </div>
+              </div>
+            </td>
+          `;
+
+          frag.appendChild(tr);
+        }
+
+        elTableBody.replaceChildren(frag);
+      }
+
+      /* ======================================================================
+         5. 事件綁定
+         ====================================================================== */
+      elMaterial.addEventListener("change", () => {
+        state.material = elMaterial.value;
+        saveState();
+        syncControls();
+        renderMainTable();
+        showToast(`已切換管材：${MATERIAL_INFO[state.material].name}`);
+      });
+
+      elSleeveClass.addEventListener("change", () => {
+        state.sleeveClass = elSleeveClass.value;
+        saveState();
+        renderMainTable();
+      });
+
+      elClearance.addEventListener("input", () => {
+        const val = Number(elClearance.value);
+        if (!Number.isFinite(val)) return;
+        state.clearance = Math.max(0, Math.min(80, val));
+        elHalfClearance.textContent = (state.clearance / 2).toFixed(1).replace(/\.0$/, "");
+        document.querySelectorAll("[data-clearance]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(Number(btn.dataset.clearance) === state.clearance));
+        });
+        saveState();
+        renderMainTable();
+      });
+
+      document.querySelectorAll("[data-clearance]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.clearance = Number(btn.dataset.clearance);
+          saveState();
+          syncControls();
+          renderMainTable();
+        });
+      });
+
+      elCladding.addEventListener("change", () => {
+        state.cladding = elCladding.checked;
+        saveState();
+        renderMainTable();
+      });
+
+      // 每列保溫厚度獨立調整（事件委派）
+      elTableBody.addEventListener("change", (e) => {
+        const sel = e.target.closest("select[data-ins-a]");
+        if (!sel) return;
+        const sizeA = Number(sel.dataset.insA);
+        const val = Number(sel.value);
+        const defVal = getDefaultInsulation(state.material, sizeA);
+        if (val === defVal) {
+          delete state.overrides[state.material][String(sizeA)];
+        } else {
+          state.overrides[state.material][String(sizeA)] = val;
+        }
+        saveState();
+        renderMainTable();
+      });
+
+      // 一鍵重置目前管材的保溫厚度
+      document.getElementById("btn-reset-insulation").addEventListener("click", () => {
+        state.overrides[state.material] = {};
+        saveState();
+        renderMainTable();
+        showToast("已重置為預設保溫厚度");
+      });
+
+      // 快速定位單一管徑
+      elQuickJump.addEventListener("change", () => {
+        state.highlightA = elQuickJump.value;
+        renderMainTable();
+        if (state.highlightA) {
+          const targetRow = elTableBody.querySelector(`tr[data-size-a="${state.highlightA}"]`);
+          if (targetRow) targetRow.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+
+      // 複製文字版對應表
+      document.getElementById("btn-copy-table").addEventListener("click", async () => {
+        const claddingAdd = state.cladding ? 2 : 0;
+        const lines = [
+          `【呈安工程｜冰水管＋保溫外徑與套管／洗孔對應表】`,
+          `管材：${MATERIAL_INFO[state.material].name}`,
+          `套管：PVC ${state.sleeveClass === "B" ? "B 管(厚)" : "A 管(薄)"}｜餘裕間隙：+${state.clearance}mm${state.cladding ? "｜含外包皮 +2mm" : ""}`,
+          `--------------------------------------------------`
+        ];
+        for (const item of PIPE_SIZES) {
+          const od = getPipeOd(item, state.material);
+          const ins = getRowInsulation(item.a);
+          const finishOd = +(od + ins * 2 + claddingAdd).toFixed(1);
+          const minTarget = +(finishOd + state.clearance).toFixed(1);
+          const sleeve = findRecommendedSleeve(minTarget, state.sleeveClass);
+          const drill = findCoreDrill(minTarget);
+          const sleeveStr = sleeve ? `PVC ${sleeve.a}A(${sleeve.inch})` : "逾24\"";
+          const drillStr = drill ? `${drill.label}(Ø${drill.mm}mm/${formatCm(drill.mm)}cm)` : "逾24\"";
+          lines.push(`${item.a}A(${item.inch}) | 外徑${od} | 保溫${ins}mm | 完成Ø${finishOd}mm | 套管:${sleeveStr} | 直接洗孔:${drillStr}`);
+        }
+        try {
+          await navigator.clipboard.writeText(lines.join("\n"));
+          showToast("已複製完整對應表到剪貼簿");
+        } catch {
+          showToast("瀏覽器限制剪貼簿，請手動選取表格複製");
+        }
+      });
+
+      /* ======================================================================
+         6. 深淺色雙主題切換（遵循 Modern Web Guidance: dark-mode-toggle）
+         ====================================================================== */
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      const osDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getCurrentRenderedScheme() {
+        const stored = metaScheme.content;
+        if (stored === "light" || stored === "dark") return stored;
+        return osDarkQuery.matches ? "dark" : "light";
+      }
+
+      document.getElementById("btn-theme-toggle").addEventListener("click", () => {
+        const current = getCurrentRenderedScheme();
+        const target = current === "dark" ? "light" : "dark";
+        const systemScheme = osDarkQuery.matches ? "dark" : "light";
+
+        if (target === systemScheme) {
+          metaScheme.content = "light dark";
+          try { localStorage.removeItem(THEME_STORAGE_KEY); } catch {}
+        } else {
+          metaScheme.content = target;
+          try { localStorage.setItem(THEME_STORAGE_KEY, target); } catch {}
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key !== THEME_STORAGE_KEY) return;
+        metaScheme.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+      });
+
+      /* ======================================================================
+         7. 初始化
+         ====================================================================== */
+      renderQuickJump();
+      renderDrillRefTable();
+      syncControls();
+      renderMainTable();
+
+      window.addEventListener("DOMContentLoaded", () => {
+        if (window.lucide) window.lucide.createIcons();
+      });
+    })();
+  </script>
+  <script src="../bgm-player.js?v=20261130" defer></script>
+</body>
+</html>
