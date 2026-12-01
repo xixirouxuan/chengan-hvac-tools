@@ -1,0 +1,2445 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>現場用電負載與無熔絲開關（NFB）選型速查｜呈安工程</title>
+  <meta name="description" content="呈安工程空調機電現場用電負載與無熔絲開關（NFB）選型速查：依台灣最新用戶用電設備裝置規則（第25、79、93、214、220、243條），支援單相／三相、2P/4P/6P馬達極數、NFB AF/AT、XLPE/PVC導線線徑、設備接地線、壓降檢核與配電盤總開關估算。" />
+
+  <!-- Google Fonts: Noto Sans TC + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+
+  <style>
+    /* ========================================================================
+       呈安工程｜空調機電數位工具箱 Design System
+       規範：Modern Industrial Minimalism + Glassmorphism
+       標準：Modern Web Guidance (dark-mode-toggle / tabs / responsive-table /
+             validate-input-after-interaction)
+       ======================================================================== */
+    :root {
+      color-scheme: light dark;
+
+      --bg-light: #edf1f6;
+      --bg-dark: #0f172a;
+
+      --surface-light: #ffffff;
+      --surface-dark: #1e293b;
+
+      --surface-glass-light: rgba(255, 255, 255, 0.9);
+      --surface-glass-dark: rgba(30, 41, 59, 0.84);
+
+      --surface-subtle-light: #f8fafc;
+      --surface-subtle-dark: #162033;
+
+      --border-light: #cbd5e1;
+      --border-dark: rgba(148, 163, 184, 0.22);
+
+      --border-strong-light: #94a3b8;
+      --border-strong-dark: rgba(56, 189, 248, 0.45);
+
+      --ink-light: #0f172a;
+      --ink-dark: #f1f5f9;
+
+      --ink-sec-light: #334155;
+      --ink-sec-dark: #cbd5e1;
+
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+
+      --accent-light: #0284c7;
+      --accent-dark: #38bdf8;
+      --accent-ink-light: #ffffff;
+      --accent-ink-dark: #082032;
+      --accent-soft-light: rgba(2, 132, 199, 0.11);
+      --accent-soft-dark: rgba(56, 189, 248, 0.15);
+
+      --warn-light: #d97706;
+      --warn-dark: #f59e0b;
+      --warn-soft-light: rgba(217, 119, 6, 0.13);
+      --warn-soft-dark: rgba(245, 158, 11, 0.16);
+
+      --ok-light: #15803d;
+      --ok-dark: #22c55e;
+      --ok-soft-light: rgba(21, 128, 61, 0.12);
+      --ok-soft-dark: rgba(34, 197, 94, 0.16);
+
+      --danger-light: #dc2626;
+      --danger-dark: #f87171;
+      --danger-soft-light: rgba(220, 38, 38, 0.12);
+      --danger-soft-dark: rgba(248, 113, 113, 0.16);
+
+      --scrollbar-track-light: #e2e8f0;
+      --scrollbar-track-dark: #0f172a;
+      --scrollbar-thumb-light: #64748b;
+      --scrollbar-thumb-dark: #475569;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-glass: var(--surface-glass-light);
+      --surface-subtle: var(--surface-subtle-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --ink: var(--ink-light);
+      --ink-sec: var(--ink-sec-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-ink: var(--accent-ink-light);
+      --accent-soft: var(--accent-soft-light);
+      --warn: var(--warn-light);
+      --warn-soft: var(--warn-soft-light);
+      --ok: var(--ok-light);
+      --ok-soft: var(--ok-soft-light);
+      --danger: var(--danger-light);
+      --danger-soft: var(--danger-soft-light);
+      --scrollbar-track: var(--scrollbar-track-light);
+      --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-glass: var(--surface-glass-dark);
+        --surface-subtle: var(--surface-subtle-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --ink: var(--ink-dark);
+        --ink-sec: var(--ink-sec-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-ink: var(--accent-ink-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --warn: var(--warn-dark);
+        --warn-soft: var(--warn-soft-dark);
+        --ok: var(--ok-dark);
+        --ok-soft: var(--ok-soft-dark);
+        --danger: var(--danger-dark);
+        --danger-soft: var(--danger-soft-dark);
+        --scrollbar-track: var(--scrollbar-track-dark);
+        --scrollbar-thumb: var(--scrollbar-thumb-dark);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-glass: light-dark(var(--surface-glass-light), var(--surface-glass-dark));
+        --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+        --ink: light-dark(var(--ink-light), var(--ink-dark));
+        --ink-sec: light-dark(var(--ink-sec-light), var(--ink-sec-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+        --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --warn-soft: light-dark(var(--warn-soft-light), var(--warn-soft-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --ok-soft: light-dark(var(--ok-soft-light), var(--ok-soft-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --danger-soft: light-dark(var(--danger-soft-light), var(--danger-soft-dark));
+        --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+        --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+      }
+
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+
+      accent-color: var(--accent);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      --font-sans: "Noto Sans TC", "Microsoft JhengHei UI", "PingFang TC", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    @supports not (color: light-dark(white, black)) {
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        --bg: var(--bg-dark); --surface: var(--surface-dark); --surface-glass: var(--surface-glass-dark);
+        --surface-subtle: var(--surface-subtle-dark); --border: var(--border-dark); --border-strong: var(--border-strong-dark);
+        --ink: var(--ink-dark); --ink-sec: var(--ink-sec-dark); --muted: var(--muted-dark);
+        --accent: var(--accent-dark); --accent-ink: var(--accent-ink-dark); --accent-soft: var(--accent-soft-dark);
+        --warn: var(--warn-dark); --warn-soft: var(--warn-soft-dark); --ok: var(--ok-dark); --ok-soft: var(--ok-soft-dark);
+        --danger: var(--danger-dark); --danger-soft: var(--danger-soft-dark);
+        --scrollbar-track: var(--scrollbar-track-dark); --scrollbar-thumb: var(--scrollbar-thumb-dark);
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) {
+        --bg: var(--bg-light); --surface: var(--surface-light); --surface-glass: var(--surface-glass-light);
+        --surface-subtle: var(--surface-subtle-light); --border: var(--border-light); --border-strong: var(--border-strong-light);
+        --ink: var(--ink-light); --ink-sec: var(--ink-sec-light); --muted: var(--muted-light);
+        --accent: var(--accent-light); --accent-ink: var(--accent-ink-light); --accent-soft: var(--accent-soft-light);
+        --warn: var(--warn-light); --warn-soft: var(--warn-soft-light); --ok: var(--ok-light); --ok-soft: var(--ok-soft-light);
+        --danger: var(--danger-light); --danger-soft: var(--danger-soft-light);
+        --scrollbar-track: var(--scrollbar-track-light); --scrollbar-thumb: var(--scrollbar-thumb-light);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    [hidden]:not([hidden="until-found"]) { display: none !important; }
+
+    html {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: var(--ink);
+    }
+
+    .font-mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .glass-bar {
+      background-color: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px -16px rgba(15, 23, 42, 0.35);
+    }
+
+    /* 主題切換鈕圖示分支（Modern Web Guidance: dark-mode-toggle） */
+    .theme-option-dark { display: inline-flex; }
+    .theme-option-light { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-option-dark { display: none; }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-option-light { display: inline-flex; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-dark { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-light { display: inline-flex; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-option-dark { display: inline-flex; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-option-light { display: none; }
+
+    /* Tabbed Interface (Modern Web Guidance: tabs) */
+    .tablist-scroller {
+      display: flex;
+      align-items: stretch;
+      gap: 0.25rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-snap-type: inline proximity;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .tablist-scroller::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      padding: 0.65rem 1.05rem;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 150ms ease, background-color 150ms ease;
+      border-radius: 0.65rem 0.65rem 0 0;
+    }
+    .tab-btn:hover { color: var(--ink); background-color: var(--accent-soft); }
+    .tab-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .tab-btn[aria-selected="true"] { color: var(--accent); }
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      border-block-end: 3px solid var(--accent);
+    }
+
+    /* 表單控制項與互動後驗證 (Modern Web Guidance: validate-input-after-interaction) */
+    .field-control {
+      min-height: 42px;
+      background-color: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+      border-radius: 0.75rem;
+      transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    }
+    .field-control:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .field-control:is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--danger);
+      background-color: var(--danger-soft);
+    }
+    .error-msg {
+      display: none;
+      color: var(--danger);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-top: 0.3rem;
+    }
+    .field-control:is(:user-invalid, .user-invalid-fallback) + .error-msg {
+      display: block;
+    }
+
+    .chip-btn {
+      min-height: 34px;
+      padding: 0.3rem 0.7rem;
+      border-radius: 0.6rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background-color: var(--surface-subtle);
+      color: var(--ink-sec);
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    .chip-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .chip-btn[aria-pressed="true"] {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .action-btn:hover { border-color: var(--accent) !important; }
+    .action-btn:focus-visible, .chip-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* 壓降檢核儀表條 */
+    .vdrop-meter-track {
+      position: relative;
+      height: 0.65rem;
+      border-radius: 999px;
+      overflow: hidden;
+      background: linear-gradient(
+        90deg,
+        var(--ok) 0%, var(--ok) 50%,
+        var(--warn) 50%, var(--warn) 83%,
+        var(--danger) 83%, var(--danger) 100%
+      );
+    }
+    .vdrop-meter-marker {
+      position: absolute;
+      top: -4px;
+      width: 4px;
+      height: 1.15rem;
+      border-radius: 999px;
+      background-color: var(--ink);
+      box-shadow: 0 0 0 2px var(--surface);
+      transform: translateX(-50%);
+      transition: left 180ms ease;
+    }
+
+    /* Responsive Data Table (Modern Web Guidance: responsive-table) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(620px, 70vh);
+      container-type: inline-size;
+      border-radius: 0.9rem;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+    .table-wrapper:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .data-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.85rem; }
+    .data-table caption {
+      text-align: left; padding: 0.7rem 1rem; font-size: 0.75rem;
+      color: var(--muted); background-color: var(--surface-subtle); border-bottom: 1px solid var(--border);
+    }
+    .data-table thead { position: sticky; inset-block-start: 0; z-index: 2; }
+    .data-table thead th {
+      background-color: var(--surface-subtle); color: var(--ink-sec); font-weight: 700;
+      font-size: 0.75rem; letter-spacing: 0.02em; text-align: left;
+      padding: 0.7rem 0.8rem; border-bottom: 1.5px solid var(--border); white-space: nowrap;
+    }
+    .data-table tbody th {
+      position: sticky; inset-inline-start: 0; z-index: 1; background-color: var(--surface);
+      text-align: left; font-weight: 700; padding: 0.68rem 0.8rem;
+      border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); white-space: nowrap;
+    }
+    .data-table tbody td { padding: 0.68rem 0.8rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .data-table tbody tr:hover th, .data-table tbody tr:hover td { background-color: var(--accent-soft); }
+
+    @container (width < 700px) {
+      .data-table.stackable, .data-table.stackable thead, .data-table.stackable tbody,
+      .data-table.stackable tr, .data-table.stackable th, .data-table.stackable td { display: block; }
+      .data-table.stackable thead { display: none; }
+      .data-table.stackable tbody { padding: 0.75rem; }
+      .data-table.stackable tbody tr {
+        margin-block-end: 0.85rem; border: 1px solid var(--border);
+        border-radius: 0.85rem; overflow: hidden; background-color: var(--surface);
+      }
+      .data-table.stackable tbody tr:last-child { margin-block-end: 0; }
+      .data-table.stackable tbody th {
+        position: sticky; inset-block-start: 0; inset-inline-start: auto; z-index: 2;
+        background-color: var(--surface-subtle); border-right: none; border-bottom: 1px solid var(--border);
+        padding: 0.65rem 0.85rem;
+      }
+      .data-table.stackable tbody td {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+        padding: 0.55rem 0.85rem; border-bottom: 1px dashed var(--border);
+      }
+      .data-table.stackable tbody td:last-child { border-bottom: none; }
+      .data-table.stackable tbody td::before { font-size: 0.74rem; font-weight: 600; color: var(--muted); flex-shrink: 0; }
+
+      .data-table.ref-table.stackable {
+        --label-2: "滿載電流 (A)";
+        --label-3: "直接啟動 NFB";
+        --label-4: "降壓 / 變頻 NFB";
+        --label-5: "建議導線線徑";
+        --label-6: "設備接地線 (G)";
+        --label-7: "參考管徑";
+        --label-8: "操作";
+      }
+      .data-table.panel-table.stackable {
+        --label-2: "供電系統";
+        --label-3: "容量 × 台數";
+        --label-4: "單台 / 合計 FLA";
+        --label-5: "分路 NFB";
+        --label-6: "分路導線";
+        --label-7: "操作";
+      }
+      .data-table.stackable td:nth-child(2)::before { content: var(--label-2); }
+      .data-table.stackable td:nth-child(3)::before { content: var(--label-3); }
+      .data-table.stackable td:nth-child(4)::before { content: var(--label-4); }
+      .data-table.stackable td:nth-child(5)::before { content: var(--label-5); }
+      .data-table.stackable td:nth-child(6)::before { content: var(--label-6); }
+      .data-table.stackable td:nth-child(7)::before { content: var(--label-7); }
+      .data-table.stackable td:nth-child(8)::before { content: var(--label-8); }
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important;
+      width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important;
+      border: 0 !important; white-space: nowrap !important;
+    }
+
+    .toast {
+      position: fixed; right: 1rem; bottom: 1rem; z-index: 60;
+      padding: 0.7rem 1rem; border-radius: 0.85rem;
+      background-color: var(--surface); border: 1.5px solid var(--accent); color: var(--ink);
+      font-size: 0.82rem; font-weight: 600; box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.45);
+      opacity: 0; transform: translateY(10px); pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .toast, .chip-btn, .field-control, .vdrop-meter-marker, .tab-btn { transition: none; }
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-dvh">
+
+  <!-- 頂部工具導覽列 -->
+  <header class="glass-bar sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <a
+            href="../index.html"
+            class="action-btn inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-semibold shrink-0 transition-colors"
+            style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4" style="color: var(--accent);"></i>
+            <span>返回工具箱首頁</span>
+          </a>
+
+          <div class="min-w-0 leading-tight">
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight truncate" style="color: var(--ink);">
+                現場用電負載與無熔絲開關（NFB）選型速查
+              </h1>
+              <span
+                class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono-num font-bold shrink-0"
+                style="background-color: var(--accent-soft); color: var(--accent);"
+              >
+                最新電工法規
+              </span>
+            </div>
+            <p class="text-xs truncate mt-0.5" style="color: var(--muted);">
+              呈安工程｜用戶用電設備裝置規則（表25・表93-2・第214/220/243條）・2P/4P/6P 馬達・配電盤總開關
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="btn-copy-summary"
+            type="button"
+            class="action-btn inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-semibold cursor-pointer transition-colors"
+            style="background-color: var(--accent-soft); border: 1px solid var(--border-strong); color: var(--accent);"
+            title="複製目前選型結果貼到 LINE 或標單備註"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">複製選型結果</span>
+          </button>
+
+          <button
+            type="button"
+            data-theme-toggle
+            class="action-btn inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-semibold cursor-pointer transition-colors"
+            style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+            title="切換辦公室護眼深色／工地強光高對比淺色模式"
+          >
+            <span class="theme-option-dark items-center gap-1.5">
+              <i data-lucide="moon" class="w-4 h-4" style="color: var(--accent);"></i>
+              <span class="hidden sm:inline">辦公室深色</span>
+              <span class="sr-only">切換為辦公室護眼深色模式</span>
+            </span>
+            <span class="theme-option-light items-center gap-1.5">
+              <i data-lucide="sun" class="w-4 h-4" style="color: var(--warn);"></i>
+              <span class="hidden sm:inline">工地高對比</span>
+              <span class="sr-only">切換為工地強光高對比淺色模式</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-5">
+
+    <!-- 頁籤導覽列 -->
+    <div class="panel-card rounded-2xl px-3 sm:px-5 pt-2">
+      <div
+        id="main-tablist"
+        role="tablist"
+        focusgroup="tablist nomemory"
+        aria-label="用電負載與 NFB 選型功能分頁"
+        class="tablist-scroller"
+      >
+        <button type="button" role="tab" id="tab-single" aria-selected="true" focusgroupstart class="tab-btn" data-panel="panel-single">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+          <span>單機 NFB 與線徑速算</span>
+        </button>
+
+        <button type="button" role="tab" id="tab-panel" aria-selected="false" class="tab-btn" data-panel="panel-board">
+          <i data-lucide="server" class="w-4 h-4"></i>
+          <span>配電盤迴路與總開關</span>
+          <span
+            id="panel-count-badge"
+            class="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded-full"
+            style="background-color: var(--accent-soft); color: var(--accent);"
+          >0</span>
+        </button>
+
+        <button type="button" role="tab" id="tab-table" aria-selected="false" class="tab-btn" data-panel="panel-ref">
+          <i data-lucide="table-2" class="w-4 h-4"></i>
+          <span>台灣空調馬達速查表</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         Tab Panel 1：單機 NFB 與線徑速算
+         ===================================================================== -->
+    <section id="panel-single" role="tabpanel" aria-labelledby="tab-single">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- 左側輸入區（7 欄） -->
+        <div class="lg:col-span-7 space-y-4">
+
+          <form id="calc-form" class="panel-card rounded-2xl p-4 sm:p-5 space-y-4" novalidate>
+            <div class="flex items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border);">
+              <h2 class="text-sm font-bold flex items-center gap-2" style="color: var(--ink);">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4" style="color: var(--accent);"></i>
+                <span>設備與供電參數設定</span>
+              </h2>
+              <button
+                type="button"
+                id="btn-reset-single"
+                class="text-xs font-semibold cursor-pointer px-2.5 py-1 rounded-lg"
+                style="color: var(--muted); background-color: var(--surface-subtle); border: 1px solid var(--border);"
+              >
+                重設預設值
+              </button>
+            </div>
+
+            <!-- 設備／迴路名稱（純名稱下拉選單 ＋ 自訂輸入） & 負載類型 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <label for="inp-name-select" class="block text-xs font-semibold" style="color: var(--ink-sec);">
+                  設備／迴路名稱
+                </label>
+                <select id="inp-name-select" class="field-control w-full px-3 text-sm font-medium cursor-pointer">
+                  <optgroup label="主機類">
+                    <option value="冰水主機 (CH)" data-type="hvac-unit">冰水主機 (CH)</option>
+                    <option value="氣冷式冰水機" data-type="hvac-unit">氣冷式冰水機</option>
+                    <option value="箱型冷氣機 (PAC)" data-type="hvac-unit">箱型冷氣機 (PAC)</option>
+                    <option value="VRF／VRV 室外機" data-type="hvac-unit">VRF／VRV 室外機</option>
+                    <option value="分離式冷氣室外機" data-type="hvac-unit">分離式冷氣室外機</option>
+                  </optgroup>
+                  <optgroup label="空氣側／風機">
+                    <option value="空調箱 (AHU)" data-type="motor">空調箱 (AHU)</option>
+                    <option value="小型送風機 (FCU)" data-type="motor">小型送風機 (FCU)</option>
+                    <option value="外氣空調箱 (PAU／MAU)" data-type="motor">外氣空調箱 (PAU／MAU)</option>
+                    <option value="全熱交換器 (ERV)" data-type="motor">全熱交換器 (ERV)</option>
+                    <option value="排風機 (EF)" data-type="motor">排風機 (EF)</option>
+                    <option value="進風機 (SF)" data-type="motor">進風機 (SF)</option>
+                    <option value="排煙風機 (SEF)" data-type="motor">排煙風機 (SEF)</option>
+                    <option value="加壓送風機" data-type="motor">加壓送風機</option>
+                    <option value="空氣門" data-type="motor">空氣門</option>
+                  </optgroup>
+                  <optgroup label="水側／泵浦">
+                    <option value="冰水泵浦 (CHP)" data-type="motor" selected>冰水泵浦 (CHP)</option>
+                    <option value="冷卻水泵浦 (CWP)" data-type="motor">冷卻水泵浦 (CWP)</option>
+                    <option value="熱水泵浦 (HWP)" data-type="motor">熱水泵浦 (HWP)</option>
+                    <option value="冷卻水塔 (CT)" data-type="motor">冷卻水塔 (CT)</option>
+                    <option value="凝結水泵浦" data-type="motor">凝結水泵浦</option>
+                    <option value="加壓泵浦" data-type="motor">加壓泵浦</option>
+                  </optgroup>
+                  <optgroup label="電熱／其他">
+                    <option value="風管輔助電熱器" data-type="heater">風管輔助電熱器</option>
+                    <option value="電熱加濕器" data-type="heater">電熱加濕器</option>
+                    <option value="__custom__">自訂設備名稱（手動輸入…）</option>
+                  </optgroup>
+                </select>
+                <input
+                  id="inp-name-custom"
+                  type="text"
+                  hidden
+                  placeholder="請輸入自訂設備／迴路編號（例：AHU-3F-01）"
+                  aria-label="自訂設備名稱"
+                  class="field-control w-full px-3 text-sm"
+                />
+              </div>
+
+              <div>
+                <label for="inp-load-type" class="block text-xs font-semibold mb-2" style="color: var(--ink-sec);">
+                  負載類型
+                </label>
+                <select id="inp-load-type" class="field-control w-full px-3 text-sm font-medium cursor-pointer">
+                  <option value="motor" selected>電動機／馬達（泵浦、送風機、冷卻水塔）</option>
+                  <option value="hvac-unit">空調套裝主機／VRF／變頻冰水主機</option>
+                  <option value="heater">電熱器／電阻性負載（PF = 1.0）</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 獨立下拉選單：供電相數 & 額定電壓 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label for="inp-phase" class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">
+                  供電相數
+                </label>
+                <select id="inp-phase" class="field-control w-full px-2.5 text-sm font-mono-num font-bold cursor-pointer">
+                  <option value="1">單相 (1Ø)</option>
+                  <option value="3" selected>三相 (3Ø)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="inp-volts" class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">
+                  額定電壓
+                </label>
+                <select id="inp-volts" class="field-control w-full px-2.5 text-sm font-mono-num font-bold cursor-pointer">
+                  <option value="220" selected>220 V</option>
+                  <option value="380">380 V</option>
+                  <option value="440">440 V</option>
+                </select>
+              </div>
+
+              <div id="poles-field-wrap">
+                <label for="inp-poles" class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">
+                  馬達極數 (P數)
+                </label>
+                <select id="inp-poles" class="field-control w-full px-2.5 text-sm font-mono-num font-bold cursor-pointer">
+                  <option value="2">2P (約3500rpm)</option>
+                  <option value="4" selected>4P (約1750rpm)</option>
+                  <option value="6">6P (約1150rpm)</option>
+                </select>
+              </div>
+
+              <div id="starter-field-wrap">
+                <label for="inp-starter" class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">
+                  啟動方式
+                </label>
+                <select id="inp-starter" class="field-control w-full px-2.5 text-xs sm:text-sm font-semibold cursor-pointer">
+                  <option value="dol" selected>直接啟動 DOL</option>
+                  <option value="yd">Y-Δ／軟啟動</option>
+                  <option value="vfd">變頻器 VFD</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 第 243 條強制降壓啟動警示區（超標時動態顯示） -->
+            <div
+              id="rule243-alert"
+              hidden
+              class="rounded-xl p-3.5 text-xs leading-relaxed flex items-start justify-between gap-3"
+              role="alert"
+            >
+              <div class="space-y-1">
+                <div id="rule243-title" class="font-bold flex items-center gap-1.5"></div>
+                <p id="rule243-desc"></p>
+              </div>
+              <button
+                id="btn-switch-yd"
+                type="button"
+                hidden
+                class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer"
+                style="background-color: var(--danger); color: #ffffff;"
+              >
+                切換為 Y-Δ
+              </button>
+            </div>
+
+            <!-- 容量單位與數值 -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+              <div class="sm:col-span-5">
+                <label for="inp-unit" class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">
+                  輸入容量單位
+                </label>
+                <select id="inp-unit" class="field-control w-full px-3 text-sm font-semibold cursor-pointer">
+                  <option value="hp" selected>馬力（HP）</option>
+                  <option value="kw">功率（kW）</option>
+                  <option value="rt">冷凍噸（RT 估算）</option>
+                  <option value="amp">銘牌滿載電流（A）</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-7">
+                <label for="inp-value" class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">
+                  <span id="label-value-text">設備額定馬力（HP）</span>
+                </label>
+                <span id="value-hint" class="block text-[11px] mb-1" style="color: var(--muted);">
+                  請輸入大於 0 的正數（支援小數，如 0.5、3、7.5、15、20）
+                </span>
+                <input
+                  id="inp-value"
+                  type="number"
+                  inputmode="decimal"
+                  min="0.05"
+                  max="5000"
+                  step="any"
+                  value="15"
+                  required
+                  aria-describedby="value-hint"
+                  data-error="value-error"
+                  class="field-control w-full px-3 text-base font-mono-num font-bold"
+                />
+                <div id="value-error" class="error-msg">
+                  <span role="img" aria-label="錯誤">⚠️</span> 請輸入 0.05～5000 之間的有效數值。
+                </div>
+                <div id="value-convert-hint" class="font-mono-num text-xs font-semibold mt-1.5" style="color: var(--accent);">
+                  換算功率 ≈ 11.19 kW（1 HP = 0.746 kW）
+                </div>
+              </div>
+            </div>
+
+            <!-- 進階電氣與配線參數 -->
+            <div class="pt-3 border-t space-y-4" style="border-color: var(--border);">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label for="inp-pf" class="block text-xs font-semibold mb-1" style="color: var(--ink-sec);">
+                    功率因數 PF
+                  </label>
+                  <input
+                    id="inp-pf"
+                    type="number"
+                    inputmode="decimal"
+                    min="0.5"
+                    max="1"
+                    step="0.01"
+                    value="0.86"
+                    required
+                    data-error="pf-error"
+                    class="field-control w-full px-2.5 text-sm font-mono-num font-semibold"
+                  />
+                  <div id="pf-error" class="error-msg">0.50～1.00</div>
+                </div>
+
+                <div>
+                  <label for="inp-eff" class="block text-xs font-semibold mb-1" style="color: var(--ink-sec);">
+                    運轉效率 η
+                  </label>
+                  <input
+                    id="inp-eff"
+                    type="number"
+                    inputmode="decimal"
+                    min="0.5"
+                    max="1"
+                    step="0.01"
+                    value="0.90"
+                    required
+                    data-error="eff-error"
+                    class="field-control w-full px-2.5 text-sm font-mono-num font-semibold"
+                  />
+                  <div id="eff-error" class="error-msg">0.50～1.00</div>
+                </div>
+
+                <div>
+                  <label for="inp-wire-type" class="block text-xs font-semibold mb-1" style="color: var(--ink-sec);">
+                    線材與配管（第25條）
+                  </label>
+                  <select id="inp-wire-type" class="field-control w-full px-2 text-xs font-semibold cursor-pointer">
+                    <option value="xlpe" selected>XLPE 90°C（表25-4）</option>
+                    <option value="pvc-emt">PVC 金屬管 60°C（表25-2）</option>
+                    <option value="pvc-pvc">PVC 非金屬管 60°C（表25-5）</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="inp-distance" class="block text-xs font-semibold mb-1" style="color: var(--ink-sec);">
+                    單程配線距離 (m)
+                  </label>
+                  <input
+                    id="inp-distance"
+                    type="number"
+                    inputmode="decimal"
+                    min="1"
+                    max="500"
+                    step="1"
+                    value="30"
+                    required
+                    data-error="dist-error"
+                    class="field-control w-full px-2.5 text-sm font-mono-num font-semibold"
+                  />
+                  <div id="dist-error" class="error-msg">1～500 m</div>
+                </div>
+              </div>
+
+              <!-- 冷凍噸估算係數（非 RT 單位時凍結且不顯示數值） -->
+              <div
+                id="rt-factor-box"
+                class="rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs transition-opacity"
+                style="background-color: var(--surface-subtle); border: 1px solid var(--border);"
+              >
+                <div>
+                  <span class="font-bold" style="color: var(--ink);">冷凍噸耗電係數（kW/RT）：</span>
+                  <span id="rt-factor-desc" style="color: var(--muted);">僅選擇「冷凍噸（RT）」單位時啟用</span>
+                </div>
+                <select id="inp-rt-kw" disabled class="field-control px-2.5 text-xs font-mono-num font-bold cursor-not-allowed">
+                  <option value="">—（僅選擇冷凍噸時啟用）</option>
+                </select>
+              </div>
+            </div>
+          </form>
+
+          <!-- 台灣最新法規檢核要點 -->
+          <div class="panel-card rounded-2xl p-4 text-xs leading-relaxed space-y-1.5" style="color: var(--ink-sec);">
+            <div class="font-bold flex items-center gap-1.5" style="color: var(--ink);">
+              <i data-lucide="shield-check" class="w-4 h-4" style="color: var(--accent);"></i>
+              <span>依經濟部最新《用戶用電設備裝置規則》核對要點</span>
+            </div>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>第 25 條（表 25-2 / 25-4 / 25-5）</strong>：電力分路絞線最小線徑為 <strong class="font-mono-num">3.5 mm²</strong>；周溫 35°C、同管 3 條以下基準，XLPE 若接一般 75°C 端子須留意端子溫升。</li>
+              <li><strong>第 93 條（表 93-2）</strong>：設備接地導線依保護裝置額定選用（含 30A → 3.5 mm²），且<strong>無須大於動力相導線線徑</strong>。</li>
+              <li><strong>第 214 / 220 條</strong>：單具電動機分路導線安培容量不得小於滿載電流 <strong class="font-mono-num">125%</strong>；反時限 NFB 作為短路保護上限可至 250%，須搭配獨立過載保護器（積熱電驛）。</li>
+              <li><strong>第 243 條</strong>：低壓三相電動機 <strong class="font-mono-num">220V 超過 15 HP</strong> 或 <strong class="font-mono-num">380V 超過 50 HP</strong>，起動電流須限制在額定 3.5 倍以內（採 Y-Δ、軟啟動或變頻器）。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 右側即時計算結果區（5 欄） -->
+        <div class="lg:col-span-5 space-y-4">
+
+          <div class="panel-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2 pb-3 border-b" style="border-color: var(--border);">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent);">
+                  選型計算結果
+                </span>
+                <h2 id="res-title" class="text-base font-bold mt-0.5" style="color: var(--ink);">
+                  冰水泵浦 (CHP)
+                </h2>
+              </div>
+              <span
+                id="res-system-badge"
+                class="font-mono-num text-xs font-bold px-2.5 py-1 rounded-lg shrink-0"
+                style="background-color: var(--accent-soft); color: var(--accent);"
+              >
+                3Ø 220V · 4P
+              </span>
+            </div>
+
+            <!-- 兩大核心數據卡片 -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-xl p-3.5" style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+                <div class="text-[11px] font-semibold" style="color: var(--muted);">滿載電流 I_FL</div>
+                <div class="font-mono-num text-2xl sm:text-3xl font-bold mt-1" style="color: var(--ink);">
+                  <span id="res-fla">0.0</span><span class="text-sm font-semibold ml-1" style="color: var(--muted);">A</span>
+                </div>
+                <div id="res-kva" class="font-mono-num text-[11px] mt-1" style="color: var(--muted);">
+                  0.0 kW · 0.0 kVA
+                </div>
+              </div>
+
+              <div class="rounded-xl p-3.5" style="background-color: var(--accent-soft); border: 1.5px solid var(--border-strong);">
+                <div class="text-[11px] font-bold" style="color: var(--accent);">建議無熔絲開關 NFB</div>
+                <div id="res-nfb-main" class="font-mono-num text-2xl sm:text-3xl font-bold mt-1" style="color: var(--ink);">
+                  3P 75A
+                </div>
+                <div id="res-nfb-frame" class="font-mono-num text-[11px] font-semibold mt-1" style="color: var(--accent);">
+                  100AF / 75AT · IC ≥ 25kA
+                </div>
+              </div>
+            </div>
+
+            <!-- 導線、接地線、穿管明細 -->
+            <div class="space-y-2.5 text-sm">
+              <div class="rounded-xl p-3.5 flex items-center justify-between gap-3" style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+                <div>
+                  <div class="text-xs font-semibold" style="color: var(--muted);">建議動力導線（最新表25）</div>
+                  <div id="res-wire-note" class="text-[11px] mt-0.5" style="color: var(--muted);">
+                    需求電流 ≥ 0 A
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div id="res-wire-size" class="font-mono-num text-lg font-bold" style="color: var(--ink);">8 mm²</div>
+                  <div id="res-wire-amp" class="font-mono-num text-[11px]" style="color: var(--ok);">安全電流 51A</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="rounded-xl p-3" style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+                  <div class="text-[11px] font-semibold" style="color: var(--muted);">設備接地線（表93-2）</div>
+                  <div id="res-ground" class="font-mono-num text-base font-bold mt-0.5" style="color: var(--ink);">8 mm²</div>
+                  <div id="res-ground-note" class="text-[11px]" style="color: var(--muted);">綠色絕緣銅線</div>
+                </div>
+
+                <div class="rounded-xl p-3" style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+                  <div class="text-[11px] font-semibold" style="color: var(--muted);">參考配管管徑</div>
+                  <div id="res-conduit" class="font-mono-num text-base font-bold mt-0.5" style="color: var(--ink);">3/4" (E25)</div>
+                  <div class="text-[11px]" style="color: var(--muted);">EMT / PVC 穿管</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 電壓降檢核儀表 -->
+            <div class="rounded-xl p-3.5 space-y-2" style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-semibold" style="color: var(--ink-sec);">
+                  電壓降檢核（單程 <span id="res-dist-echo" class="font-mono-num font-bold">30</span> m）
+                </span>
+                <span id="res-vdrop-badge" class="font-mono-num text-xs font-bold px-2 py-0.5 rounded-md">
+                  0.0% 合格
+                </span>
+              </div>
+
+              <div class="relative pt-1 pb-1">
+                <div class="vdrop-meter-track"></div>
+                <div id="res-vdrop-marker" class="vdrop-meter-marker" style="left: 15%;"></div>
+              </div>
+
+              <div class="flex items-center justify-between text-[11px] font-mono-num" style="color: var(--muted);">
+                <span>0%</span>
+                <span>3% 分路上限</span>
+                <span>5% 總壓降上限</span>
+                <span>6%+</span>
+              </div>
+
+              <p id="res-vdrop-detail" class="text-xs leading-snug pt-1" style="color: var(--ink-sec);"></p>
+            </div>
+
+            <!-- 動作按鈕 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <button
+                id="btn-add-to-panel"
+                type="button"
+                class="w-full min-h-[44px] px-4 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-opacity hover:opacity-90"
+                style="background-color: var(--accent); color: var(--accent-ink);"
+              >
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>加入配電盤迴路清冊</span>
+              </button>
+
+              <button
+                id="btn-copy-single"
+                type="button"
+                class="action-btn w-full min-h-[44px] px-4 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                style="background-color: var(--surface-subtle); border: 1px solid var(--border); color: var(--ink);"
+              >
+                <i data-lucide="clipboard-copy" class="w-4 h-4" style="color: var(--accent);"></i>
+                <span>複製單機規格（LINE）</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 計算依據明細卡 -->
+          <div class="panel-card rounded-2xl p-4 text-xs space-y-2" style="color: var(--muted);">
+            <div class="font-bold flex items-center gap-1.5" style="color: var(--ink-sec);">
+              <i data-lucide="calculator" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+              <span>計算過程與法規校核明細</span>
+            </div>
+            <div id="res-formula-log" class="font-mono-num leading-relaxed whitespace-pre-line"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         Tab Panel 2：配電盤多迴路累計與總開關（Main NFB）估算
+         ===================================================================== -->
+    <section id="panel-board" role="tabpanel" aria-labelledby="tab-panel" hidden="until-found">
+      <div class="space-y-4">
+
+        <div class="panel-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b" style="border-color: var(--border);">
+            <div>
+              <h2 class="text-base font-bold flex items-center gap-2" style="color: var(--ink);">
+                <i data-lucide="server" class="w-4 h-4" style="color: var(--accent);"></i>
+                <span>空調配電盤（ACP）幹路與總開關估算</span>
+              </h2>
+              <p class="text-xs mt-0.5" style="color: var(--muted);">
+                依規則幹路規定：最大單台負載 × 1.25 + 其餘負載合計 × 需量因數；導線 50 mm² 以上始得並聯
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="board-phase" aria-label="盤體相數" class="field-control px-2.5 text-xs font-mono-num font-bold cursor-pointer">
+                <option value="3" selected>三相 3Ø</option>
+                <option value="1">單相 1Ø</option>
+              </select>
+
+              <select id="board-volts" aria-label="盤體電壓" class="field-control px-2.5 text-xs font-mono-num font-bold cursor-pointer">
+                <option value="220" selected>220 V</option>
+                <option value="380">380 V</option>
+                <option value="440">440 V</option>
+              </select>
+
+              <select id="board-demand" aria-label="需量因數" class="field-control px-2.5 text-xs font-mono-num font-bold cursor-pointer">
+                <option value="1.0" selected>需量 1.00</option>
+                <option value="0.9">需量 0.90</option>
+                <option value="0.85">需量 0.85</option>
+                <option value="0.8">需量 0.80</option>
+                <option value="0.75">需量 0.75</option>
+              </select>
+
+              <select id="board-wire-type" aria-label="幹線線材" class="field-control px-2.5 text-xs font-semibold cursor-pointer">
+                <option value="xlpe" selected>XLPE 90°C（表25-4）</option>
+                <option value="pvc-emt">PVC 金屬管（表25-2）</option>
+                <option value="pvc-pvc">PVC 非金屬管（表25-5）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="rounded-xl p-3.5" style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+              <div class="text-[11px] font-semibold" style="color: var(--muted);">合計設計電流（含 1.25×）</div>
+              <div class="font-mono-num text-2xl font-bold mt-1" style="color: var(--ink);">
+                <span id="board-design-amp">0.0</span><span class="text-xs ml-1" style="color: var(--muted);">A</span>
+              </div>
+              <div id="board-total-kw" class="font-mono-num text-[11px] mt-0.5" style="color: var(--muted);">
+                總功率 0.0 kW
+              </div>
+            </div>
+
+            <div class="rounded-xl p-3.5" style="background-color: var(--accent-soft); border: 1.5px solid var(--border-strong);">
+              <div class="text-[11px] font-bold" style="color: var(--accent);">建議總開關 Main NFB</div>
+              <div id="board-main-nfb" class="font-mono-num text-2xl font-bold mt-1" style="color: var(--ink);">—</div>
+              <div id="board-main-frame" class="font-mono-num text-[11px] font-semibold mt-0.5" style="color: var(--accent);">
+                尚無迴路資料
+              </div>
+            </div>
+
+            <div class="rounded-xl p-3.5" style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+              <div class="text-[11px] font-semibold" style="color: var(--muted);">建議主幹線電纜</div>
+              <div id="board-main-wire" class="font-mono-num text-xl font-bold mt-1" style="color: var(--ink);">—</div>
+              <div id="board-main-wire-amp" class="font-mono-num text-[11px] mt-0.5" style="color: var(--ok);">—</div>
+            </div>
+
+            <div class="rounded-xl p-3.5" style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+              <div class="text-[11px] font-semibold" style="color: var(--muted);">總接地線（表93-2）/ 管徑</div>
+              <div id="board-main-ground" class="font-mono-num text-xl font-bold mt-1" style="color: var(--ink);">—</div>
+              <div id="board-main-conduit" class="font-mono-num text-[11px] mt-0.5" style="color: var(--muted);">—</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-load-sample-board" type="button" class="chip-btn inline-flex items-center gap-1.5">
+                <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+                <span>載入示範空調盤（冰機+泵浦+水塔）</span>
+              </button>
+              <button id="btn-clear-board" type="button" class="chip-btn inline-flex items-center gap-1.5" style="color: var(--danger); border-color: var(--danger-soft);">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>清空清冊</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button
+                id="btn-copy-board"
+                type="button"
+                class="action-btn min-h-[38px] px-3.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                style="background-color: var(--accent-soft); border: 1px solid var(--border-strong); color: var(--accent);"
+              >
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>複製迴路表（LINE）</span>
+              </button>
+              <button
+                id="btn-export-csv"
+                type="button"
+                class="action-btn min-h-[38px] px-3.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                style="background-color: var(--surface-subtle); border: 1px solid var(--border); color: var(--ink);"
+              >
+                <i data-lucide="download" class="w-3.5 h-3.5" style="color: var(--ok);"></i>
+                <span>匯出 CSV (Excel)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="board-table-caption" class="table-wrapper">
+          <table class="data-table panel-table stackable">
+            <caption id="board-table-caption">
+              配電盤分路清冊（自動儲存於本機瀏覽器 LocalStorage，可直接在表內調整台數）
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">迴路／設備名稱</th>
+                <th scope="col">供電系統</th>
+                <th scope="col">容量 × 台數</th>
+                <th scope="col">單台 / 合計 FLA</th>
+                <th scope="col">分路 NFB</th>
+                <th scope="col">分路導線 / G</th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="board-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         Tab Panel 3：台灣空調馬達 NFB / 線徑 / 接地線 現場速查對照表
+         ===================================================================== -->
+    <section id="panel-ref" role="tabpanel" aria-labelledby="tab-table" hidden="until-found">
+      <div class="space-y-4">
+        <div class="panel-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold flex items-center gap-2" style="color: var(--ink);">
+              <i data-lucide="table-2" class="w-4 h-4" style="color: var(--accent);"></i>
+              <span>台灣常用空調電動機 NFB 與線徑速查表</span>
+            </h2>
+            <p class="text-xs mt-0.5" style="color: var(--muted);">
+              支援 2P／4P／6P 極數切換；220V 超過 15HP、380V 超過 50HP 依第 243 條標示須採降壓啟動
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- 極數切換（2P / 4P / 6P） -->
+            <div class="flex items-center gap-1" role="group" aria-label="馬達極數切換">
+              <button type="button" class="chip-btn font-mono-num" data-ref-poles="2" aria-pressed="false">2P</button>
+              <button type="button" class="chip-btn font-mono-num" data-ref-poles="4" aria-pressed="true">4P</button>
+              <button type="button" class="chip-btn font-mono-num" data-ref-poles="6" aria-pressed="false">6P</button>
+            </div>
+
+            <!-- 獨立相數與電壓選單 -->
+            <select id="ref-phase" aria-label="速查表相數" class="field-control px-2.5 text-xs font-mono-num font-bold cursor-pointer">
+              <option value="3" selected>三相 3Ø</option>
+              <option value="1">單相 1Ø</option>
+            </select>
+
+            <select id="ref-volts" aria-label="速查表電壓" class="field-control px-2.5 text-xs font-mono-num font-bold cursor-pointer">
+              <option value="220" selected>220 V</option>
+              <option value="380">380 V</option>
+              <option value="440">440 V</option>
+            </select>
+
+            <select id="ref-wire-type" aria-label="速查表線材" class="field-control px-2.5 text-xs font-semibold cursor-pointer">
+              <option value="xlpe" selected>XLPE 90°C（表25-4）</option>
+              <option value="pvc-emt">PVC 金屬管（表25-2）</option>
+              <option value="pvc-pvc">PVC 非金屬管（表25-5）</option>
+            </select>
+
+            <input
+              id="ref-search"
+              type="search"
+              placeholder="篩選 HP / kW / 安培…"
+              aria-label="篩選馬力或電流"
+              class="field-control px-3 text-xs w-36 sm:w-44"
+            />
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="ref-table-caption" class="table-wrapper">
+          <table class="data-table ref-table stackable">
+            <caption id="ref-table-caption">
+              台灣空調馬達速查對照表（依最新第25條表25-2/25-4/25-5、表93-2及第243條；接地線上限不超過動力導線線徑）
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">馬力 (HP) / kW</th>
+                <th scope="col">滿載電流 (A)</th>
+                <th scope="col">直接啟動 NFB</th>
+                <th scope="col">Y-Δ / 變頻 NFB</th>
+                <th scope="col">建議導線線徑</th>
+                <th scope="col">設備接地線 (G)</th>
+                <th scope="col">參考管徑</th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="ref-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-auto border-t py-4 text-xs" style="border-color: var(--border); color: var(--muted);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2">
+      <span>© 呈安工程｜現場用電負載與無熔絲開關（NFB）選型速查</span>
+      <span class="font-mono-num">依最新《用戶用電設備裝置規則》估算・實際施工請以設備銘牌與簽證圖說為準</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ======================================================================
+         1. 台灣最新《用戶用電設備裝置規則》基礎資料表
+            - 第 25 條（表 25-2 / 25-4 / 25-5）：周溫 35°C、同管 3 條以下，自 3.5 mm² 起
+            - 第 79 條：非馬達小線徑保護上限（3.5 mm² ≤ 20A、5.5 mm² ≤ 30A）
+            - 第 93 條（表 93-2）：設備接地導線（含 30A → 3.5 mm²，且上限 ≤ 相導線）
+            - 第 243 條：3Ø 220V > 15HP、3Ø 380V > 50HP 須採降壓啟動
+         ====================================================================== */
+      const PHASE_VOLTS = {
+        "1": [110, 220],
+        "3": [220, 380, 440]
+      };
+
+      const NFB_RATINGS = [
+        { at: 15, af: 50, ic: "5kA / 10kA" },
+        { at: 20, af: 50, ic: "5kA / 10kA" },
+        { at: 30, af: 50, ic: "10kA" },
+        { at: 40, af: 50, ic: "10kA" },
+        { at: 50, af: 50, ic: "10kA" },
+        { at: 60, af: 100, ic: "15kA / 25kA" },
+        { at: 75, af: 100, ic: "25kA" },
+        { at: 100, af: 100, ic: "25kA" },
+        { at: 125, af: 225, ic: "25kA / 35kA" },
+        { at: 150, af: 225, ic: "25kA / 35kA" },
+        { at: 175, af: 225, ic: "35kA" },
+        { at: 200, af: 225, ic: "35kA" },
+        { at: 225, af: 225, ic: "35kA" },
+        { at: 250, af: 400, ic: "35kA / 50kA" },
+        { at: 300, af: 400, ic: "35kA / 50kA" },
+        { at: 350, af: 400, ic: "50kA" },
+        { at: 400, af: 400, ic: "50kA" },
+        { at: 500, af: 600, ic: "50kA" },
+        { at: 600, af: 600, ic: "50kA" },
+        { at: 700, af: 800, ic: "50kA" },
+        { at: 800, af: 800, ic: "50kA / 65kA" },
+        { at: 1000, af: 1000, ic: "65kA" },
+        { at: 1200, af: 1200, ic: "65kA" }
+      ];
+
+      // 最新第 25 條銅絞線安培容量表（周溫 35°C、同管 3 條以下，自 3.5 mm² 起）
+      const WIRE_TABLE = [
+        { mm2: 3.5,  xlpe: 30,  pvcEmt: 19,  pvcPvc: 19,  z: 6.30,  conduit: '1/2" (E19)' },
+        { mm2: 5.5,  xlpe: 39,  pvcEmt: 28,  pvcPvc: 25,  z: 4.00,  conduit: '3/4" (E25)' },
+        { mm2: 8,    xlpe: 51,  pvcEmt: 36,  pvcPvc: 33,  z: 2.75,  conduit: '3/4" (E25)' },
+        { mm2: 14,   xlpe: 74,  pvcEmt: 52,  pvcPvc: 50,  z: 1.58,  conduit: '1" (E31)' },
+        { mm2: 22,   xlpe: 93,  pvcEmt: 65,  pvcPvc: 60,  z: 1.01,  conduit: '1-1/4" (E39)' },
+        { mm2: 30,   xlpe: 116, pvcEmt: 81,  pvcPvc: 75,  z: 0.74,  conduit: '1-1/4" (E39)' },
+        { mm2: 38,   xlpe: 130, pvcEmt: 94,  pvcPvc: 85,  z: 0.60,  conduit: '1-1/2" (E51)' },
+        { mm2: 50,   xlpe: 155, pvcEmt: 108, pvcPvc: 100, z: 0.46,  conduit: '1-1/2" (E51)' },
+        { mm2: 60,   xlpe: 176, pvcEmt: 125, pvcPvc: 115, z: 0.39,  conduit: '2" (E51)' },
+        { mm2: 80,   xlpe: 208, pvcEmt: 145, pvcPvc: 140, z: 0.30,  conduit: '2" (E51)' },
+        { mm2: 100,  xlpe: 241, pvcEmt: 173, pvcPvc: 160, z: 0.25,  conduit: '2-1/2" (E63)' },
+        { mm2: 125,  xlpe: 276, pvcEmt: 195, pvcPvc: 185, z: 0.21,  conduit: '2-1/2" (E63)' },
+        { mm2: 150,  xlpe: 308, pvcEmt: 220, pvcPvc: 215, z: 0.18,  conduit: '3" (E75)' },
+        { mm2: 200,  xlpe: 358, pvcEmt: 251, pvcPvc: 251, z: 0.15,  conduit: '3" (E75)' },
+        { mm2: 250,  xlpe: 412, pvcEmt: 292, pvcPvc: 292, z: 0.13,  conduit: '3-1/2" / 線槽' },
+        { mm2: 325,  xlpe: 469, pvcEmt: 330, pvcPvc: 330, z: 0.115, conduit: '4" / 線槽' }
+      ];
+
+      const WIRE_TYPE_META = {
+        xlpe:      { key: "xlpe",   short: "XLPE 90°C",      table: "表25-4" },
+        "pvc-emt": { key: "pvcEmt", short: "PVC 金屬管 60°C", table: "表25-2" },
+        "pvc-pvc": { key: "pvcPvc", short: "PVC 管 60°C",     table: "表25-5" }
+      };
+
+      const REF_HP_LIST = [0.25, 0.5, 1, 2, 3, 5, 7.5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150];
+      const BOARD_STORAGE_KEY = "chengan_nfb_board_v2";
+      const THEME_STORAGE_KEY = "color-scheme";
+
+      /* ======================================================================
+         2. 台灣 60Hz 感應馬達依極數 (2P / 4P / 6P) 與馬力區間之 PF / η 估算
+         ====================================================================== */
+      function getMotorPfEff(hp, poles) {
+        const p = Number(poles) || 4;
+        const h = Math.max(0.25, Number(hp) || 5);
+        // 依台灣 CNS / IE3 馬達特性：2P 功因最高、4P 標準、6P 低轉速激磁電流大功因明顯偏低
+        if (h <= 1) {
+          if (p === 2) return { pf: 0.84, eff: 0.81 };
+          if (p === 6) return { pf: 0.70, eff: 0.78 };
+          return { pf: 0.78, eff: 0.80 };
+        }
+        if (h <= 3) {
+          if (p === 2) return { pf: 0.87, eff: 0.85 };
+          if (p === 6) return { pf: 0.75, eff: 0.83 };
+          return { pf: 0.82, eff: 0.85 };
+        }
+        if (h <= 10) {
+          if (p === 2) return { pf: 0.89, eff: 0.89 };
+          if (p === 6) return { pf: 0.79, eff: 0.87 };
+          return { pf: 0.85, eff: 0.88 };
+        }
+        if (h <= 30) {
+          if (p === 2) return { pf: 0.90, eff: 0.91 };
+          if (p === 6) return { pf: 0.82, eff: 0.90 };
+          return { pf: 0.86, eff: 0.90 };
+        }
+        if (h <= 75) {
+          if (p === 2) return { pf: 0.91, eff: 0.93 };
+          if (p === 6) return { pf: 0.84, eff: 0.92 };
+          return { pf: 0.88, eff: 0.92 };
+        }
+        if (p === 2) return { pf: 0.91, eff: 0.94 };
+        if (p === 6) return { pf: 0.85, eff: 0.93 };
+        return { pf: 0.89, eff: 0.94 };
+      }
+
+      /* ======================================================================
+         3. 核心選型與法規檢核函式
+         ====================================================================== */
+      function selectNfb(targetAmp) {
+        for (const item of NFB_RATINGS) {
+          if (item.at >= targetAmp) return item;
+        }
+        return { at: Math.ceil(targetAmp / 100) * 100, af: Math.ceil(targetAmp / 200) * 200, ic: "65kA+ (建議 ACB)" };
+      }
+
+      // 第 93 條 表 93-2：設備接地導線最小線徑（mm²）
+      function table93_2GroundMm2(nfbAt) {
+        if (nfbAt <= 20) return 2.0;
+        if (nfbAt <= 30) return 3.5;
+        if (nfbAt <= 60) return 5.5;
+        if (nfbAt <= 100) return 8;
+        if (nfbAt <= 200) return 14;
+        if (nfbAt <= 400) return 22;
+        if (nfbAt <= 600) return 38;
+        if (nfbAt <= 800) return 50;
+        if (nfbAt <= 1000) return 60;
+        if (nfbAt <= 1200) return 80;
+        if (nfbAt <= 1600) return 100;
+        return 125;
+      }
+
+      // 依表 93-2 並套用「設備接地線無須大於相導線」法規但書
+      function selectGroundWire(nfbAt, phaseWireSel) {
+        const rawMm2 = table93_2GroundMm2(nfbAt);
+        let capped = false;
+        let finalMm2 = rawMm2;
+        if (phaseWireSel && phaseWireSel.parallel === 1 && rawMm2 > phaseWireSel.wire.mm2) {
+          finalMm2 = phaseWireSel.wire.mm2;
+          capped = true;
+        }
+        const suffix = phaseWireSel && phaseWireSel.parallel > 1 ? ` / 每管各1條` : "";
+        return {
+          mm2: finalMm2,
+          rawMm2,
+          capped,
+          label: `${finalMm2} mm²${suffix}`,
+          note: capped
+            ? `表93-2 原查 ${rawMm2}mm²，依法規上限 ≤ 相導線`
+            : (phaseWireSel && phaseWireSel.parallel > 1 ? "並聯分管每管均須配置（表93-2）" : "依最新表 93-2（綠色銅線）")
+        };
+      }
+
+      // 選線（第 25 條表 25-2 / 25-4 / 25-5；並聯須 50 mm² 以上；非馬達分路檢核第 79 條小線徑上限）
+      function selectWire(requiredAmp, wireType, { nonMotorNfbAt = 0 } = {}) {
+        const meta = WIRE_TYPE_META[wireType] || WIRE_TYPE_META.xlpe;
+        const ampKey = meta.key;
+
+        for (const w of WIRE_TABLE) {
+          if (w[ampKey] < requiredAmp) continue;
+          // 第 79 條：非馬達一般分路小線徑過電流保護上限（3.5 mm² ≤ 20A、5.5 mm² ≤ 30A）
+          if (nonMotorNfbAt > 0) {
+            if (w.mm2 === 3.5 && nonMotorNfbAt > 20) continue;
+            if (w.mm2 === 5.5 && nonMotorNfbAt > 30) continue;
+          }
+          return {
+            parallel: 1,
+            wire: w,
+            totalAmp: w[ampKey],
+            label: `${w.mm2} mm²`,
+            conduit: w.conduit,
+            effZ: w.z,
+            meta
+          };
+        }
+
+        // 依第 14 條：線徑 50 mm² 以上始得並聯使用
+        for (let sets = 2; sets <= 4; sets++) {
+          for (const w of WIRE_TABLE) {
+            if (w.mm2 < 50) continue;
+            const cap = Math.floor(w[ampKey] * sets * 0.9);
+            if (cap >= requiredAmp) {
+              return {
+                parallel: sets,
+                wire: w,
+                totalAmp: cap,
+                label: `${sets} × ${w.mm2} mm²`,
+                conduit: `${sets} 管 ${w.conduit} 或線槽`,
+                effZ: w.z / sets,
+                meta
+              };
+            }
+          }
+        }
+
+        const largest = WIRE_TABLE[WIRE_TABLE.length - 1];
+        return {
+          parallel: 4,
+          wire: largest,
+          totalAmp: Math.floor(largest[ampKey] * 4 * 0.85),
+          label: "建議改用匯流排槽 (Busway)",
+          conduit: "Busway / 專用線槽",
+          effZ: largest.z / 4,
+          meta
+        };
+      }
+
+      function calcVoltageDrop(fla, distanceM, phases, volts, effZ) {
+        const factor = phases === 3 ? Math.sqrt(3) : 2;
+        const vDrop = (factor * distanceM * fla * effZ) / 1000;
+        const pct = (vDrop / volts) * 100;
+        return { vDrop, pct };
+      }
+
+      // 第 243 條：低壓三相電動機強制降壓啟動檢核（220V > 15HP、380V > 50HP）
+      function checkRule243(loadType, phases, volts, equivHp) {
+        if (loadType !== "motor" || phases !== 3) return { required: false, limitHp: null };
+        if (volts === 220 && equivHp > 15) return { required: true, limitHp: 15 };
+        if (volts === 380 && equivHp > 50) return { required: true, limitHp: 50 };
+        return { required: false, limitHp: null };
+      }
+
+      function calculateSingle(params) {
+        const phases = Number(params.phase) === 1 ? 1 : 3;
+        const volts = Number(params.volts) || 220;
+        const poles = Number(params.poles) || 4;
+        const pf = Math.min(1, Math.max(0.5, Number(params.pf) || 0.85));
+        const eff = Math.min(1, Math.max(0.5, Number(params.eff) || 0.88));
+        const dist = Math.max(1, Number(params.distance) || 30);
+        const val = Number(params.value);
+
+        if (!Number.isFinite(val) || val <= 0) return null;
+
+        const polesSwitch = phases === 3 ? "3P" : "2P";
+        const sysLabel = `${phases}Ø ${volts}V`;
+        const denom = phases === 3 ? Math.sqrt(3) * volts : volts;
+
+        let kw = 0;
+        let fla = 0;
+        let equivHp = 0;
+
+        if (params.unit === "hp") {
+          equivHp = val;
+          kw = val * 0.746;
+          fla = (kw * 1000) / (denom * pf * eff);
+        } else if (params.unit === "kw") {
+          kw = val;
+          equivHp = kw / 0.746;
+          const effUsed = params.loadType === "motor" ? eff : 1;
+          fla = (kw * 1000) / (denom * pf * effUsed);
+        } else if (params.unit === "rt") {
+          const rtFactor = Number(params.rtFactor) || 0.8;
+          kw = val * rtFactor;
+          equivHp = kw / 0.746;
+          fla = (kw * 1000) / (denom * pf);
+        } else {
+          fla = val;
+          kw = (fla * denom * pf) / 1000;
+          equivHp = (kw * eff) / 0.746;
+        }
+
+        const kva = (fla * denom) / 1000;
+        const rule243 = checkRule243(params.loadType, phases, volts, equivHp);
+
+        let nfbMult = 1.25;
+        let nfbRuleNote = "連續負載 × 1.25";
+        if (params.loadType === "motor") {
+          if (params.starter === "dol") {
+            nfbMult = fla <= 20 ? 2.0 : 1.75;
+            nfbRuleNote = `馬達直接啟動 DOL × ${nfbMult}（第220條上限250%）`;
+          } else if (params.starter === "yd") {
+            nfbMult = 1.5;
+            nfbRuleNote = "Y-Δ 降壓／軟啟動 × 1.50";
+          } else {
+            nfbMult = 1.35;
+            nfbRuleNote = "變頻器 VFD 驅動 × 1.35";
+          }
+        } else if (params.loadType === "hvac-unit") {
+          nfbMult = 1.35;
+          nfbRuleNote = "套裝空調／變頻主機 × 1.35";
+        } else {
+          nfbMult = 1.25;
+          nfbRuleNote = "電阻／電熱連續負載 × 1.25（第79條）";
+        }
+
+        const nfb = selectNfb(fla * nfbMult);
+        const minWireAmp = params.loadType === "heater"
+          ? Math.max(fla * 1.25, nfb.at)
+          : fla * 1.25;
+
+        const wireSel = selectWire(minWireAmp, params.wireType, {
+          nonMotorNfbAt: params.loadType === "heater" ? nfb.at : 0
+        });
+
+        const vDropInfo = calcVoltageDrop(fla, dist, phases, volts, wireSel.effZ);
+
+        let upgradedWire = null;
+        if (vDropInfo.pct > 3.0 && wireSel.parallel === 1) {
+          const idx = WIRE_TABLE.findIndex((w) => w.mm2 === wireSel.wire.mm2);
+          for (let i = idx + 1; i < WIRE_TABLE.length; i++) {
+            const cand = WIRE_TABLE[i];
+            const candDrop = calcVoltageDrop(fla, dist, phases, volts, cand.z);
+            if (candDrop.pct <= 3.0) {
+              upgradedWire = { mm2: cand.mm2, pct: candDrop.pct };
+              break;
+            }
+          }
+        }
+
+        const groundInfo = selectGroundWire(nfb.at, wireSel);
+
+        return {
+          phases, volts, poles, polesSwitch, sysLabel,
+          kw, kva, fla, equivHp,
+          rule243,
+          nfbMult, nfbRuleNote, nfb,
+          minWireAmp, wireSel,
+          vDropInfo, upgradedWire,
+          groundInfo, dist
+        };
+      }
+
+      /* ======================================================================
+         4. 主題切換（Modern Web Guidance: dark-mode-toggle）
+         ====================================================================== */
+      const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+      const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getStoredScheme() {
+        try {
+          const value = localStorage.getItem(THEME_STORAGE_KEY);
+          return value === "light" || value === "dark" ? value : null;
+        } catch { return null; }
+      }
+      function applyColorScheme(value) {
+        if (colorSchemeMeta) colorSchemeMeta.content = value ?? "light dark";
+      }
+      function toggleTheme() {
+        const system = systemDarkQuery.matches ? "dark" : "light";
+        const current = getStoredScheme() ?? system;
+        const target = current === "dark" ? "light" : "dark";
+        if (target === system) {
+          try { localStorage.removeItem(THEME_STORAGE_KEY); } catch {}
+          applyColorScheme(null);
+        } else {
+          try { localStorage.setItem(THEME_STORAGE_KEY, target); } catch {}
+          applyColorScheme(target);
+        }
+      }
+      for (const btn of document.querySelectorAll("[data-theme-toggle]")) {
+        btn.addEventListener("click", toggleTheme);
+      }
+      window.addEventListener("storage", (e) => {
+        if (e.key === THEME_STORAGE_KEY) applyColorScheme(getStoredScheme());
+        if (e.key === BOARD_STORAGE_KEY) { loadBoardItems(); renderBoard(); }
+      });
+
+      /* ======================================================================
+         5. Toast & 剪貼簿工具
+         ====================================================================== */
+      const toastEl = document.getElementById("toast");
+      let toastTimer;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+      async function copyText(text, successMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg);
+        } catch {
+          showToast("瀏覽器未授權剪貼簿，請手動選取複製");
+        }
+      }
+
+      /* ======================================================================
+         6. 頁籤互動（Modern Web Guidance: tabs + hidden=until-found + beforematch）
+         ====================================================================== */
+      const tablist = document.getElementById("main-tablist");
+      const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+      const panels = tabs.map((t) => document.getElementById(t.dataset.panel));
+
+      function activateTab(targetTab, { focus = false } = {}) {
+        for (let i = 0; i < tabs.length; i++) {
+          const tab = tabs[i];
+          const panel = panels[i];
+          const isSelected = tab === targetTab;
+          tab.setAttribute("aria-selected", String(isSelected));
+          tab.toggleAttribute("focusgroupstart", isSelected);
+          if (isSelected) panel.removeAttribute("hidden");
+          else panel.setAttribute("hidden", "until-found");
+        }
+        targetTab.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
+        if (focus) targetTab.focus();
+      }
+      for (const tab of tabs) {
+        tab.addEventListener("click", () => activateTab(tab));
+        tab.addEventListener("keydown", (e) => {
+          const idx = tabs.indexOf(tab);
+          if (e.key === "ArrowRight") { e.preventDefault(); activateTab(tabs[(idx + 1) % tabs.length], { focus: true }); }
+          else if (e.key === "ArrowLeft") { e.preventDefault(); activateTab(tabs[(idx - 1 + tabs.length) % tabs.length], { focus: true }); }
+          else if (e.key === "Home") { e.preventDefault(); activateTab(tabs[0], { focus: true }); }
+          else if (e.key === "End") { e.preventDefault(); activateTab(tabs[tabs.length - 1], { focus: true }); }
+        });
+      }
+      for (let i = 0; i < panels.length; i++) {
+        panels[i].addEventListener("beforematch", () => activateTab(tabs[i]));
+      }
+
+      /* ======================================================================
+         7. 互動後表單驗證（Modern Web Guidance: validate-input-after-interaction）
+         ====================================================================== */
+      const calcForm = document.getElementById("calc-form");
+      const announcer = document.createElement("div");
+      announcer.setAttribute("aria-live", "polite");
+      announcer.classList.add("visually-hidden");
+      document.body.append(announcer);
+
+      const linkError = (el, shown) => {
+        const errorId = el.dataset.error;
+        if (!errorId) return;
+        const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter((id) => id && id !== errorId);
+        if (shown) ids.push(errorId);
+        if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+        else el.removeAttribute("aria-describedby");
+      };
+      const supportsUserInvalid = CSS.supports("selector(:user-invalid)");
+      const dirtyFields = new WeakSet();
+
+      function syncFieldAria(el, announce = false) {
+        if (!el.matches?.("input, select, textarea") || !el.dataset.error) return;
+        const isInvalid = supportsUserInvalid
+          ? el.matches(":user-invalid")
+          : (dirtyFields.has(el) && !el.validity.valid);
+        if (!supportsUserInvalid) el.classList.toggle("user-invalid-fallback", isInvalid);
+        el.setAttribute("aria-invalid", isInvalid ? "true" : "false");
+        linkError(el, isInvalid);
+        if (isInvalid && announce) {
+          const errEl = document.getElementById(el.dataset.error);
+          if (errEl) announcer.textContent = errEl.textContent.trim();
+        }
+      }
+      calcForm.querySelectorAll("[data-error]").forEach((el) => el.setAttribute("aria-invalid", "false"));
+      calcForm.addEventListener("blur", (e) => { dirtyFields.add(e.target); syncFieldAria(e.target, true); }, true);
+      calcForm.addEventListener("input", (e) => syncFieldAria(e.target, false));
+
+      /* ======================================================================
+         8. 獨立「相數 × 電壓」下拉選單聯動工具
+         ====================================================================== */
+      function populateVoltsSelect(phaseSelect, voltsSelect, preferredVolt) {
+        const list = PHASE_VOLTS[phaseSelect.value] || PHASE_VOLTS["3"];
+        const current = preferredVolt ?? Number(voltsSelect.value);
+        voltsSelect.innerHTML = list.map((v) => `<option value="${v}">${v} V</option>`).join("");
+        voltsSelect.value = list.includes(current) ? String(current) : String(list[0]);
+      }
+
+      /* ======================================================================
+         9. Tab 1：單機速算 UI 綁定與渲染
+         ====================================================================== */
+      const inpNameSelect = document.getElementById("inp-name-select");
+      const inpNameCustom = document.getElementById("inp-name-custom");
+      const inpLoadType = document.getElementById("inp-load-type");
+      const inpPhase = document.getElementById("inp-phase");
+      const inpVolts = document.getElementById("inp-volts");
+      const inpPoles = document.getElementById("inp-poles");
+      const polesWrap = document.getElementById("poles-field-wrap");
+      const inpStarter = document.getElementById("inp-starter");
+      const starterWrap = document.getElementById("starter-field-wrap");
+      const inpUnit = document.getElementById("inp-unit");
+      const inpValue = document.getElementById("inp-value");
+      const labelValueText = document.getElementById("label-value-text");
+      const inpPf = document.getElementById("inp-pf");
+      const inpEff = document.getElementById("inp-eff");
+      const inpWireType = document.getElementById("inp-wire-type");
+      const inpDistance = document.getElementById("inp-distance");
+      const rtFactorBox = document.getElementById("rt-factor-box");
+      const rtFactorDesc = document.getElementById("rt-factor-desc");
+      const inpRtKw = document.getElementById("inp-rt-kw");
+      const valueConvertHint = document.getElementById("value-convert-hint");
+
+      const RT_OPTIONS_HTML = [
+        `<option value="0.70">0.70 kW/RT（水冷高效率）</option>`,
+        `<option value="0.80">0.80 kW/RT（水冷標準）</option>`,
+        `<option value="0.95">0.95 kW/RT（氣冷／箱型）</option>`,
+        `<option value="1.10">1.10 kW/RT（保守估算）</option>`
+      ].join("");
+
+      const rule243Alert = document.getElementById("rule243-alert");
+      const rule243Title = document.getElementById("rule243-title");
+      const rule243Desc = document.getElementById("rule243-desc");
+      const btnSwitchYd = document.getElementById("btn-switch-yd");
+
+      let lastSingleResult = null;
+      let userManualPfEff = false;
+      let wasRule243Required = false;
+      let selectedRtFactor = "0.80";
+
+      function getEquipmentName() {
+        if (inpNameSelect.value === "__custom__") {
+          return inpNameCustom.value.trim() || "自訂空調設備";
+        }
+        return inpNameSelect.value;
+      }
+
+      function syncMotorPfEffDefaults(force = false) {
+        if (userManualPfEff && !force) return;
+        if (inpLoadType.value === "heater") {
+          inpPf.value = "1.00";
+          inpEff.value = "1.00";
+        } else if (inpLoadType.value === "hvac-unit") {
+          inpPf.value = "0.90";
+          inpEff.value = "0.92";
+        } else {
+          const val = parseFloat(inpValue.value) || 5;
+          const approxHp = inpUnit.value === "hp" ? val : inpUnit.value === "kw" ? val / 0.746 : 15;
+          const { pf, eff } = getMotorPfEff(approxHp, inpPoles.value);
+          inpPf.value = pf.toFixed(2);
+          inpEff.value = eff.toFixed(2);
+        }
+      }
+
+      function updateDynamicFieldStates() {
+        const unitLabels = {
+          hp: "設備額定馬力（HP）",
+          kw: "設備額定功率（kW）",
+          rt: "主機冷凍噸數（RT）",
+          amp: "銘牌滿載電流 FLA（A）"
+        };
+        labelValueText.textContent = unitLabels[inpUnit.value] || "設備額定容量";
+
+        // 非冷凍噸單位時：凍結冷凍噸耗電係數，且不顯示數值
+        const isRt = inpUnit.value === "rt";
+        if (isRt) {
+          if (inpRtKw.disabled) {
+            inpRtKw.disabled = false;
+            inpRtKw.innerHTML = RT_OPTIONS_HTML;
+            inpRtKw.value = selectedRtFactor;
+            inpRtKw.classList.remove("cursor-not-allowed");
+            inpRtKw.classList.add("cursor-pointer");
+          }
+          rtFactorBox.style.opacity = "1";
+          rtFactorBox.style.backgroundColor = "var(--accent-soft)";
+          rtFactorBox.style.borderColor = "var(--border-strong)";
+          rtFactorDesc.textContent = "水冷螺旋約 0.70～0.80、氣冷冰水機約 0.95";
+        } else {
+          if (!inpRtKw.disabled) {
+            if (inpRtKw.value) selectedRtFactor = inpRtKw.value;
+            inpRtKw.disabled = true;
+            inpRtKw.innerHTML = `<option value="">—（僅選擇冷凍噸時啟用）</option>`;
+            inpRtKw.classList.add("cursor-not-allowed");
+            inpRtKw.classList.remove("cursor-pointer");
+          }
+          rtFactorBox.style.opacity = "0.55";
+          rtFactorBox.style.backgroundColor = "var(--surface-subtle)";
+          rtFactorBox.style.borderColor = "var(--border)";
+          rtFactorDesc.textContent = "僅選擇「冷凍噸（RT）」單位時啟用";
+        }
+
+        inpNameCustom.hidden = inpNameSelect.value !== "__custom__";
+
+        const isMotor = inpLoadType.value === "motor";
+        polesWrap.style.opacity = isMotor ? "1" : "0.5";
+        inpPoles.disabled = !isMotor;
+        starterWrap.style.opacity = isMotor ? "1" : "0.5";
+        inpStarter.disabled = !isMotor;
+      }
+
+      function getCurrentSingleParams() {
+        return {
+          name: getEquipmentName(),
+          loadType: inpLoadType.value,
+          phase: Number(inpPhase.value),
+          volts: Number(inpVolts.value),
+          poles: Number(inpPoles.value),
+          starter: inpStarter.value,
+          unit: inpUnit.value,
+          value: parseFloat(inpValue.value),
+          pf: parseFloat(inpPf.value),
+          eff: parseFloat(inpEff.value),
+          wireType: inpWireType.value,
+          distance: parseFloat(inpDistance.value),
+          rtFactor: parseFloat(inpRtKw.value) || parseFloat(selectedRtFactor) || 0.8
+        };
+      }
+
+      function renderSingleResult({ allowAutoYd = false } = {}) {
+        updateDynamicFieldStates();
+        let params = getCurrentSingleParams();
+        let res = calculateSingle(params);
+
+        // 第 243 條自動防呆：首次跨過 220V > 15HP 或 380V > 50HP 且目前在 DOL 時，自動切為 Y-Δ（仍允許手動切回 DOL）
+        if (res && res.rule243.required) {
+          if (allowAutoYd && !wasRule243Required && inpStarter.value === "dol") {
+            inpStarter.value = "yd";
+            params = getCurrentSingleParams();
+            res = calculateSingle(params);
+            showToast(`依第243條（${res.volts}V 超過 ${res.rule243.limitHp}HP），已自動切換為 Y-Δ 降壓啟動`);
+          }
+          wasRule243Required = true;
+        } else {
+          wasRule243Required = false;
+        }
+
+        lastSingleResult = res ? { params, res } : null;
+
+        // 警示區優先序：1. 單相馬達 > 5HP 防呆 → 2. 三相第243條紅框違規 → 3. 三相臨界點(15HP/50HP)橘框實務建議 → 其他完全復歸
+        const isSinglePhaseOver5Hp = res && params.loadType === "motor" && res.phases === 1 && res.equivHp > 5;
+        const isBoundary3P = res && params.loadType === "motor" && res.phases === 3 && params.starter === "dol" && (
+          (res.volts === 220 && Math.abs(res.equivHp - 15) < 0.05) ||
+          (res.volts === 380 && Math.abs(res.equivHp - 50) < 0.05)
+        );
+
+        if (isSinglePhaseOver5Hp) {
+          rule243Alert.hidden = false;
+          rule243Alert.style.backgroundColor = "var(--danger-soft)";
+          rule243Alert.style.border = "1.5px solid var(--danger)";
+          rule243Alert.style.color = "var(--danger)";
+          rule243Title.textContent = `⚠️ 單相電動機超過 5 HP（目前約 ${res.equivHp.toFixed(1)} HP）`;
+          rule243Desc.textContent = `台灣市售與現場單相（1Ø）電動機一般僅至 5 HP；大容量馬達請改採「三相（3Ø）」供電，以免起動電流與三相不平衡過大。`;
+          btnSwitchYd.hidden = false;
+          btnSwitchYd.dataset.action = "to-3p";
+          btnSwitchYd.textContent = "切換為 3Ø";
+          btnSwitchYd.style.backgroundColor = "var(--danger)";
+        } else if (res && res.rule243.required && params.starter === "dol") {
+          rule243Alert.hidden = false;
+          rule243Alert.style.backgroundColor = "var(--danger-soft)";
+          rule243Alert.style.border = "1.5px solid var(--danger)";
+          rule243Alert.style.color = "var(--danger)";
+          rule243Title.textContent = `⚠️ 違反《用戶用電設備裝置規則》第 243 條（禁止直接啟動）`;
+          rule243Desc.textContent = `${res.volts}V 供電單台馬達超過 ${res.rule243.limitHp} HP（目前約 ${res.equivHp.toFixed(1)} HP），依法規不得直接啟動，須採用 Y-Δ、軟啟動或變頻器將起動電流限制於額定 3.5 倍以內。`;
+          btnSwitchYd.hidden = false;
+          btnSwitchYd.dataset.action = "to-yd";
+          btnSwitchYd.textContent = "切換為 Y-Δ";
+          btnSwitchYd.style.backgroundColor = "var(--danger)";
+        } else if (isBoundary3P) {
+          const limitHp = res.volts === 220 ? 15 : 50;
+          rule243Alert.hidden = false;
+          rule243Alert.style.backgroundColor = "var(--warn-soft)";
+          rule243Alert.style.border = "1.5px solid var(--warn)";
+          rule243Alert.style.color = "var(--ink)";
+          rule243Title.textContent = `⚡ 已達第 243 條臨界馬力（${res.volts}V · ${limitHp} HP）`;
+          rule243Desc.textContent = `法規雖未強制限制（超過 ${limitHp} HP 才強制），但直接啟動衝擊電流極大，台灣現場實務強烈建議改採 Y-Δ 降壓啟動或變頻器（VFD）。`;
+          btnSwitchYd.hidden = false;
+          btnSwitchYd.dataset.action = "to-yd";
+          btnSwitchYd.textContent = "改用 Y-Δ";
+          btnSwitchYd.style.backgroundColor = "var(--warn)";
+        } else {
+          rule243Alert.hidden = true;
+          btnSwitchYd.hidden = true;
+        }
+
+        // 即時 HP ↔ kW 換算提醒
+        if (!res) {
+          valueConvertHint.textContent = "";
+        } else if (params.unit === "hp") {
+          valueConvertHint.textContent = `換算功率 ≈ ${(params.value * 0.746).toFixed(2)} kW（1 HP = 0.746 kW）`;
+        } else if (params.unit === "kw") {
+          valueConvertHint.textContent = `換算馬力 ≈ ${(params.value / 0.746).toFixed(2)} HP（1 kW ≈ 1.3405 HP）`;
+        } else if (params.unit === "rt") {
+          valueConvertHint.textContent = `估算功率 ≈ ${res.kw.toFixed(2)} kW（約 ${res.equivHp.toFixed(1)} HP，依 ${params.rtFactor.toFixed(2)} kW/RT）`;
+        } else {
+          valueConvertHint.textContent = `換算功率 ≈ ${res.kw.toFixed(2)} kW / ${res.kva.toFixed(2)} kVA`;
+        }
+
+        const titleEl = document.getElementById("res-title");
+        const sysBadge = document.getElementById("res-system-badge");
+        const flaEl = document.getElementById("res-fla");
+        const kvaEl = document.getElementById("res-kva");
+        const nfbMainEl = document.getElementById("res-nfb-main");
+        const nfbFrameEl = document.getElementById("res-nfb-frame");
+        const wireSizeEl = document.getElementById("res-wire-size");
+        const wireAmpEl = document.getElementById("res-wire-amp");
+        const wireNoteEl = document.getElementById("res-wire-note");
+        const groundEl = document.getElementById("res-ground");
+        const groundNoteEl = document.getElementById("res-ground-note");
+        const conduitEl = document.getElementById("res-conduit");
+        const distEchoEl = document.getElementById("res-dist-echo");
+        const vdropBadge = document.getElementById("res-vdrop-badge");
+        const vdropMarker = document.getElementById("res-vdrop-marker");
+        const vdropDetail = document.getElementById("res-vdrop-detail");
+        const formulaLog = document.getElementById("res-formula-log");
+
+        titleEl.textContent = params.name;
+        const poleSuffix = params.loadType === "motor" ? ` · ${params.poles}P` : "";
+        sysBadge.textContent = `${params.phase}Ø ${params.volts}V${poleSuffix}`;
+
+        if (!res) {
+          flaEl.textContent = "—";
+          kvaEl.textContent = "請輸入有效容量數值";
+          nfbMainEl.textContent = "—";
+          nfbFrameEl.textContent = "等待輸入";
+          wireSizeEl.textContent = "—";
+          wireAmpEl.textContent = "—";
+          groundEl.textContent = "—";
+          conduitEl.textContent = "—";
+          formulaLog.textContent = "";
+          return;
+        }
+
+        flaEl.textContent = res.fla.toFixed(1);
+        kvaEl.textContent = `${res.kw.toFixed(2)} kW · ${res.kva.toFixed(2)} kVA`;
+        nfbMainEl.textContent = `${res.polesSwitch} ${res.nfb.at}A`;
+        nfbFrameEl.textContent = `${res.nfb.af}AF / ${res.nfb.at}AT · IC ≥ ${res.nfb.ic}`;
+
+        wireSizeEl.textContent = res.wireSel.label;
+        wireAmpEl.textContent = `${res.wireSel.meta.short} 安全 ${res.wireSel.totalAmp}A`;
+        wireNoteEl.textContent = `規範最小安培容量 ≥ ${res.minWireAmp.toFixed(1)} A（${res.wireSel.meta.table}）`;
+        groundEl.textContent = res.groundInfo.label;
+        groundNoteEl.textContent = res.groundInfo.note;
+        conduitEl.textContent = res.wireSel.conduit;
+        distEchoEl.textContent = String(res.dist);
+
+        // 壓降色階判斷
+        const pct = res.vDropInfo.pct;
+        vdropMarker.style.left = `${Math.min(98, Math.max(2, (pct / 6) * 100))}%`;
+
+        if (pct <= 3.0) {
+          vdropBadge.textContent = `${pct.toFixed(2)}% 合格`;
+          vdropBadge.style.backgroundColor = "var(--ok-soft)";
+          vdropBadge.style.color = "var(--ok)";
+          vdropDetail.textContent = `壓降 ${res.vDropInfo.vDrop.toFixed(2)} V（${pct.toFixed(2)}%），符合分路壓降 ≤ 3% 標準。`;
+        } else if (pct <= 5.0) {
+          vdropBadge.textContent = `${pct.toFixed(2)}% 偏高`;
+          vdropBadge.style.backgroundColor = "var(--warn-soft)";
+          vdropBadge.style.color = "var(--warn)";
+          const upHint = res.upgradedWire
+            ? ` 建議升級導線至 ${res.upgradedWire.mm2} mm²（壓降降至 ${res.upgradedWire.pct.toFixed(2)}%）。`
+            : " 建議加大導線線徑或縮短配線距離。";
+          vdropDetail.textContent = `壓降 ${res.vDropInfo.vDrop.toFixed(2)} V（${pct.toFixed(2)}%），超過分路 3% 建議值！${upHint}`;
+        } else {
+          vdropBadge.textContent = `${pct.toFixed(2)}% 超標`;
+          vdropBadge.style.backgroundColor = "var(--danger-soft)";
+          vdropBadge.style.color = "var(--danger)";
+          const upHint = res.upgradedWire
+            ? ` 請升級導線至 ${res.upgradedWire.mm2} mm²（壓降可降至 ${res.upgradedWire.pct.toFixed(2)}%）。`
+            : " 請加大導線線徑或改採高電壓／併聯配線。";
+          vdropDetail.textContent = `壓降 ${res.vDropInfo.vDrop.toFixed(2)} V（${pct.toFixed(2)}%），超過 5% 總壓降上限！${upHint}`;
+        }
+
+        const phaseFormula = res.phases === 3 ? `√3 × ${res.volts}V` : `${res.volts}V`;
+        const motorNote = params.loadType === "motor"
+          ? `\n4. 電動機分路須搭配過載保護器（積熱電驛 TH-RY，依第225條設定 115%~125% I_FL）。`
+          : "";
+        formulaLog.textContent = [
+          `1. 滿載電流 I_FL = ${res.fla.toFixed(2)} A（${phaseFormula}${params.loadType === "motor" ? `, ${params.poles}P` : ""}, PF=${params.pf}, η=${params.eff}）`,
+          `2. NFB 選型基準 = ${res.fla.toFixed(1)} × ${res.nfbMult} = ${(res.fla * res.nfbMult).toFixed(1)} A（${res.nfbRuleNote}）→ ${res.polesSwitch} ${res.nfb.af}AF/${res.nfb.at}AT`,
+          `3. 導線需求 ≥ ${res.minWireAmp.toFixed(1)} A → ${res.wireSel.meta.short} ${res.wireSel.label}（${res.wireSel.meta.table} 安全 ${res.wireSel.totalAmp}A）；接地線 G ${res.groundInfo.label}`
+        ].join("\n") + motorNote;
+      }
+
+      // 設備名稱下拉：僅連動負載類型，絕不覆蓋電壓／相數／馬力
+      inpNameSelect.addEventListener("change", () => {
+        const opt = inpNameSelect.selectedOptions[0];
+        if (opt && opt.dataset.type && inpLoadType.value !== opt.dataset.type) {
+          inpLoadType.value = opt.dataset.type;
+          userManualPfEff = false;
+          syncMotorPfEffDefaults(true);
+        }
+        if (inpNameSelect.value === "__custom__") {
+          inpNameCustom.hidden = false;
+          inpNameCustom.focus();
+        }
+        renderSingleResult({ allowAutoYd: true });
+      });
+
+      inpLoadType.addEventListener("change", () => {
+        userManualPfEff = false;
+        syncMotorPfEffDefaults(true);
+        renderSingleResult({ allowAutoYd: true });
+      });
+
+      inpPhase.addEventListener("change", () => {
+        populateVoltsSelect(inpPhase, inpVolts);
+        renderSingleResult({ allowAutoYd: true });
+      });
+
+      inpVolts.addEventListener("change", () => renderSingleResult({ allowAutoYd: true }));
+
+      inpPoles.addEventListener("change", () => {
+        userManualPfEff = false;
+        syncMotorPfEffDefaults(true);
+        renderSingleResult({ allowAutoYd: false });
+      });
+
+      inpValue.addEventListener("input", () => {
+        if (inpLoadType.value === "motor") syncMotorPfEffDefaults(false);
+        renderSingleResult({ allowAutoYd: true });
+      });
+
+      inpUnit.addEventListener("change", () => {
+        if (inpLoadType.value === "motor") syncMotorPfEffDefaults(false);
+        renderSingleResult({ allowAutoYd: true });
+      });
+
+      inpPf.addEventListener("input", () => { userManualPfEff = true; renderSingleResult({ allowAutoYd: false }); });
+      inpEff.addEventListener("input", () => { userManualPfEff = true; renderSingleResult({ allowAutoYd: false }); });
+      inpStarter.addEventListener("change", () => renderSingleResult({ allowAutoYd: false }));
+      inpWireType.addEventListener("change", () => renderSingleResult({ allowAutoYd: false }));
+      inpDistance.addEventListener("input", () => renderSingleResult({ allowAutoYd: false }));
+      inpRtKw.addEventListener("change", () => renderSingleResult({ allowAutoYd: true }));
+      inpNameCustom.addEventListener("input", () => renderSingleResult({ allowAutoYd: false }));
+
+      btnSwitchYd.addEventListener("click", () => {
+        if (btnSwitchYd.dataset.action === "to-3p") {
+          inpPhase.value = "3";
+          populateVoltsSelect(inpPhase, inpVolts, 220);
+          renderSingleResult({ allowAutoYd: true });
+          showToast("✓ 已切換為三相（3Ø 220V）供電");
+        } else {
+          inpStarter.value = "yd";
+          renderSingleResult({ allowAutoYd: false });
+          showToast("✓ 已切換為 Y-Δ 降壓啟動");
+        }
+      });
+
+      document.getElementById("btn-reset-single").addEventListener("click", () => {
+        inpNameSelect.value = "冰水泵浦 (CHP)";
+        inpNameCustom.value = "";
+        inpLoadType.value = "motor";
+        inpPhase.value = "3";
+        populateVoltsSelect(inpPhase, inpVolts, 220);
+        inpPoles.value = "4";
+        inpStarter.value = "dol";
+        inpUnit.value = "hp";
+        inpValue.value = "15";
+        inpWireType.value = "xlpe";
+        inpDistance.value = "30";
+        userManualPfEff = false;
+        wasRule243Required = false;
+        syncMotorPfEffDefaults(true);
+        renderSingleResult({ allowAutoYd: false });
+        showToast("已重設為預設參數");
+      });
+
+      function buildSingleSummaryText() {
+        if (!lastSingleResult) return "";
+        const { params, res } = lastSingleResult;
+        const unitLabel = { hp: "HP", kw: "kW", rt: "RT", amp: "A" }[params.unit];
+        const poleStr = params.loadType === "motor" ? ` · ${params.poles}P` : "";
+        return [
+          `【呈安工程｜用電負載與 NFB 選型】`,
+          `設備名稱：${params.name}`,
+          `供電容量：${res.sysLabel}${poleStr} ｜ ${params.value} ${unitLabel}（${res.kw.toFixed(2)} kW）`,
+          `滿載電流：${res.fla.toFixed(1)} A`,
+          `建議 NFB：${res.polesSwitch} ${res.nfb.af}AF / ${res.nfb.at}AT（IC ≥ ${res.nfb.ic}）`,
+          `建議導線：${res.wireSel.meta.short} ${res.wireSel.label}（${res.wireSel.meta.table} 安全 ${res.wireSel.totalAmp}A）`,
+          `接地／管徑：G ${res.groundInfo.label} ｜ ${res.wireSel.conduit}`,
+          `壓降檢核：單程 ${res.dist}m → ${res.vDropInfo.vDrop.toFixed(2)}V（${res.vDropInfo.pct.toFixed(2)}%）`
+        ].join("\n");
+      }
+
+      document.getElementById("btn-copy-single").addEventListener("click", () => {
+        const txt = buildSingleSummaryText();
+        if (txt) copyText(txt, "✓ 已複製單機選型結果（可直接貼 LINE）");
+      });
+      document.getElementById("btn-copy-summary").addEventListener("click", () => {
+        const txt = buildSingleSummaryText();
+        if (txt) copyText(txt, "✓ 已複製目前選型結果");
+      });
+
+      /* ======================================================================
+         10. Tab 2：配電盤多迴路清冊與總開關估算
+         ====================================================================== */
+      let boardItems = [];
+      function loadBoardItems() {
+        try {
+          const raw = localStorage.getItem(BOARD_STORAGE_KEY);
+          boardItems = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(boardItems)) boardItems = [];
+        } catch { boardItems = []; }
+      }
+      function saveBoardItems() {
+        try { localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(boardItems)); } catch {}
+      }
+
+      const boardPhaseEl = document.getElementById("board-phase");
+      const boardVoltsEl = document.getElementById("board-volts");
+      const boardDemandEl = document.getElementById("board-demand");
+      const boardWireTypeEl = document.getElementById("board-wire-type");
+      const boardTbody = document.getElementById("board-tbody");
+      const panelCountBadge = document.getElementById("panel-count-badge");
+
+      function escapeHtml(str) {
+        return String(str).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+      }
+
+      function renderBoard() {
+        panelCountBadge.textContent = String(boardItems.length);
+        const bPhase = Number(boardPhaseEl.value);
+        const bVolts = Number(boardVoltsEl.value);
+        const bPolesSwitch = bPhase === 3 ? "3P" : "2P";
+        const demand = parseFloat(boardDemandEl.value) || 1.0;
+        const wireType = boardWireTypeEl.value;
+
+        const designAmpEl = document.getElementById("board-design-amp");
+        const totalKwEl = document.getElementById("board-total-kw");
+        const mainNfbEl = document.getElementById("board-main-nfb");
+        const mainFrameEl = document.getElementById("board-main-frame");
+        const mainWireEl = document.getElementById("board-main-wire");
+        const mainWireAmpEl = document.getElementById("board-main-wire-amp");
+        const mainGroundEl = document.getElementById("board-main-ground");
+        const mainConduitEl = document.getElementById("board-main-conduit");
+
+        if (boardItems.length === 0) {
+          designAmpEl.textContent = "0.0";
+          totalKwEl.textContent = "總功率 0.0 kW";
+          mainNfbEl.textContent = "—";
+          mainFrameEl.textContent = "請由「單機速算」加入迴路或載入示範盤";
+          mainWireEl.textContent = "—";
+          mainWireAmpEl.textContent = "—";
+          mainGroundEl.textContent = "—";
+          mainConduitEl.textContent = "—";
+          boardTbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="text-center py-8 text-sm" style="color: var(--muted);">
+                目前清冊為空。請在「單機 NFB 與線徑速算」點擊「加入配電盤迴路清冊」，或點上方「載入示範空調盤」。
+              </td>
+            </tr>`;
+          return;
+        }
+
+        let totalKw = 0, maxSingleFla = 0, sumAllFla = 0, largestBranchNfbAt = 0;
+        const denomBoard = bPhase === 3 ? Math.sqrt(3) * bVolts : bVolts;
+
+        boardTbody.innerHTML = boardItems.map((item, idx) => {
+          const qty = Math.max(1, Number(item.qty) || 1);
+          totalKw += item.kw * qty;
+          const sameSys = item.phase === bPhase && item.volts === bVolts;
+          const equivSingleFla = sameSys ? item.fla : (item.kva * 1000) / denomBoard;
+          if (equivSingleFla > maxSingleFla) maxSingleFla = equivSingleFla;
+          sumAllFla += equivSingleFla * qty;
+          if (item.nfbAt > largestBranchNfbAt) largestBranchNfbAt = item.nfbAt;
+
+          return `
+            <tr>
+              <th scope="row">
+                <div class="font-bold" style="color: var(--ink);">${escapeHtml(item.name)}</div>
+                <div class="text-[11px] font-normal" style="color: var(--muted);">${escapeHtml(item.loadLabel)}</div>
+              </th>
+              <td class="font-mono-num text-xs">${escapeHtml(item.sysLabel)}</td>
+              <td class="font-mono-num text-xs">
+                <span>${escapeHtml(item.capLabel)}</span>
+                <span class="mx-1">×</span>
+                <input type="number" min="1" max="99" value="${qty}" aria-label="${escapeHtml(item.name)} 台數" data-board-qty="${idx}" class="field-control w-14 px-2 text-center font-mono-num font-bold text-xs" style="min-height: 32px;" />
+              </td>
+              <td class="font-mono-num text-xs">
+                <div class="font-bold" style="color: var(--ink);">${(item.fla * qty).toFixed(1)} A</div>
+                <div class="text-[11px]" style="color: var(--muted);">單台 ${item.fla.toFixed(1)} A</div>
+              </td>
+              <td class="font-mono-num text-xs font-bold" style="color: var(--accent);">${escapeHtml(item.nfbLabel)}</td>
+              <td class="font-mono-num text-xs">
+                <div>${escapeHtml(item.wireLabel)}</div>
+                <div class="text-[11px]" style="color: var(--muted);">G ${escapeHtml(item.ground)}</div>
+              </td>
+              <td>
+                <button type="button" data-board-del="${idx}" class="chip-btn text-xs" style="color: var(--danger); border-color: var(--danger-soft);">刪除</button>
+              </td>
+            </tr>`;
+        }).join("");
+
+        const otherFla = Math.max(0, sumAllFla - maxSingleFla);
+        const designAmp = maxSingleFla * 1.25 + otherFla * demand;
+        const mainNfbTarget = Math.max(designAmp * 1.15, largestBranchNfbAt + otherFla * demand * 0.85);
+        const mainNfb = selectNfb(mainNfbTarget);
+        const mainWire = selectWire(Math.max(designAmp, mainNfb.at * 0.9), wireType);
+        const mainGround = selectGroundWire(mainNfb.at, mainWire);
+
+        designAmpEl.textContent = designAmp.toFixed(1);
+        totalKwEl.textContent = `合計 ${totalKw.toFixed(1)} kW（共 ${boardItems.reduce((s, i) => s + (Number(i.qty) || 1), 0)} 台）`;
+        mainNfbEl.textContent = `${bPolesSwitch} ${mainNfb.at}A`;
+        mainFrameEl.textContent = `${mainNfb.af}AF / ${mainNfb.at}AT · IC ≥ ${mainNfb.ic}`;
+        mainWireEl.textContent = mainWire.label;
+        mainWireAmpEl.textContent = `${mainWire.meta.short} 安全 ${mainWire.totalAmp}A`;
+        mainGroundEl.textContent = `G ${mainGround.label}`;
+        mainConduitEl.textContent = mainWire.conduit;
+
+        for (const inp of boardTbody.querySelectorAll("[data-board-qty]")) {
+          inp.addEventListener("change", () => {
+            boardItems[Number(inp.dataset.boardQty)].qty = Math.max(1, Math.min(99, parseInt(inp.value, 10) || 1));
+            saveBoardItems(); renderBoard();
+          });
+        }
+        for (const btn of boardTbody.querySelectorAll("[data-board-del]")) {
+          btn.addEventListener("click", () => {
+            boardItems.splice(Number(btn.dataset.boardDel), 1);
+            saveBoardItems(); renderBoard();
+            showToast("已移除該迴路");
+          });
+        }
+      }
+
+      boardPhaseEl.addEventListener("change", () => { populateVoltsSelect(boardPhaseEl, boardVoltsEl); renderBoard(); });
+      boardVoltsEl.addEventListener("change", renderBoard);
+      boardDemandEl.addEventListener("change", renderBoard);
+      boardWireTypeEl.addEventListener("change", renderBoard);
+
+      document.getElementById("btn-add-to-panel").addEventListener("click", () => {
+        if (!lastSingleResult) { showToast("請先輸入有效的設備容量"); return; }
+        const { params, res } = lastSingleResult;
+        const unitLabel = { hp: "HP", kw: "kW", rt: "RT", amp: "A" }[params.unit];
+        const loadText = params.loadType === "motor"
+          ? `馬達 ${params.poles}P`
+          : (params.loadType === "hvac-unit" ? "空調主機/VRF" : "電熱負載");
+        boardItems.push({
+          name: params.name, loadLabel: loadText,
+          phase: res.phases, volts: res.volts, sysLabel: res.sysLabel,
+          capLabel: `${params.value} ${unitLabel}`, qty: 1,
+          kw: res.kw, kva: res.kva, fla: res.fla,
+          nfbAt: res.nfb.at, nfbLabel: `${res.polesSwitch} ${res.nfb.af}AF/${res.nfb.at}AT`,
+          wireLabel: res.wireSel.label, ground: res.groundInfo.label
+        });
+        saveBoardItems(); renderBoard();
+        showToast(`✓ 已加入「${params.name}」至配電盤清冊（共 ${boardItems.length} 迴路）`);
+      });
+
+      document.getElementById("btn-load-sample-board").addEventListener("click", () => {
+        const samples = [
+          { name: "冰水主機 (CH)", loadType: "hvac-unit", phase: 3, volts: 380, poles: 4, starter: "vfd", unit: "rt", value: 100, pf: 0.90, eff: 0.92, distance: 25, wireType: "xlpe", rtFactor: 0.8, qty: 1 },
+          { name: "冰水泵浦 (CHP)", loadType: "motor", phase: 3, volts: 380, poles: 4, starter: "yd", unit: "hp", value: 15, ...getMotorPfEff(15, 4), distance: 30, wireType: "xlpe", qty: 2 },
+          { name: "冷卻水泵浦 (CWP)", loadType: "motor", phase: 3, volts: 380, poles: 4, starter: "yd", unit: "hp", value: 15, ...getMotorPfEff(15, 4), distance: 35, wireType: "xlpe", qty: 2 },
+          { name: "冷卻水塔 (CT)", loadType: "motor", phase: 3, volts: 380, poles: 6, starter: "dol", unit: "hp", value: 7.5, ...getMotorPfEff(7.5, 6), distance: 45, wireType: "xlpe", qty: 1 }
+        ];
+        boardPhaseEl.value = "3";
+        populateVoltsSelect(boardPhaseEl, boardVoltsEl, 380);
+        boardItems = samples.map((s) => {
+          const res = calculateSingle(s);
+          const unitLabel = { hp: "HP", kw: "kW", rt: "RT", amp: "A" }[s.unit];
+          return {
+            name: s.name, loadLabel: s.loadType === "motor" ? `馬達 ${s.poles}P` : "空調主機",
+            phase: s.phase, volts: s.volts, sysLabel: res.sysLabel,
+            capLabel: `${s.value} ${unitLabel}`, qty: s.qty,
+            kw: res.kw, kva: res.kva, fla: res.fla,
+            nfbAt: res.nfb.at, nfbLabel: `${res.polesSwitch} ${res.nfb.af}AF/${res.nfb.at}AT`,
+            wireLabel: res.wireSel.label, ground: res.groundInfo.label
+          };
+        });
+        saveBoardItems(); renderBoard();
+        showToast("已載入示範 3Ø 380V 空調機房配電盤");
+      });
+
+      document.getElementById("btn-clear-board").addEventListener("click", () => {
+        if (!boardItems.length) return;
+        boardItems = []; saveBoardItems(); renderBoard();
+        showToast("已清空配電盤清冊");
+      });
+
+      document.getElementById("btn-copy-board").addEventListener("click", () => {
+        if (!boardItems.length) { showToast("清冊目前為空"); return; }
+        const lines = [
+          `【呈安工程｜空調配電盤（ACP）負荷與總開關估算】`,
+          `盤體系統：${boardPhaseEl.value}Ø ${boardVoltsEl.value}V ｜ 需量因數：${boardDemandEl.value}`,
+          `總設計電流：${document.getElementById("board-design-amp").textContent} A`,
+          `建議總開關：${document.getElementById("board-main-nfb").textContent}（${document.getElementById("board-main-frame").textContent}）`,
+          `建議主幹線：${document.getElementById("board-main-wire").textContent} ｜ ${document.getElementById("board-main-ground").textContent}`,
+          `--- 分路明細 ---`,
+          ...boardItems.map((it, i) => `${i + 1}. ${it.name}（${it.capLabel}×${it.qty}）｜FLA ${(it.fla * it.qty).toFixed(1)}A｜NFB ${it.nfbLabel}｜線徑 ${it.wireLabel} / G ${it.ground}`)
+        ];
+        copyText(lines.join("\n"), "✓ 已複製配電盤迴路表（可貼 LINE）");
+      });
+
+      document.getElementById("btn-export-csv").addEventListener("click", () => {
+        if (!boardItems.length) { showToast("清冊目前為空"); return; }
+        const header = ["項次", "設備名稱", "負載類型", "供電系統", "容量", "台數", "單台FLA(A)", "合計FLA(A)", "分路NFB", "分路導線", "接地線G"];
+        const rows = boardItems.map((it, i) => [
+          i + 1, it.name, it.loadLabel, it.sysLabel, it.capLabel, it.qty,
+          it.fla.toFixed(1), (it.fla * it.qty).toFixed(1), it.nfbLabel, it.wireLabel, it.ground
+        ]);
+        const csv = "\uFEFF" + [header, ...rows].map((r) => r.map((c) => `"${String(c).replaceAll('"', '""')}"`).join(",")).join("\r\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `呈安工程_空調配電盤NFB選型表_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("✓ 已下載配電盤 CSV 檔案");
+      });
+
+      /* ======================================================================
+         11. Tab 3：台灣空調馬達速查表（支援 2P / 4P / 6P、獨立相數電壓、第243條標註）
+         ====================================================================== */
+      let refPoles = 4;
+      const refPhaseEl = document.getElementById("ref-phase");
+      const refVoltsEl = document.getElementById("ref-volts");
+      const refWireTypeEl = document.getElementById("ref-wire-type");
+      const refSearchEl = document.getElementById("ref-search");
+      const refTbody = document.getElementById("ref-tbody");
+
+      function renderRefTable() {
+        const phase = Number(refPhaseEl.value);
+        const volts = Number(refVoltsEl.value);
+        const wireType = refWireTypeEl.value;
+        const query = refSearchEl.value.trim().toLowerCase();
+        const hpList = phase === 1 ? REF_HP_LIST.filter((hp) => hp <= 5) : REF_HP_LIST;
+
+        const rows = hpList.map((hp) => {
+          const { pf, eff } = getMotorPfEff(hp, refPoles);
+          const base = {
+            name: `${hp}HP ${refPoles}P 馬達`,
+            loadType: "motor", phase, volts, poles: refPoles,
+            unit: "hp", value: hp, pf, eff, wireType, distance: 30
+          };
+          const dol = calculateSingle({ ...base, starter: "dol" });
+          const yd = calculateSingle({ ...base, starter: "yd" });
+          const vfd = calculateSingle({ ...base, starter: "vfd" });
+          const activeForGround = dol.rule243.required ? yd : dol;
+          return { hp, kw: hp * 0.746, dol, yd, vfd, activeForGround };
+        }).filter((row) => {
+          if (!query) return true;
+          const hay = `${row.hp}hp ${row.kw.toFixed(1)}kw ${row.dol.fla.toFixed(1)}a ${row.yd.nfb.at}a ${row.dol.wireSel.label}`.toLowerCase();
+          return hay.includes(query);
+        });
+
+        if (rows.length === 0) {
+          refTbody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-sm" style="color: var(--muted);">查無符合「${escapeHtml(query)}」的馬力規格</td></tr>`;
+          return;
+        }
+
+        refTbody.innerHTML = rows.map((row) => {
+          const d = row.dol;
+          const y = row.yd;
+          const v = row.vfd;
+          const g = row.activeForGround.groundInfo;
+
+          const dolCell = d.rule243.required
+            ? `<span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-md" style="background-color: var(--warn-soft); color: var(--warn);">法規須降壓</span>
+               <span class="block text-[10px] mt-0.5" style="color: var(--muted);">第243條 (> ${d.rule243.limitHp}HP)</span>`
+            : `<span class="font-bold" style="color: var(--accent);">${d.polesSwitch} ${d.nfb.at}A</span>
+               <span class="block text-[11px] font-normal" style="color: var(--muted);">${d.nfb.af}AF</span>`;
+
+          return `
+            <tr>
+              <th scope="row" class="font-mono-num">
+                <span class="text-sm font-bold" style="color: var(--ink);">${row.hp} HP</span>
+                <span class="block text-[11px] font-normal" style="color: var(--muted);">${row.kw.toFixed(2)} kW · ${refPoles}P</span>
+              </th>
+              <td class="font-mono-num font-bold" style="color: var(--ink);">${d.fla.toFixed(1)} A</td>
+              <td class="font-mono-num">${dolCell}</td>
+              <td class="font-mono-num font-semibold" style="color: var(--ok);">
+                Y-Δ ${y.nfb.at}A / VFD ${v.nfb.at}A
+                <span class="block text-[11px] font-normal" style="color: var(--muted);">${y.nfb.af}AF</span>
+              </td>
+              <td class="font-mono-num font-semibold" style="color: var(--ink);">
+                ${escapeHtml(d.wireSel.label)}
+                <span class="block text-[11px] font-normal" style="color: var(--muted);">安全 ${d.wireSel.totalAmp}A</span>
+              </td>
+              <td class="font-mono-num">
+                <span>${escapeHtml(g.label)}</span>
+                ${g.capped ? `<span class="block text-[10px]" style="color: var(--muted);">≤相導線</span>` : ""}
+              </td>
+              <td class="font-mono-num text-xs">${escapeHtml(d.wireSel.conduit)}</td>
+              <td>
+                <button type="button" class="chip-btn text-xs" data-apply-hp="${row.hp}">帶入速算</button>
+              </td>
+            </tr>`;
+        }).join("");
+
+        for (const btn of refTbody.querySelectorAll("[data-apply-hp]")) {
+          btn.addEventListener("click", () => {
+            const hp = parseFloat(btn.dataset.applyHp);
+            const r243 = checkRule243("motor", phase, volts, hp);
+            inpNameSelect.value = "__custom__";
+            inpNameCustom.hidden = false;
+            inpNameCustom.value = `${hp} HP (${refPoles}P) 空調馬達`;
+            inpLoadType.value = "motor";
+            inpPhase.value = String(phase);
+            populateVoltsSelect(inpPhase, inpVolts, volts);
+            inpPoles.value = String(refPoles);
+            inpStarter.value = r243.required ? "yd" : "dol";
+            inpUnit.value = "hp";
+            inpValue.value = String(hp);
+            inpWireType.value = refWireTypeEl.value;
+            userManualPfEff = false;
+            wasRule243Required = r243.required;
+            syncMotorPfEffDefaults(true);
+            renderSingleResult({ allowAutoYd: false });
+            activateTab(tabs[0], { focus: true });
+            showToast(`已帶入 ${phase}Ø ${volts}V · ${hp} HP (${refPoles}P) 至單機速算`);
+          });
+        }
+      }
+
+      for (const btn of document.querySelectorAll("[data-ref-poles]")) {
+        btn.addEventListener("click", () => {
+          refPoles = Number(btn.dataset.refPoles);
+          for (const b of document.querySelectorAll("[data-ref-poles]")) {
+            b.setAttribute("aria-pressed", String(b === btn));
+          }
+          renderRefTable();
+        });
+      }
+      refPhaseEl.addEventListener("change", () => { populateVoltsSelect(refPhaseEl, refVoltsEl); renderRefTable(); });
+      refVoltsEl.addEventListener("change", renderRefTable);
+      refWireTypeEl.addEventListener("change", renderRefTable);
+      refSearchEl.addEventListener("input", renderRefTable);
+
+      /* ======================================================================
+         12. 初始化
+         ====================================================================== */
+      populateVoltsSelect(inpPhase, inpVolts, 220);
+      populateVoltsSelect(boardPhaseEl, boardVoltsEl, 220);
+      populateVoltsSelect(refPhaseEl, refVoltsEl, 220);
+      syncMotorPfEffDefaults(true);
+      loadBoardItems();
+      renderSingleResult({ allowAutoYd: false });
+      renderBoard();
+      renderRefTable();
+
+      window.addEventListener("DOMContentLoaded", () => {
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.lucide.createIcons();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

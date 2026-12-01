@@ -127,18 +127,20 @@ const TOOLS_DATA = [
   },
 
   // --------------------------------------------------------------------------
-  // 5. 【預留擴充卡片】點擊顯示「即將上線」規劃提示
+  // 5. 【已上線 - 獨立子頁工具】現場用電負載與無熔絲開關（NFB）選型速查
   // --------------------------------------------------------------------------
   {
     id: "nfb-electrical-load",
     title: "現場用電負載與無熔絲開關（NFB）選型速查",
     category: "site",
-    status: "upcoming",
-    actionType: "upcoming",
+    status: "online",
+    actionType: "link",
+    url: "./tools/nfb-electrical-load.html",
+    openInNewTab: false,
     icon: "zap",
-    description: "輸入主機／送風機馬力或 kW、相數與電壓（220V / 380V），快速對照滿載電流、NFB 安培數與建議導線線徑。",
-    tags: ["NFB 選型", "線徑對照", "電力負載"],
-    keywords: "用電 負載 無熔絲開關 NFB 電流 電壓 220V 380V 配電 線徑 TAB"
+    description: "依台灣用戶用電設備裝置規則，輸入馬力／kW／冷凍噸或電流，快速選型 110V～440V 無熔絲開關（AF/AT）、XLPE/PVC 導線線徑、接地線、壓降檢核與空調配電盤總開關估算。",
+    tags: ["NFB 選型", "線徑與壓降", "配電盤總開關", "馬達速查表"],
+    keywords: "用電 負載 無熔絲開關 NFB AF AT 電流 電壓 110V 220V 380V 440V 配電 線徑 XLPE PVC 接地線 壓降 啟動 DOL Y-Δ 變頻 VFD 配電盤 ACP TAB"
   },
   {
     id: "autocad-hvac-lisp",
