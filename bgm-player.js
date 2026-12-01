@@ -131,6 +131,7 @@
 
   const state = {
     isPlaying: false,
+    userPaused: Boolean(savedPrefs.userPaused),
     trackId: initialTrackValid ? savedPrefs.trackId : TRACKS[0].id,
     volume: typeof savedPrefs.volume === "number" ? Math.min(1, Math.max(0, savedPrefs.volume)) : 0.45,
     muted: Boolean(savedPrefs.muted),
@@ -145,7 +146,8 @@
         JSON.stringify({
           trackId: state.trackId === "custom" ? TRACKS[0].id : state.trackId,
           volume: state.volume,
-          muted: state.muted
+          muted: state.muted,
+          userPaused: state.userPaused
         })
       );
     } catch {}
@@ -250,6 +252,18 @@
       masterGain.connect(audioCtx.destination);
 
       noiseBuffer = createNoiseBuffer(audioCtx);
+
+      // 行動裝置縮放、旋轉或短暫切換視窗可能使 AudioContext 進入 suspended / interrupted，自動喚醒續播
+      audioCtx.addEventListener("statechange", () => {
+        if (state.isPlaying && !state.userPaused && audioCtx && audioCtx.state !== "running") {
+          audioCtx.resume().then(() => {
+            if (state.isPlaying && state.trackId !== "custom") {
+              nextStepTime = audioCtx.currentTime + 0.05;
+              syncOutputVolume(0.12);
+            }
+          }).catch(() => {});
+        }
+      });
     }
     return audioCtx;
   }
@@ -627,9 +641,15 @@
 
   function runScheduler() {
     if (!audioCtx || !state.isPlaying || state.trackId === "custom") return;
+    if (audioCtx.state !== "running") return;
     const lookahead = 0.13;
     const track = getActiveTrack();
     const stepDur = 60 / track.bpm / 4;
+
+    // 行動裝置縮放或背景節流後若排程時間落後過多，直接重對齊避免爆音或卡死
+    if (nextStepTime < audioCtx.currentTime - 0.25) {
+      nextStepTime = audioCtx.currentTime + 0.05;
+    }
 
     while (nextStepTime < audioCtx.currentTime + lookahead) {
       scheduleStep(currentStep, nextStepTime);
@@ -644,7 +664,7 @@
   function startSynth() {
     const ctx = ensureAudioContext();
     if (!ctx) return false;
-    if (ctx.state === "suspended") {
+    if (ctx.state !== "running") {
       ctx.resume().catch(() => {});
     }
     stopSchedulerOnly();
@@ -662,9 +682,108 @@
   }
 
   /* --------------------------------------------------------------------------
+   * 3.5 自動播放解鎖與行動裝置防中斷恢復機制
+   * -------------------------------------------------------------------------- */
+  let unlockArmed = false;
+
+  function disarmAutoplayUnlock() {
+    if (!unlockArmed) return;
+    unlockArmed = false;
+    window.removeEventListener("pointerdown", onFirstGestureUnlock, true);
+    window.removeEventListener("touchstart", onFirstGestureUnlock, true);
+    window.removeEventListener("keydown", onFirstGestureUnlock, true);
+    window.removeEventListener("click", onFirstGestureUnlock, true);
+  }
+
+  function onFirstGestureUnlock(e) {
+    // 若使用者第一個動作就是點擊暫停／播放鍵，交由該按鈕自行處理
+    if (e?.target?.closest?.("[data-bgm-play-toggle]")) {
+      disarmAutoplayUnlock();
+      return;
+    }
+    if (state.userPaused) {
+      disarmAutoplayUnlock();
+      return;
+    }
+    const ctx = ensureAudioContext();
+    if (ctx && ctx.state !== "running") {
+      ctx.resume().then(() => {
+        if (ctx.state === "running" && !state.userPaused) {
+          disarmAutoplayUnlock();
+          state.isPlaying = true;
+          startSynth();
+          notify(`開始播放：${getActiveTrack().name}`);
+        }
+      }).catch(() => {});
+    } else if (ctx && ctx.state === "running") {
+      disarmAutoplayUnlock();
+      if (!state.isPlaying) {
+        state.isPlaying = true;
+        startSynth();
+        notify();
+      }
+    }
+  }
+
+  function armAutoplayUnlock() {
+    if (unlockArmed || state.userPaused) return;
+    unlockArmed = true;
+    window.addEventListener("pointerdown", onFirstGestureUnlock, { capture: true, passive: true });
+    window.addEventListener("touchstart", onFirstGestureUnlock, { capture: true, passive: true });
+    window.addEventListener("keydown", onFirstGestureUnlock, { capture: true, passive: true });
+    window.addEventListener("click", onFirstGestureUnlock, { capture: true, passive: true });
+  }
+
+  function ensurePlaying() {
+    if (state.userPaused) return;
+    if (state.trackId === "custom" && state.customAudioUrl) {
+      if (state.isPlaying && customAudio.paused) {
+        customAudio.play().catch(() => {});
+      }
+      return;
+    }
+    if (!state.isPlaying) return;
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    if (ctx.state !== "running") {
+      ctx.resume().then(() => {
+        if (ctx.state === "running" && state.isPlaying && !state.userPaused) {
+          nextStepTime = ctx.currentTime + 0.05;
+          if (schedulerTimer === null) {
+            schedulerTimer = window.setInterval(runScheduler, 25);
+          }
+          syncOutputVolume(0.14);
+        }
+      }).catch(() => {
+        armAutoplayUnlock();
+      });
+    } else if (schedulerTimer === null) {
+      nextStepTime = ctx.currentTime + 0.05;
+      schedulerTimer = window.setInterval(runScheduler, 25);
+      syncOutputVolume(0.14);
+    }
+  }
+
+  // 監聽頁面顯示、焦點、視窗／行動版縮放事件，確保放大畫面或切回分頁時音樂不中斷
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") ensurePlaying();
+  });
+  window.addEventListener("pageshow", ensurePlaying);
+  window.addEventListener("focus", ensurePlaying);
+  window.addEventListener("resize", ensurePlaying, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", ensurePlaying, { passive: true });
+  }
+
+  /* --------------------------------------------------------------------------
    * 4. 公開播放控制 API
    * -------------------------------------------------------------------------- */
-  async function play() {
+  async function play({ isAuto = false } = {}) {
+    if (!isAuto) {
+      state.userPaused = false;
+      savePrefs();
+    }
+
     if (state.trackId === "custom" && state.customAudioUrl) {
       stopSchedulerOnly();
       state.isPlaying = true;
@@ -673,7 +792,7 @@
         await customAudio.play();
       } catch {
         state.isPlaying = false;
-        notify("瀏覽器阻擋自動播放，請再點一次播放鍵");
+        if (!isAuto) notify("瀏覽器阻擋自動播放，請再點一次播放鍵");
         return;
       }
       notify(`正在播放本機音樂：${state.customTrackName}`);
@@ -681,19 +800,43 @@
     }
 
     customAudio.pause();
-    state.isPlaying = true;
-    const ok = startSynth();
-    if (!ok) {
+    const ctx = ensureAudioContext();
+    if (!ctx) {
       state.isPlaying = false;
-      notify("目前瀏覽器不支援 Web Audio 音訊合成");
+      if (!isAuto) notify("目前瀏覽器不支援 Web Audio 音訊合成");
       return;
     }
+
+    if (isAuto) {
+      // 嘗試靜默啟動自動播放；若瀏覽器阻擋（仍處於 suspended），掛載首次觸碰自動解鎖
+      try {
+        await ctx.resume();
+      } catch {}
+      if (ctx.state === "running") {
+        disarmAutoplayUnlock();
+        state.isPlaying = true;
+        startSynth();
+        notify();
+      } else {
+        state.isPlaying = false;
+        armAutoplayUnlock();
+        notify();
+      }
+      return;
+    }
+
+    disarmAutoplayUnlock();
+    state.isPlaying = true;
+    startSynth();
     const track = getActiveTrack();
     notify(`開始播放：${track.name}`);
   }
 
   function pause() {
     state.isPlaying = false;
+    state.userPaused = true;
+    disarmAutoplayUnlock();
+    savePrefs();
     customAudio.pause();
     stopSchedulerOnly();
     syncOutputVolume(0.14);
@@ -712,6 +855,8 @@
     if (trackId === "custom") {
       if (!state.customAudioUrl) return;
       state.trackId = "custom";
+      state.userPaused = false;
+      savePrefs();
       stopSchedulerOnly();
       syncOutputVolume(0.1);
       if (state.isPlaying) {
@@ -726,6 +871,7 @@
     const found = TRACKS.find((t) => t.id === trackId);
     if (!found) return;
     state.trackId = found.id;
+    state.userPaused = false;
     currentStep = 0;
     loopCycle = 0;
     customAudio.pause();
@@ -787,6 +933,7 @@
     play,
     pause,
     togglePlay,
+    ensurePlaying,
     selectTrack,
     nextTrack,
     setVolume,
@@ -1377,6 +1524,11 @@
 
     api.onStateChange(renderUI);
     renderUI(state);
+
+    // 網站預設自動播放背景音樂（若使用者先前未手動暫停）
+    if (!state.userPaused) {
+      play({ isAuto: true });
+    }
   }
 
   if (document.readyState === "loading") {

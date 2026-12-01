@@ -241,6 +241,10 @@ body {
 }
 
 /* 主題切換鈕：依 dark-mode-toggle 規範以純 CSS 控制雙狀態顯示 */
+.theme-option-dark {
+  display: inline-flex;
+}
+
 .theme-option-light {
   display: none;
 }
@@ -261,6 +265,14 @@ body {
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-light {
   display: inline-flex;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-option-dark {
+  display: inline-flex;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-option-light {
+  display: none;
 }
 
 /* ==========================================================================
@@ -483,6 +495,24 @@ dialog.modal-dialog[open] {
 
 .tool-workspace[hidden] {
   display: none;
+}
+
+/* 全螢幕放大模式：隱藏頂部列讓計算機佔滿 100% 畫面，保留同頁 Web Audio 持續播放 */
+.tool-workspace.is-maximized .workspace-topbar {
+  display: none;
+}
+
+.workspace-exit-max-btn {
+  display: none;
+  position: fixed;
+  right: 0.75rem;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  z-index: 50;
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35);
+}
+
+.tool-workspace.is-maximized .workspace-exit-max-btn {
+  display: inline-flex;
 }
 
 body.workspace-open {

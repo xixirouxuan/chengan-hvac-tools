@@ -656,9 +656,21 @@ const TOOLS_DATA = [
   const workspaceTitle = document.getElementById("workspace-tool-title");
   const workspaceOpenStandalone = document.getElementById("workspace-open-standalone");
   const btnCloseWorkspace = document.getElementById("btn-close-workspace");
+  const btnToggleMaximize = document.getElementById("btn-toggle-maximize");
+  const btnExitMaximize = document.getElementById("btn-exit-maximize");
 
   let activeWorkspaceToolId = null;
   let lastWorkspaceTrigger = null;
+
+  function setWorkspaceMaximized(maximized) {
+    if (!toolWorkspace) return;
+    toolWorkspace.classList.toggle("is-maximized", maximized);
+    if (btnToggleMaximize) {
+      btnToggleMaximize.setAttribute("aria-pressed", String(maximized));
+    }
+    // 切換放大／縮小時主動喚醒可能被行動瀏覽器暫掛的 Web Audio
+    window.ChenganBGM?.ensurePlaying?.();
+  }
 
   function openToolInWorkspace(tool, { pushHistory = true, triggerEl = null } = {}) {
     if (!toolWorkspace || !toolFrame || !tool?.url) return;
@@ -674,6 +686,7 @@ const TOOLS_DATA = [
       toolFrame.setAttribute("src", encodedUrl);
     }
 
+    setWorkspaceMaximized(false);
     toolWorkspace.hidden = false;
     document.body.classList.add("workspace-open");
     document.title = `${tool.title}｜呈安工程`;
@@ -691,6 +704,7 @@ const TOOLS_DATA = [
 
   function closeToolWorkspace({ updateHistory = true } = {}) {
     if (!toolWorkspace || toolWorkspace.hidden) return;
+    setWorkspaceMaximized(false);
     toolWorkspace.hidden = true;
     document.body.classList.remove("workspace-open");
     document.title = "呈安工程｜空調機電數位工具箱";
@@ -711,6 +725,15 @@ const TOOLS_DATA = [
 
   btnCloseWorkspace?.addEventListener("click", () => {
     closeToolWorkspace({ updateHistory: true });
+  });
+
+  btnToggleMaximize?.addEventListener("click", () => {
+    const isMax = toolWorkspace?.classList.contains("is-maximized");
+    setWorkspaceMaximized(!isMax);
+  });
+
+  btnExitMaximize?.addEventListener("click", () => {
+    setWorkspaceMaximized(false);
   });
 
   // 攔截同源子工具頁內的「返回工具箱」連結，改以平滑關閉工作區方式回到首頁，不中斷背景音樂

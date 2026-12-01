@@ -27,7 +27,7 @@
   <script src="https://unpkg.com/lucide@latest" defer></script>
 
   <!-- 自訂設計系統樣式 -->
-  <link rel="stylesheet" href="./style.css?v=20261130" />
+  <link rel="stylesheet" href="./style.css?v=20261201" />
 </head>
 <body class="antialiased flex flex-col min-h-dvh">
 
@@ -36,32 +36,32 @@
        ======================================================================= -->
   <header class="glass-bar sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
-      <div class="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-5">
+      <div class="flex flex-col lg:flex-row lg:items-center gap-2.5 lg:gap-5">
 
-        <!-- 左側：公司品牌與標題 + 手機版右側快捷按鈕 -->
-        <div class="flex items-center justify-between gap-3 lg:shrink-0">
-          <a href="./" class="flex items-center gap-3 group focus:outline-none">
+        <!-- 左側：公司品牌與標題 + 手機版快捷按鈕（<640px 上下兩列避免擠壓標題） -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 lg:shrink-0">
+          <a href="./" class="flex items-center gap-2.5 sm:gap-3 min-w-0 group focus:outline-none">
             <span
-              class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+              class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0"
               style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-strong);"
               aria-hidden="true"
             >
               <i data-lucide="wind" class="w-5 h-5"></i>
             </span>
-            <div class="leading-tight">
-              <h1 class="text-base sm:text-lg font-bold tracking-tight" style="color: var(--ink);">
+            <div class="min-w-0 leading-tight">
+              <h1 class="text-[15px] sm:text-lg font-bold tracking-tight truncate" style="color: var(--ink);">
                 呈安工程<span class="mx-1.5 opacity-40">|</span>空調機電數位工具箱
               </h1>
-              <p class="text-xs mt-0.5" style="color: var(--ink-muted);">
+              <p class="text-[11px] sm:text-xs mt-0.5 truncate" style="color: var(--ink-muted);">
                 現場管理・估算・自動化作業中心
               </p>
             </div>
           </a>
 
-          <!-- 手機版快捷控制群組 -->
-          <div class="flex items-center gap-1.5 lg:hidden">
+          <!-- 手機版快捷控制群組（獨立橫列不擠壓標題，全單行防斷字） -->
+          <div class="flex items-center justify-between sm:justify-end gap-2 lg:hidden shrink-0">
             <div
-              class="h-10 rounded-xl inline-flex items-center overflow-hidden"
+              class="h-9 rounded-xl inline-flex items-center overflow-hidden shrink-0"
               style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
             >
               <button
@@ -70,7 +70,7 @@
                 aria-pressed="false"
                 aria-label="播放或暫停背景音樂"
                 title="播放／暫停背景音樂"
-                class="h-full px-2.5 inline-flex items-center justify-center cursor-pointer"
+                class="h-full px-2.5 inline-flex items-center justify-center cursor-pointer shrink-0"
                 style="color: var(--accent);"
               >
                 <span data-bgm-play-icon>
@@ -83,47 +83,52 @@
                 popovertarget="bgm-popover"
                 aria-label="開啟背景音樂選單"
                 title="選擇背景樂曲與音量"
-                class="h-full pr-2.5 pl-1.5 inline-flex items-center justify-center gap-1 cursor-pointer border-l"
-                style="border-color: var(--border);"
+                class="h-full px-2.5 inline-flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer border-l whitespace-nowrap"
+                style="border-color: var(--border); color: var(--ink);"
               >
                 <span class="bgm-eq" data-bgm-eq data-playing="false" style="color: var(--accent);" aria-hidden="true">
                   <span></span><span></span><span></span>
                 </span>
+                <span data-bgm-track-label class="max-w-24 truncate">背景音樂</span>
               </button>
             </div>
 
-            <button
-              type="button"
-              data-theme-toggle
-              class="h-10 px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer transition-colors"
-              style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
-              title="切換深色／工地高對比淺色模式"
-            >
-              <span class="theme-option-dark inline-flex items-center gap-1">
-                <i data-lucide="moon" class="w-4 h-4" style="color: var(--accent);"></i>
-                <span class="sr-only">切換為辦公室護眼深色模式</span>
-              </span>
-              <span class="theme-option-light inline-flex items-center gap-1">
-                <i data-lucide="sun" class="w-4 h-4" style="color: var(--warn);"></i>
-                <span class="sr-only">切換為工地強光高對比淺色模式</span>
-              </span>
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                data-theme-toggle
+                class="h-9 px-2.5 rounded-xl inline-flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+                title="切換深色／工地高對比淺色模式"
+              >
+                <span class="theme-option-dark items-center gap-1">
+                  <i data-lucide="moon" class="w-4 h-4" style="color: var(--accent);"></i>
+                  <span>深色</span>
+                  <span class="sr-only">切換為辦公室護眼深色模式</span>
+                </span>
+                <span class="theme-option-light items-center gap-1">
+                  <i data-lucide="sun" class="w-4 h-4" style="color: var(--warn);"></i>
+                  <span>高對比</span>
+                  <span class="sr-only">切換為工地強光高對比淺色模式</span>
+                </span>
+              </button>
 
-            <button
-              type="button"
-              data-open-memo
-              class="relative h-10 px-3 rounded-xl flex items-center gap-1.5 text-xs font-medium cursor-pointer transition-colors"
-              style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
-            >
-              <i data-lucide="notebook-pen" class="w-4 h-4" style="color: var(--warn);"></i>
-              <span>便籤</span>
-              <span
-                data-memo-dot
-                class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full"
-                style="background-color: var(--warn);"
-                aria-hidden="true"
-              ></span>
-            </button>
+              <button
+                type="button"
+                data-open-memo
+                class="relative h-9 px-2.5 rounded-xl inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+              >
+                <i data-lucide="notebook-pen" class="w-4 h-4 shrink-0" style="color: var(--warn);"></i>
+                <span>便籤</span>
+                <span
+                  data-memo-dot
+                  class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full"
+                  style="background-color: var(--warn);"
+                  aria-hidden="true"
+                ></span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -196,12 +201,12 @@
             class="h-10 px-3.5 rounded-xl inline-flex items-center gap-2 text-xs font-semibold cursor-pointer transition-colors"
             style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
           >
-            <span class="theme-option-dark inline-flex items-center gap-2">
+            <span class="theme-option-dark items-center gap-2">
               <i data-lucide="moon" class="w-4 h-4" style="color: var(--accent);"></i>
               <span>辦公室深色</span>
               <span class="sr-only">切換為深色護眼模式</span>
             </span>
-            <span class="theme-option-light inline-flex items-center gap-2">
+            <span class="theme-option-light items-center gap-2">
               <i data-lucide="sun" class="w-4 h-4" style="color: var(--warn);"></i>
               <span>工地高對比</span>
               <span class="sr-only">切換為工地強光高對比淺色模式</span>
@@ -451,12 +456,12 @@
     hidden
     aria-label="工具作業區"
   >
-    <div class="glass-bar h-12 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0">
+    <div class="workspace-topbar glass-bar h-12 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2 min-w-0">
         <button
           id="btn-close-workspace"
           type="button"
-          class="h-8 px-2.5 sm:px-3 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer shrink-0 transition-colors"
+          class="h-8 px-2.5 sm:px-3 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer shrink-0 transition-colors whitespace-nowrap"
           style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
         >
           <i data-lucide="arrow-left" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
@@ -525,18 +530,32 @@
           ></span>
         </button>
 
+        <!-- 頁內全螢幕放大（保留同頁 Web Audio，手機放大畫面音樂完全不中斷） -->
+        <button
+          id="btn-toggle-maximize"
+          type="button"
+          aria-pressed="false"
+          class="h-8 px-2.5 rounded-lg inline-flex items-center gap-1 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap"
+          style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+          title="放大至全螢幕（音樂持續播放不中斷）"
+          aria-label="放大至全螢幕"
+        >
+          <i data-lucide="maximize-2" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+          <span class="hidden md:inline">全螢幕</span>
+        </button>
+
         <a
           id="workspace-open-standalone"
           href="#"
           target="_blank"
           rel="noopener noreferrer"
-          class="h-8 px-2.5 rounded-lg inline-flex items-center gap-1 text-xs font-medium transition-colors"
+          class="hidden md:inline-flex h-8 px-2.5 rounded-lg items-center gap-1 text-xs font-medium transition-colors"
           style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink-muted);"
           title="在新分頁單獨開啟此工具"
           aria-label="在新分頁單獨開啟此工具"
         >
           <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-          <span class="hidden md:inline">獨立視窗</span>
+          <span>獨立視窗</span>
         </a>
       </div>
     </div>
@@ -547,9 +566,22 @@
       style="background-color: var(--bg);"
       title="呈安工程計算工具"
     ></iframe>
+
+    <!-- 全螢幕放大模式專用：右下角浮動縮小按鈕 -->
+    <button
+      id="btn-exit-maximize"
+      type="button"
+      class="workspace-exit-max-btn h-9 px-3 rounded-full items-center gap-1.5 text-xs font-semibold cursor-pointer"
+      style="background-color: var(--surface-glass); border: 1px solid var(--border-strong); color: var(--ink); backdrop-filter: blur(10px);"
+      title="恢復顯示頂部工具列"
+      aria-label="退出全螢幕放大"
+    >
+      <i data-lucide="minimize-2" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+      <span>退出全螢幕</span>
+    </button>
   </section>
 
-  <script src="./bgm-player.js?v=20261130" defer></script>
-  <script src="./app.js?v=20261130" defer></script>
+  <script src="./bgm-player.js?v=20261201" defer></script>
+  <script src="./app.js?v=20261201" defer></script>
 </body>
 </html>
