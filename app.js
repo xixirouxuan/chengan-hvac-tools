@@ -517,34 +517,73 @@ const TOOLS_DATA = [
   }
 
   /* --------------------------------------------------------------------------
-   * 5. 即時搜尋框
+   * 5. 工具快選下拉式選單（自動同步 TOOLS_DATA 所有工具標題，選取即開啟）
    * -------------------------------------------------------------------------- */
-  function syncClearBtn() {
-    if (!btnClearSearch) return;
-    if (searchQuery.length > 0) {
-      btnClearSearch.classList.remove("hidden");
-      btnClearSearch.classList.add("flex");
-    } else {
-      btnClearSearch.classList.add("hidden");
-      btnClearSearch.classList.remove("flex");
+  const toolQuickSelect = document.getElementById("tool-quick-select");
+
+  function renderQuickSelect() {
+    if (!toolQuickSelect) return;
+    const frag = document.createDocumentFragment();
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "快速選擇工具（點選直接開啟…）";
+    frag.appendChild(placeholder);
+
+    const onlineTools = TOOLS_DATA.filter((t) => t.status === "online");
+    const upcomingTools = TOOLS_DATA.filter((t) => t.status !== "online");
+
+    if (onlineTools.length > 0) {
+      const grp = document.createElement("optgroup");
+      grp.label = "已上線工具（直接開啟）";
+      for (const tool of onlineTools) {
+        const opt = document.createElement("option");
+        opt.value = tool.id;
+        opt.textContent = tool.title;
+        grp.appendChild(opt);
+      }
+      frag.appendChild(grp);
     }
+
+    if (upcomingTools.length > 0) {
+      const grp = document.createElement("optgroup");
+      grp.label = "規劃中工具（即將上線）";
+      for (const tool of upcomingTools) {
+        const opt = document.createElement("option");
+        opt.value = tool.id;
+        opt.textContent = `${tool.title}（即將上線）`;
+        grp.appendChild(opt);
+      }
+      frag.appendChild(grp);
+    }
+
+    toolQuickSelect.replaceChildren(frag);
   }
 
-  if (searchInput) {
-    searchInput.addEventListener("input", () => {
-      searchQuery = searchInput.value;
-      syncClearBtn();
-      renderTools();
-    });
-  }
+  if (toolQuickSelect) {
+    renderQuickSelect();
+    toolQuickSelect.addEventListener("change", () => {
+      const selectedId = toolQuickSelect.value;
+      if (!selectedId) return;
+      const tool = TOOLS_DATA.find((t) => t.id === selectedId);
+      // 立即重置回預設提示，方便下次再切換其他工具
+      toolQuickSelect.value = "";
+      if (!tool) return;
 
-  if (btnClearSearch) {
-    btnClearSearch.addEventListener("click", () => {
-      searchQuery = "";
-      searchInput.value = "";
-      syncClearBtn();
-      renderTools();
-      searchInput.focus();
+      if (tool.actionType === "link" && tool.url) {
+        if (tool.openInNewTab) {
+          window.open(encodeURI(tool.url), "_blank", "noopener,noreferrer");
+        } else {
+          openToolInWorkspace(tool, { pushHistory: true, triggerEl: toolQuickSelect });
+        }
+      } else if (tool.actionType === "drawer" && tool.targetId) {
+        const target = document.getElementById(tool.targetId);
+        if (target && typeof target.showModal === "function") target.showModal();
+      } else if (comingSoonDialog) {
+        comingSoonTitle.textContent = tool.title;
+        comingSoonDesc.textContent = tool.description;
+        comingSoonDialog.showModal();
+      }
     });
   }
 
@@ -552,8 +591,6 @@ const TOOLS_DATA = [
     btnResetFilters.addEventListener("click", () => {
       activeCategory = "all";
       searchQuery = "";
-      if (searchInput) searchInput.value = "";
-      syncClearBtn();
       renderCategories();
       renderTools();
     });

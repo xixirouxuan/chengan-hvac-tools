@@ -132,31 +132,26 @@
           </div>
         </div>
 
-        <!-- 中間：即時關鍵字過濾搜尋框 -->
+        <!-- 中間：工具快選下拉式選單（自動同步 TOOLS_DATA 所有工具標題） -->
         <div class="relative flex-1 max-w-2xl">
-          <label for="search-input" class="sr-only">即時搜尋工具名稱、用途或關鍵字</label>
+          <label for="tool-quick-select" class="sr-only">快速選擇並開啟工具</label>
           <i
-            data-lucide="search"
+            data-lucide="compass"
             class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            style="color: var(--accent);"
+          ></i>
+          <select
+            id="tool-quick-select"
+            class="w-full h-11 pl-10 pr-10 rounded-xl text-sm font-medium appearance-none cursor-pointer focus:outline-none transition-shadow"
+            style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+          >
+            <option value="">快速選擇工具（點選直接開啟…）</option>
+          </select>
+          <i
+            data-lucide="chevron-down"
+            class="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             style="color: var(--ink-muted);"
           ></i>
-          <input
-            id="search-input"
-            type="search"
-            autocomplete="off"
-            placeholder="即時搜尋工具（例如：風管、鐵皮、風速、冰水、NFB、AutoCAD…）"
-            class="w-full h-11 pl-10 pr-10 rounded-xl text-sm focus:outline-none transition-shadow"
-            style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
-          />
-          <button
-            id="btn-clear-search"
-            type="button"
-            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg items-center justify-center cursor-pointer"
-            style="color: var(--ink-muted);"
-            aria-label="清除搜尋關鍵字"
-          >
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
         </div>
 
         <!-- 桌機版右側：輕快背景音樂 + 深淺色切換鈕 + 今日工地備忘快速便籤 -->
@@ -582,6 +577,6 @@
   </section>
 
   <script src="./bgm-player.js?v=20261201" defer></script>
-  <script src="./app.js?v=20261201" defer></script>
+  <script src="./app.js?v=20261201b" defer></script>
 </body>
 </html>
