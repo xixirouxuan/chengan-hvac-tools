@@ -2,9 +2,12 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
   <script>
+    if (window.self !== window.top) {
+      document.documentElement.classList.add("in-workspace");
+    }
     try {
       const saved = localStorage.getItem("color-scheme");
       if (saved === "light" || saved === "dark") {
@@ -15,16 +18,19 @@
   <title>空調風量與風管風速計算器｜呈安工程</title>
   <meta name="description" content="呈安工程空調風量與風管風速計算器：支援矩形與圓形風管即時風速、相當圓管直徑 De、摩擦壓損估算、工程清單累計，以及 Excel (.xlsx / .csv) 與 JSON 檔案匯入匯出。" />
 
+  <!-- 離線樣式備援 -->
+  <link rel="stylesheet" href="../offline-fallback.css?v=20261210" />
+
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS CDN（鎖定版本） -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <!-- Lucide Icons CDN（鎖定版本） -->
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 
   <!-- SheetJS (xlsx) CDN for native Excel .xlsx import/export (with built-in CSV/JSON offline fallback) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
@@ -599,6 +605,39 @@
       }
     }
 
+    /* 確保 hidden 屬性不被 Tailwind flex/grid 覆寫（修復長寬比警告誤顯示） */
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 767px) {
+      html.in-workspace header.tool-page-header a[href="../index.html"],
+      html.in-workspace header.tool-page-header h1,
+      html.in-workspace header.tool-page-header p {
+        display: none;
+      }
+    }
+
+    .table-note {
+      margin: 0;
+      padding: 0.6rem 0.85rem;
+      border-radius: 0.75rem;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--muted);
+      background-color: var(--subtle);
+      border: 1px solid var(--border);
+      overflow-wrap: break-word;
+    }
+
+    @container (width < 720px) {
+      .schedule-table caption,
+      .ductulator-table caption {
+        display: block;
+        width: 100%;
+      }
+    }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -619,10 +658,10 @@
   </style>
 </head>
 <body class="antialiased flex flex-col min-h-dvh">
-  <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+  <div class="max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5 flex-1">
 
     <!-- Header -->
-    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b" style="border-color: var(--border);">
+    <header class="tool-page-header flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b" style="border-color: var(--border);">
       <div class="space-y-1">
         <div class="flex flex-wrap items-center gap-2">
           <a href="../index.html"
@@ -1102,9 +1141,9 @@
         </div>
 
         <!-- Equivalent Rectangular Sizing Table (Responsive Table) -->
+        <p id="ductulator-table-caption" class="table-note">同壓損等效矩形風管（W × H）對照表 — 依目前風量與目標壓損自動換算（高亮列為建議長寬比 1.5~2.5:1）</p>
         <div tabindex="0" role="region" aria-labelledby="ductulator-table-caption" class="table-wrapper">
           <table class="ductulator-table">
-            <caption id="ductulator-table-caption">同壓損等效矩形風管（W × H）對照表 — 依目前風量與目標壓損自動換算（高亮列為建議長寬比 1.5~2.5:1）</caption>
             <thead>
               <tr>
                 <th scope="col">矩形尺寸 W × H</th>
@@ -1260,9 +1299,9 @@
         </div>
 
         <!-- Responsive Data Table (Modern Web Guidance `responsive-table`) -->
+        <p id="schedule-caption" class="table-note">風管風量累計與靜音風速檢核明細表（點擊「編輯」可載回上方修改）</p>
         <div tabindex="0" role="region" aria-labelledby="schedule-caption" class="table-wrapper">
           <table class="schedule-table">
-            <caption id="schedule-caption">風管風量累計與靜音風速檢核明細表（點擊「編輯」可載回上方修改）</caption>
             <thead>
               <tr>
                 <th scope="col"># / 段別名稱</th>
@@ -2131,7 +2170,8 @@
         el.resDe.textContent = `${Math.round(calc.deMm)} mm`;
         el.resPv.textContent = `${calc.pvPa.toFixed(1)} Pa`;
         el.resRatio.textContent = calc.shape === "round" ? "1.0 : 1（圓形）" : `${calc.ratio.toFixed(1)} : 1`;
-        el.resRatioWarning.hidden = !(calc.shape === "rect" && calc.ratio > 4.0);
+        const showRatioWarn = calc.shape === "rect" && calc.cmh > 0 && calc.wMm > 0 && calc.hMm > 0 && calc.ratio > 4.0;
+        el.resRatioWarning.hidden = !showRatioWarn;
         el.resMeterMarker.style.left = `${calc.meterPct.toFixed(1)}%`;
 
         lastSingleSummary = [
@@ -3157,13 +3197,38 @@
         }
       });
 
+      let clearConfirmTimer = null;
+      let clearConfirmArmed = false;
+
+      function resetClearBtnConfirm() {
+        clearConfirmArmed = false;
+        clearTimeout(clearConfirmTimer);
+        if (el.btnClearList) {
+          el.btnClearList.dataset.confirming = "false";
+          el.btnClearList.innerHTML = `<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>清空清單`;
+          refreshIcons();
+        }
+      }
+
       el.btnClearList.addEventListener("click", () => {
-        if (state.items.length === 0) return;
-        if (!window.confirm(`確定要清空全部 ${state.items.length} 筆風管累計資料嗎？`)) return;
+        if (state.items.length === 0) {
+          showToast("清單目前已經是空的");
+          return;
+        }
+        if (!clearConfirmArmed) {
+          clearConfirmArmed = true;
+          el.btnClearList.dataset.confirming = "true";
+          el.btnClearList.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>再按一次確認清空 (${state.items.length})`;
+          refreshIcons();
+          clearTimeout(clearConfirmTimer);
+          clearConfirmTimer = setTimeout(resetClearBtnConfirm, 3500);
+          return;
+        }
+        resetClearBtnConfirm();
         state.items = [];
         setEditMode(null);
         updateAll();
-        showToast("已清空累計清單");
+        showToast("已清空累計清單（本機紀錄已同步清除）");
       });
 
       // Digital Ductulator controls (Roughness, Friction Unit, Target Friction, Step, Apply)
@@ -3256,6 +3321,6 @@
       refreshIcons();
     })();
   </script>
-  <script src="../bgm-player.js?v=20261130" defer></script>
+  <script src="../bgm-player.js?v=20261210" defer></script>
 </body>
 </html>

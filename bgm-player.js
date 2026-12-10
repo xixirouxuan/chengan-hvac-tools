@@ -131,7 +131,8 @@
 
   const state = {
     isPlaying: false,
-    userPaused: Boolean(savedPrefs.userPaused),
+    // 預設不自動播放（工地模式避免誤播），僅於使用者主動點擊播放後啟用
+    userPaused: savedPrefs.userPaused === false ? false : true,
     trackId: initialTrackValid ? savedPrefs.trackId : TRACKS[0].id,
     volume: typeof savedPrefs.volume === "number" ? Math.min(1, Math.max(0, savedPrefs.volume)) : 0.45,
     muted: Boolean(savedPrefs.muted),
@@ -1374,42 +1375,8 @@
       document.body.appendChild(panel);
     }
 
-    // 3) 若頁面未提供自訂頂部音樂按鈕（例如獨立開啟子計算機頁面），自動掛載右下角低干擾膠囊
-    const hasHeaderTrigger = document.querySelector("[data-bgm-panel-trigger]");
-    if (!hasHeaderTrigger && !document.getElementById("bgm-float-pill")) {
-      const pill = document.createElement("div");
-      pill.id = "bgm-float-pill";
-      pill.className = "bgm-float-pill";
-      pill.setAttribute("role", "region");
-      pill.setAttribute("aria-label", "背景音樂快捷控制");
-      pill.innerHTML = `
-        <button
-          type="button"
-          data-bgm-play-toggle
-          aria-pressed="false"
-          aria-label="播放或暫停背景音樂"
-          title="播放／暫停背景音樂"
-          style="width:2rem;height:2rem;border-radius:999px;border:0;display:inline-flex;align-items:center;justify-content:center;background-color:var(--accent-soft, rgba(56,189,248,0.16));color:var(--accent, #38bdf8);cursor:pointer;"
-        >
-          <span data-bgm-play-icon>${svgIcon("play")}</span>
-        </button>
-        <button
-          type="button"
-          class="bgm-popover-trigger"
-          data-bgm-panel-trigger
-          popovertarget="bgm-popover"
-          aria-label="開啟背景音樂選單"
-          title="選擇樂曲與調整音量"
-          style="display:inline-flex;align-items:center;gap:0.4rem;border:0;background:transparent;color:inherit;padding:0.25rem 0.5rem 0.25rem 0.2rem;font-size:12px;font-weight:600;cursor:pointer;"
-        >
-          <span class="bgm-eq" data-bgm-eq data-playing="false" style="color:var(--accent, #38bdf8);" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </span>
-          <span data-bgm-track-label style="max-width:6.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">背景音樂</span>
-        </button>
-      `;
-      document.body.appendChild(pill);
-    }
+    // 3) 僅在頁面明確提供頂部音樂控制鈕（首頁桌機版）時掛載操作介面，
+    //    不再於子工具頁右下角自動插入浮動膠囊，避免工地手機操作時遮擋計算結果或誤觸。
 
     // 4) 綁定事件
     const volumeSlider = document.getElementById("bgm-volume-slider");

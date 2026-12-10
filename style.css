@@ -490,14 +490,22 @@ dialog.modal-dialog[open] {
   z-index: 40;
   display: flex;
   flex-direction: column;
+  height: 100dvh;
+  width: 100%;
+  overscroll-behavior: contain;
   background-color: var(--bg);
 }
 
-.tool-workspace[hidden] {
-  display: none;
+.workspace-topbar {
+  min-height: calc(3rem + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
-/* 全螢幕放大模式：隱藏頂部列讓計算機佔滿 100% 畫面，保留同頁 Web Audio 持續播放 */
+.tool-workspace[hidden] {
+  display: none !important;
+}
+
+/* 全螢幕放大模式：隱藏頂部列讓計算機佔滿 100% 畫面 */
 .tool-workspace.is-maximized .workspace-topbar {
   display: none;
 }
@@ -506,7 +514,7 @@ dialog.modal-dialog[open] {
   display: none;
   position: fixed;
   right: 0.75rem;
-  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
   z-index: 50;
   box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35);
 }
@@ -517,6 +525,7 @@ dialog.modal-dialog[open] {
 
 body.workspace-open {
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 [data-bgm-play-toggle][aria-pressed="true"] {

@@ -2,9 +2,12 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
   <script>
+    if (window.self !== window.top) {
+      document.documentElement.classList.add("in-workspace");
+    }
     try {
       const saved = localStorage.getItem("color-scheme");
       if (saved === "light" || saved === "dark") {
@@ -15,16 +18,19 @@
   <title>冰水管徑與摩擦損失估算表｜呈安工程</title>
   <meta name="description" content="呈安工程冰水管徑與摩擦損失估算表：採用 Hazen-Williams 公式，支援冰水／冷卻水／自訂溫差、黑鐵管／鍍鋅鋼管／不銹鋼管（Su管與Sch.10S/40S）自動推薦最佳管徑、管段總水頭損失試算與空調配管水量速查表。" />
 
+  <!-- 離線樣式備援 -->
+  <link rel="stylesheet" href="../offline-fallback.css?v=20261210" />
+
   <!-- Google Fonts: Noto Sans TC + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind CSS CDN（鎖定版本） -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest" defer></script>
+  <!-- Lucide Icons CDN（鎖定版本） -->
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 
   <style>
     /* ========================================================================
@@ -682,15 +688,44 @@
       border-bottom: 0;
     }
 
-    /* 窄容器自動切換為堆疊式工地卡片（使用 @container 查詢） */
+    @media (max-width: 767px) {
+      html.in-workspace header.tool-page-header {
+        display: none;
+      }
+    }
+
+    .table-note {
+      margin: 0;
+      padding: 0.6rem 0.85rem;
+      border-radius: 0.75rem;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--muted);
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      overflow-wrap: break-word;
+    }
+
+    @media (max-width: 679px) {
+      .table-wrapper.is-stackable-wrap {
+        max-block-size: none;
+        overflow: visible;
+        border: none;
+        background-color: transparent;
+      }
+    }
+
+    /* 窄容器自動切換為堆疊式工地卡片（使用 @container 查詢，含 caption 防壓縮） */
     @container (width < 680px) {
       .pipe-ref-table,
+      .pipe-ref-table caption,
       .pipe-ref-table thead,
       .pipe-ref-table tbody,
       .pipe-ref-table tr,
       .pipe-ref-table th,
       .pipe-ref-table td {
         display: block;
+        width: 100%;
       }
 
       .pipe-ref-table thead {
@@ -698,7 +733,7 @@
       }
 
       .pipe-ref-table tbody {
-        padding: 0.75rem;
+        padding: 0;
         display: flex;
         flex-direction: column;
         gap: 0.85rem;
@@ -712,13 +747,11 @@
       }
 
       .pipe-ref-table tbody th {
-        position: sticky;
-        inset-block-start: 0;
-        inset-inline-start: auto;
-        z-index: 2;
+        position: static;
         background-color: var(--surface-subtle);
         border-bottom: 1px solid var(--border);
         padding: 0.65rem 0.85rem;
+        white-space: normal;
       }
 
       .pipe-ref-table tbody tr.row-highlight th {
@@ -731,9 +764,10 @@
 
       .pipe-ref-table tbody td {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 0.75rem;
+        gap: 0.35rem 0.75rem;
         text-align: right;
         padding: 0.5rem 0.85rem;
         border-bottom: 1px solid var(--border);
@@ -795,7 +829,7 @@
   <!-- =======================================================================
        頂部工具導覽列（返回首頁 + 標題 + 複製結果 + 深淺色主題切換）
        ======================================================================= -->
-  <header class="glass-bar sticky top-0 z-30">
+  <header class="tool-page-header glass-bar sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
 
@@ -1778,16 +1812,16 @@
           </div>
 
           <!-- 響應式速查資料表（Modern Web Guidance: responsive-table） -->
+          <p id="ref-table-caption" class="table-note">
+            黑鐵管 (SGP / Sch.40，C=110) — 空調配管水量速查表（1 RT = 2.4 GPM，ΔT=5°C；點選「帶入」可直接進入計算器檢核）
+          </p>
           <div
             tabindex="0"
             role="region"
             aria-labelledby="ref-table-caption"
-            class="table-wrapper"
+            class="table-wrapper is-stackable-wrap"
           >
             <table class="pipe-ref-table">
-              <caption id="ref-table-caption">
-                黑鐵管 (SGP / Sch.40，C=110) — 空調配管水量速查表（1 RT = 2.4 GPM，ΔT=5°C；點選「帶入」可直接進入計算器檢核）
-              </caption>
               <thead>
                 <tr>
                   <th scope="col">公稱管徑 (inch / A)</th>
@@ -3595,6 +3629,6 @@
       window.addEventListener("DOMContentLoaded", refreshIcons);
     })();
   </script>
-  <script src="../bgm-player.js?v=20261130" defer></script>
+  <script src="../bgm-player.js?v=20261210" defer></script>
 </body>
 </html>

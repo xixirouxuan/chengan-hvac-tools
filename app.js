@@ -64,6 +64,7 @@ const TOOLS_DATA = [
   {
     id: "taiwan-duct-calculator",
     title: "台灣風管鐵皮與保溫計算機",
+    shortTitle: "風管鐵皮計算機",
     category: "calc",
     status: "online",
     actionType: "link",
@@ -81,6 +82,7 @@ const TOOLS_DATA = [
   {
     id: "airflow-velocity-calc",
     title: "空調風量與風管風速計算器",
+    shortTitle: "風量風速計算器",
     category: "calc",
     status: "online",
     actionType: "link",
@@ -98,6 +100,7 @@ const TOOLS_DATA = [
   {
     id: "chilled-water-pipe-calc",
     title: "冰水管徑與摩擦損失估算表",
+    shortTitle: "冰水管徑估算表",
     category: "calc",
     status: "online",
     actionType: "link",
@@ -115,6 +118,7 @@ const TOOLS_DATA = [
   {
     id: "pipe-insulation-sleeve",
     title: "冰水管＋保溫外徑與套管／洗孔對應表",
+    shortTitle: "保溫套管對應表",
     category: "calc",
     status: "online",
     actionType: "link",
@@ -132,6 +136,7 @@ const TOOLS_DATA = [
   {
     id: "nfb-electrical-load",
     title: "現場用電負載與無熔絲開關（NFB）選型速查",
+    shortTitle: "NFB 用電選型",
     category: "site",
     status: "online",
     actionType: "link",
@@ -145,6 +150,7 @@ const TOOLS_DATA = [
   {
     id: "autocad-hvac-lisp",
     title: "AutoCAD 空調動態圖塊與 AutoLISP 指令庫",
+    shortTitle: "AutoCAD 指令庫",
     category: "cad",
     status: "upcoming",
     actionType: "upcoming",
@@ -156,6 +162,7 @@ const TOOLS_DATA = [
   {
     id: "site-daily-log-punchlist",
     title: "工地施工日誌與驗收缺失紀錄表",
+    shortTitle: "施工日誌與缺失",
     category: "site",
     status: "upcoming",
     actionType: "upcoming",
@@ -589,23 +596,83 @@ const TOOLS_DATA = [
     });
   }
 
+  if (searchInput) {
+    const syncClearBtn = () => {
+      if (btnClearSearch) {
+        btnClearSearch.hidden = searchInput.value.trim().length === 0;
+      }
+    };
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value;
+      syncClearBtn();
+      renderTools();
+    });
+    btnClearSearch?.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      syncClearBtn();
+      renderTools();
+      searchInput.focus();
+    });
+    syncClearBtn();
+  }
+
   if (btnResetFilters) {
     btnResetFilters.addEventListener("click", () => {
       activeCategory = "all";
       searchQuery = "";
+      if (searchInput) searchInput.value = "";
+      if (btnClearSearch) btnClearSearch.hidden = true;
       renderCategories();
       renderTools();
     });
   }
 
   /* --------------------------------------------------------------------------
-   * 6. 今日工地備忘快速便籤（LocalStorage 自動儲存）
+   * 6. 今日工地備忘快速便籤（LocalStorage 自動儲存＋手機複製/分享）
    * -------------------------------------------------------------------------- */
   const memoTextarea = document.getElementById("memo-textarea");
   const memoStatus = document.getElementById("memo-status");
   const btnClearMemo = document.getElementById("btn-clear-memo");
   const btnCopyMemo = document.getElementById("btn-copy-memo");
+  const btnShareMemo = document.getElementById("btn-share-memo");
   const memoDots = document.querySelectorAll("[data-memo-dot]");
+
+  function legacyCopyText(text) {
+    const previousFocus = document.activeElement;
+    const field = Object.assign(document.createElement("textarea"), { value: text });
+    field.setAttribute("readonly", "");
+    field.style.cssText = "position:fixed;inset-block-start:0;opacity:0;";
+    document.body.append(field);
+    field.select();
+    try {
+      return document.execCommand("copy");
+    } catch {
+      return false;
+    } finally {
+      field.remove();
+      previousFocus?.focus?.({ preventScroll: true });
+    }
+  }
+
+  if (btnShareMemo && typeof navigator.share === "function") {
+    btnShareMemo.hidden = false;
+    btnShareMemo.addEventListener("click", async () => {
+      const text = memoTextarea?.value.trim() ?? "";
+      if (!text) {
+        if (memoStatus) memoStatus.textContent = "目前沒有備忘內容可分享";
+        return;
+      }
+      try {
+        await navigator.share({ title: "呈安工程｜今日工地備忘", text });
+        if (memoStatus) memoStatus.textContent = "✓ 已開啟系統分享";
+      } catch (err) {
+        if (err?.name !== "AbortError" && memoStatus) {
+          memoStatus.textContent = "無法呼叫分享，請改點「複製備忘（貼 LINE）」";
+        }
+      }
+    });
+  }
 
   function updateMemoBadge(hasContent) {
     for (const dot of memoDots) {
@@ -625,7 +692,9 @@ const TOOLS_DATA = [
     }
     updateMemoBadge(text.trim().length > 0);
     if (memoStatus) {
-      memoStatus.textContent = savedAt ? `已自動儲存於 ${savedAt}` : "自動儲存於本機瀏覽器";
+      memoStatus.textContent = savedAt
+        ? `已自動儲存於此裝置 ${savedAt}`
+        : "僅儲存於此裝置瀏覽器（不與他人同步）";
     }
   }
 
@@ -640,7 +709,7 @@ const TOOLS_DATA = [
     try {
       localStorage.setItem(MEMO_STORAGE_KEY, text);
       localStorage.setItem(MEMO_TIME_KEY, now);
-      if (memoStatus) memoStatus.textContent = `已自動儲存於 ${now}`;
+      if (memoStatus) memoStatus.textContent = `已自動儲存於此裝置 ${now}`;
     } catch {
       if (memoStatus) memoStatus.textContent = "本機儲存受限（目前僅保留於此分頁）";
     }
@@ -680,10 +749,18 @@ const TOOLS_DATA = [
       return;
     }
     try {
-      await navigator.clipboard.writeText(text);
-      if (memoStatus) memoStatus.textContent = "✓ 已複製全部備忘內容";
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else if (!legacyCopyText(text)) {
+        throw new Error("Copy failed");
+      }
+      if (memoStatus) memoStatus.textContent = "✓ 已複製全部備忘內容（可直接貼 LINE）";
     } catch {
-      if (memoStatus) memoStatus.textContent = "瀏覽器未授權剪貼簿，請手動全選複製";
+      if (legacyCopyText(text)) {
+        if (memoStatus) memoStatus.textContent = "✓ 已複製全部備忘內容（可直接貼 LINE）";
+      } else if (memoStatus) {
+        memoStatus.textContent = "瀏覽器未授權剪貼簿，請手動全選複製";
+      }
     }
   });
 
@@ -701,13 +778,24 @@ const TOOLS_DATA = [
   let activeWorkspaceToolId = null;
   let lastWorkspaceTrigger = null;
 
+  function updateWorkspaceTitleDisplay(tool) {
+    if (!workspaceTitle || !tool) return;
+    const isNarrow = window.matchMedia("(max-width: 639px)").matches;
+    workspaceTitle.textContent = isNarrow ? (tool.shortTitle || tool.title) : tool.title;
+  }
+
+  window.addEventListener("resize", () => {
+    if (!activeWorkspaceToolId) return;
+    const tool = TOOLS_DATA.find((t) => t.id === activeWorkspaceToolId);
+    if (tool) updateWorkspaceTitleDisplay(tool);
+  });
+
   function setWorkspaceMaximized(maximized) {
     if (!toolWorkspace) return;
     toolWorkspace.classList.toggle("is-maximized", maximized);
     if (btnToggleMaximize) {
       btnToggleMaximize.setAttribute("aria-pressed", String(maximized));
     }
-    // 切換放大／縮小時主動喚醒可能被行動瀏覽器暫掛的 Web Audio
     window.ChenganBGM?.ensurePlaying?.();
   }
 
@@ -717,7 +805,7 @@ const TOOLS_DATA = [
     activeWorkspaceToolId = tool.id;
     if (triggerEl) lastWorkspaceTrigger = triggerEl;
 
-    if (workspaceTitle) workspaceTitle.textContent = tool.title;
+    updateWorkspaceTitleDisplay(tool);
     if (workspaceOpenStandalone) workspaceOpenStandalone.href = encodedUrl;
     toolFrame.title = tool.title;
 
@@ -775,11 +863,12 @@ const TOOLS_DATA = [
     setWorkspaceMaximized(false);
   });
 
-  // 攔截同源子工具頁內的「返回工具箱」連結，改以平滑關閉工作區方式回到首頁，不中斷背景音樂
+  // 攔截同源子工具頁內的「返回工具箱」連結，並標記 in-workspace 隱藏子頁重複頂列
   toolFrame?.addEventListener("load", () => {
     try {
       const doc = toolFrame.contentDocument;
       if (!doc) return;
+      doc.documentElement.classList.add("in-workspace");
       doc.addEventListener("click", (event) => {
         const anchor = event.target.closest?.("a[href]");
         if (!anchor) return;
