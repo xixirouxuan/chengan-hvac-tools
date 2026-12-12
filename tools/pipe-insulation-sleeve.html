@@ -588,45 +588,43 @@
        頂部工具導覽列（返回首頁 + 標題 + 複製 + 主題切換）
        ======================================================================= -->
   <header class="tool-page-header glass-bar sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <a
-            href="../index.html"
-            class="action-btn inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-semibold shrink-0 transition-colors"
-            style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
-          >
-            <i data-lucide="arrow-left" class="w-4 h-4" style="color: var(--accent);"></i>
-            <span>返回工具箱首頁</span>
-          </a>
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3">
+      <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-3">
+        <a
+          href="../index.html"
+          class="order-1 action-btn inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[42px] px-2.5 sm:px-3 rounded-xl text-xs font-semibold shrink-0 whitespace-nowrap transition-colors"
+          style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+          <span>返回工具箱首頁</span>
+        </a>
 
-          <div class="min-w-0 leading-tight">
-            <div class="flex items-center gap-2">
-              <h1 class="text-base sm:text-lg font-bold tracking-tight truncate" style="color: var(--ink);">
-                冰水管＋保溫外徑與套管／洗孔對應表
-              </h1>
-              <span
-                class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono-num font-bold shrink-0"
-                style="background-color: var(--accent-soft); color: var(--accent);"
-              >
-                CNS 標準
-              </span>
-            </div>
-            <p class="text-xs truncate mt-0.5" style="color: var(--muted);">
-              呈安工程｜預留 PVC 套管內徑檢核・台灣 RC 鑽石管洗孔吋數／公分對照
-            </p>
+        <div class="order-3 sm:order-2 w-full sm:w-auto sm:flex-1 min-w-0 leading-snug">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <h1 class="text-[15px] sm:text-lg font-bold tracking-tight" style="color: var(--ink); text-wrap: balance;">
+              冰水管＋保溫外徑與套管／洗孔對應表
+            </h1>
+            <span
+              class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono-num font-bold shrink-0"
+              style="background-color: var(--accent-soft); color: var(--accent);"
+            >
+              CNS 標準
+            </span>
           </div>
+          <p class="hidden sm:block text-xs mt-0.5" style="color: var(--muted);">
+            呈安工程｜預留 PVC 套管內徑檢核・台灣 RC 鑽石管洗孔吋數／公分對照
+          </p>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="order-2 sm:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             id="btn-copy-table"
             type="button"
-            class="action-btn inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-semibold cursor-pointer transition-colors"
+            class="action-btn inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[42px] px-2.5 sm:px-3 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors"
             style="background-color: var(--accent-soft); border: 1px solid var(--border-strong); color: var(--accent);"
             title="複製目前對照表文字摘要（方便貼到 LINE 或標單備忘）"
           >
-            <i data-lucide="copy" class="w-4 h-4"></i>
+            <i data-lucide="copy" class="w-4 h-4 shrink-0"></i>
             <span class="hidden sm:inline">複製對應表</span>
             <span class="sm:hidden">複製</span>
           </button>
@@ -635,17 +633,17 @@
             id="btn-theme-toggle"
             type="button"
             data-theme-toggle
-            class="action-btn inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-semibold cursor-pointer transition-colors"
+            class="action-btn inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[42px] px-2.5 sm:px-3 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors"
             style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
             title="切換辦公室護眼深色模式／工地強光高對比淺色模式"
           >
             <span class="theme-option-dark items-center gap-1.5">
-              <i data-lucide="moon" class="w-4 h-4" style="color: var(--accent);"></i>
+              <i data-lucide="moon" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
               <span class="hidden sm:inline">辦公室深色</span>
               <span class="sr-only">切換為辦公室護眼深色模式</span>
             </span>
             <span class="theme-option-light items-center gap-1.5">
-              <i data-lucide="sun" class="w-4 h-4" style="color: var(--warn);"></i>
+              <i data-lucide="sun" class="w-4 h-4 shrink-0" style="color: var(--warn);"></i>
               <span class="hidden sm:inline">工地高對比</span>
               <span class="sr-only">切換為工地強光高對比淺色模式</span>
             </span>
