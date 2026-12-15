@@ -22,6 +22,34 @@
       border-color: var(--primary);
       font-weight: 600;
     }
+    .visually-hidden {
+      position: absolute;
+      clip-path: inset(50%);
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      white-space: nowrap;
+    }
+    .duct-type-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .duct-type-radio:checked + .duct-type-label {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .duct-type-radio:focus-visible + .duct-type-label {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
     .quick-pct-btn {
       transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
     }
@@ -43,6 +71,29 @@
       border: 1px solid var(--border);
       background-color: var(--secondary);
       color: var(--secondary-foreground);
+    }
+    .type-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background-color: var(--background);
+      color: var(--muted-foreground);
+    }
+    .type-pill[data-type="spiral"] {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .span-2 {
+      grid-column: span 2 / span 2;
+    }
+    @media (pointer: coarse) {
+      .seg-btn, .duct-type-label, .quick-pct-btn, #btn-add-item, #btn-reset-input, #btn-cancel-edit {
+        min-block-size: 44px;
+      }
     }
     .toast {
       position: fixed;
@@ -104,7 +155,7 @@
       <div>
         <h1 class="text-xl font-bold tracking-tight text-[var(--foreground)]">台灣風管鐵皮 &amp; 保溫材料計算機</h1>
         <p class="text-xs text-[var(--muted-foreground)] mt-1">
-          依台灣空調工程（SMACNA / CNS）長邊番號規範，自動計算鐵皮番號張數與保溫耗材才數（含獨立損耗設定）
+          支援矩形風管與螺旋風管（圓形），依台灣空調工程（SMACNA / CNS）番號規範自動計算鐵皮張數與保溫耗材才數（含獨立損耗設定）
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -126,7 +177,7 @@
     <!-- Collapsible Reference Panel -->
     <section id="ref-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-semibold text-[var(--foreground)]">台灣矩形風管番號對照與計算基準</h2>
+        <h2 class="text-sm font-semibold text-[var(--foreground)]">台灣風管（矩形／螺旋）番號對照與計算基準</h2>
         <button id="btn-close-ref" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">收合</button>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -134,28 +185,31 @@
           <table class="w-full text-xs border-collapse">
             <thead>
               <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
-                <th class="py-1.5 pr-3 font-medium">鐵皮番號</th>
-                <th class="py-1.5 pr-3 font-medium">標稱厚度</th>
-                <th class="py-1.5 pr-3 font-medium">風管長邊 (cm)</th>
-                <th class="py-1.5 pr-3 font-medium">風管長邊 (英吋)</th>
+                <th class="py-1.5 pr-3 font-medium">番號</th>
+                <th class="py-1.5 pr-3 font-medium">板厚</th>
+                <th class="py-1.5 pr-3 font-medium">矩形長邊</th>
+                <th class="py-1.5 pr-3 font-medium">螺旋管徑 ØD</th>
                 <th class="py-1.5 font-medium text-right">參考面重</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[var(--border)] tabular-nums">
-              <tr><td class="py-1.5 pr-3 font-semibold">#26</td><td class="py-1.5 pr-3">0.5 mm</td><td class="py-1.5 pr-3">≤ 30 cm</td><td class="py-1.5 pr-3">≤ 12"</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">4.13 kg/m²</td></tr>
-              <tr><td class="py-1.5 pr-3 font-semibold">#24</td><td class="py-1.5 pr-3">0.6 mm</td><td class="py-1.5 pr-3">31 ~ 75 cm</td><td class="py-1.5 pr-3">13" ~ 30"</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">4.91 kg/m²</td></tr>
-              <tr><td class="py-1.5 pr-3 font-semibold">#22</td><td class="py-1.5 pr-3">0.8 mm</td><td class="py-1.5 pr-3">76 ~ 150 cm</td><td class="py-1.5 pr-3">31" ~ 60"</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">6.48 kg/m²</td></tr>
-              <tr><td class="py-1.5 pr-3 font-semibold">#20</td><td class="py-1.5 pr-3">1.0 mm</td><td class="py-1.5 pr-3">151 ~ 225 cm</td><td class="py-1.5 pr-3">61" ~ 90"</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">8.08 kg/m²</td></tr>
-              <tr><td class="py-1.5 pr-3 font-semibold">#18</td><td class="py-1.5 pr-3">1.2 mm</td><td class="py-1.5 pr-3">&gt; 225 cm</td><td class="py-1.5 pr-3">&gt; 90"</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">9.65 kg/m²</td></tr>
+              <tr><td class="py-1.5 pr-3 font-semibold">#26</td><td class="py-1.5 pr-3">0.5 mm</td><td class="py-1.5 pr-3">≤ 30 cm (12")</td><td class="py-1.5 pr-3">≤ 35 cm (14")</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">4.13 kg/m²</td></tr>
+              <tr><td class="py-1.5 pr-3 font-semibold">#24</td><td class="py-1.5 pr-3">0.6 mm</td><td class="py-1.5 pr-3">31~75 cm (30")</td><td class="py-1.5 pr-3">36~65 cm (26")</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">4.91 kg/m²</td></tr>
+              <tr><td class="py-1.5 pr-3 font-semibold">#22</td><td class="py-1.5 pr-3">0.8 mm</td><td class="py-1.5 pr-3">76~150 cm (60")</td><td class="py-1.5 pr-3">66~90 cm (36")</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">6.48 kg/m²</td></tr>
+              <tr><td class="py-1.5 pr-3 font-semibold">#20</td><td class="py-1.5 pr-3">1.0 mm</td><td class="py-1.5 pr-3">151~225 cm (90")</td><td class="py-1.5 pr-3">91~125 cm (50")</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">8.08 kg/m²</td></tr>
+              <tr><td class="py-1.5 pr-3 font-semibold">#18</td><td class="py-1.5 pr-3">1.2 mm</td><td class="py-1.5 pr-3">&gt; 225 cm (&gt;90")</td><td class="py-1.5 pr-3">&gt; 125 cm (&gt;50")</td><td class="py-1.5 text-right text-[var(--muted-foreground)]">9.65 kg/m²</td></tr>
             </tbody>
           </table>
         </div>
         <div class="text-xs text-[var(--muted-foreground)] space-y-2 leading-relaxed">
           <p class="font-semibold text-[var(--foreground)]">計算公式說明</p>
-          <p><strong class="text-[var(--foreground)]">1. 風管淨展開面積：</strong>2 × (寬 + 高) × 長 × 數量（換算為 m²）</p>
+          <p><strong class="text-[var(--foreground)]">1. 風管淨展開面積：</strong><br />
+            ・矩形風管：2 × (寬 + 高) × 長 × 數量（m²）<br />
+            ・螺旋風管：π × 直徑 D × 長 × 數量（m²）</p>
           <p><strong class="text-[var(--foreground)]">2. 最終鐵皮張數：</strong>(淨展開面積 ÷ 單張板材面積) × (1 + 鐵皮損耗%)<br />
             ・3×7尺（台灣風管最常用）= 21才 (1.951 m²)｜4×8尺 = 32才 (2.973 m²)｜3×6尺 = 18才 (1.672 m²)</p>
-          <p><strong class="text-[var(--foreground)]">3. 最終保溫才數：</strong>2 × (寬 + 高 + 4 × 保溫厚度) × 長 × 數量 × 才數係數 × (1 + 保溫損耗%)<br />
+          <p><strong class="text-[var(--foreground)]">3. 最終保溫才數：</strong>保溫展開面積 × 才數係數 × (1 + 保溫損耗%)<br />
+            ・矩形外擴：2 × (寬 + 高 + 4t) × 長 × 數量｜螺旋外擴：π × (D + 2t) × 長 × 數量<br />
             ・預設英制才：1 才 = 1 ft² = 0.0929 m²（1 m² = 10.764 才），亦可切換台尺才 (10.892) 或簡算才 (11.111)</p>
         </div>
       </div>
@@ -166,7 +220,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <!-- Unit -->
         <div>
-          <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">輸入尺寸單位（寬×高 / 長）</label>
+          <label class="block text-xs font-medium text-[var(--muted-foreground)] mb-1.5">輸入尺寸單位（斷面 / 長度）</label>
           <div id="unit-group" class="grid grid-cols-3 gap-1">
             <button type="button" data-unit="cm" data-active="true" class="seg-btn px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">cm / m</button>
             <button type="button" data-unit="mm" data-active="false" class="seg-btn px-2 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">mm / m</button>
@@ -213,40 +267,72 @@
 
       <!-- Left: Input Form & Independent Waste Controls (7 cols) -->
       <section class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-5">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-semibold text-[var(--foreground)]">風管尺寸與損耗設定</h2>
           <span id="auto-gauge-hint" class="gauge-pill">自動判定：#24 (0.6mm)</span>
         </div>
 
-        <!-- W, H, L, Qty -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <!-- Duct Type Selector (Rectangular vs Spiral) -->
+        <fieldset id="duct-type-group" class="grid grid-cols-2 gap-2">
+          <legend class="visually-hidden">選擇風管型式</legend>
           <div>
+            <input id="type-rect" type="radio" name="duct-type" value="rect" checked class="duct-type-radio visually-hidden" />
+            <label for="type-rect" class="duct-type-label px-3 py-2 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer select-none">
+              <span>▭ 矩形風管（寬 × 高）</span>
+            </label>
+          </div>
+          <div>
+            <input id="type-spiral" type="radio" name="duct-type" value="spiral" class="duct-type-radio visually-hidden" />
+            <label for="type-spiral" class="duct-type-label px-3 py-2 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer select-none">
+              <span>◯ 螺旋風管（圓形 ØD）</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Dimensions: (W, H) or (ØD), plus L, Qty -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div id="field-w">
             <label for="in-w" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">
               風管寬度 W (<span class="unit-wh-label">cm</span>)
             </label>
-            <input id="in-w" type="number" min="0" step="any" value="60"
+            <input id="in-w" type="number" min="0" step="any" value="60" inputmode="decimal"
               class="w-full px-3 py-2 rounded-lg text-sm font-mono tabular-nums border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
           </div>
-          <div>
+          <div id="field-h">
             <label for="in-h" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">
               風管高度 H (<span class="unit-wh-label">cm</span>)
             </label>
-            <input id="in-h" type="number" min="0" step="any" value="40"
+            <input id="in-h" type="number" min="0" step="any" value="40" inputmode="decimal"
+              class="w-full px-3 py-2 rounded-lg text-sm font-mono tabular-nums border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+          <div id="field-d" class="hidden span-2">
+            <label for="in-d" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">
+              螺旋風管直徑 ØD (<span class="unit-wh-label">cm</span>)
+            </label>
+            <input id="in-d" type="number" min="0" step="any" value="30" inputmode="decimal"
               class="w-full px-3 py-2 rounded-lg text-sm font-mono tabular-nums border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
           </div>
           <div>
             <label for="in-l" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">
               風管長度 L (m)
             </label>
-            <input id="in-l" type="number" min="0" step="any" value="10"
+            <input id="in-l" type="number" min="0" step="any" value="10" inputmode="decimal"
               class="w-full px-3 py-2 rounded-lg text-sm font-mono tabular-nums border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
           </div>
           <div>
             <label for="in-qty" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">
               數量 (組/段)
             </label>
-            <input id="in-qty" type="number" min="1" step="1" value="1"
+            <input id="in-qty" type="number" min="1" step="1" value="1" inputmode="numeric"
               class="w-full px-3 py-2 rounded-lg text-sm font-mono tabular-nums border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+        </div>
+
+        <!-- Quick Standard Spiral Duct Diameters -->
+        <div id="spiral-preset-bar" class="hidden flex flex-wrap items-center gap-1.5 text-xs">
+          <span class="text-[var(--muted-foreground)] font-medium">常用螺旋口徑：</span>
+          <div id="spiral-dia-presets" class="flex flex-wrap gap-1">
+            <!-- Populated dynamically based on unit -->
           </div>
         </div>
 
@@ -256,7 +342,7 @@
             <label for="sel-gauge" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">番號指定</label>
             <select id="sel-gauge"
               class="w-full px-2.5 py-2 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
-              <option value="auto">自動依長邊判定（推薦）</option>
+              <option id="opt-gauge-auto" value="auto">自動依長邊判定（推薦）</option>
               <option value="26">#26（0.5mm）</option>
               <option value="24">#24（0.6mm）</option>
               <option value="22">#22（0.8mm）</option>
@@ -401,7 +487,7 @@
         <!-- Live Duct Cross-Section SVG -->
         <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3">
           <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1.5">
-            <span>風管斷面示意（長邊決定番號）</span>
+            <span id="svg-title">風管斷面示意（長邊決定番號）</span>
             <span id="svg-dim-summary" class="font-mono tabular-nums text-[var(--foreground)]">60 × 40 cm · 長 10 m</span>
           </div>
           <svg id="duct-svg" viewBox="0 0 360 148" class="w-full h-36 block" aria-label="風管斷面示意圖"></svg>
@@ -484,7 +570,7 @@
                 選擇 CSV / JSON 檔案
               </button>
               <button id="btn-download-template" type="button"
-                class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer">
+                class="px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer">
                 下載空白 Excel 範本
               </button>
             </div>
@@ -494,10 +580,10 @@
           <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-[var(--foreground)]">方式二：直接從 Excel 複製貼上</span>
-              <span class="text-xs text-[var(--muted-foreground)]">格式：寬, 高, 長（或含標題列）</span>
+              <span class="text-xs text-[var(--muted-foreground)]">寬, 高, 長 或 Ø直徑, 長</span>
             </div>
             <textarea id="in-paste-text" rows="4"
-              placeholder="可直接從 Excel 選取欄位複製貼上，例：&#10;主送風管&#9;80&#9;40&#9;15&#10;支管&#9;40&#9;25&#9;12"
+              placeholder="可直接從 Excel 選取欄位複製貼上，例：&#10;主送風管&#9;80&#9;40&#9;15&#10;螺旋支管&#9;Ø30&#9;12"
               class="w-full px-2.5 py-2 rounded-lg text-xs font-mono border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] resize-y"></textarea>
             <div class="flex items-center justify-end gap-2">
               <button id="btn-clear-paste" type="button"
@@ -517,13 +603,13 @@
       </div>
 
       <!-- Duct Schedule Table -->
-      <div class="overflow-x-auto border border-[var(--border)] rounded-xl">
+      <div class="overflow-x-auto border border-[var(--border)] rounded-xl" tabindex="0" role="region" aria-label="風管估料明細表">
         <table class="w-full text-xs border-collapse">
           <thead>
             <tr class="bg-[var(--background)] border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
               <th class="py-2.5 px-3 font-medium">#</th>
               <th class="py-2.5 px-3 font-medium">備註 / 段別</th>
-              <th class="py-2.5 px-3 font-medium">風管尺寸 (W×H×L)</th>
+              <th class="py-2.5 px-3 font-medium">風管尺寸 (W×H / ØD × L)</th>
               <th class="py-2.5 px-3 font-medium text-right">數量</th>
               <th class="py-2.5 px-3 font-medium">番號</th>
               <th class="py-2.5 px-3 font-medium text-right">鐵皮淨張數</th>
@@ -575,9 +661,11 @@
       };
 
       const UNIT_LABELS = { cm: 'cm', mm: 'mm', in: '英吋' };
+      const SPIRAL_PRESET_MM = [100, 150, 200, 250, 300, 350, 400, 500];
 
       // App state
       let state = {
+        ductType: 'rect',
         unit: 'cm',
         sheetSpec: '3x7',
         insulThickM: 0,
@@ -591,10 +679,19 @@
 
       // DOM elements
       const el = {
+        typeRect: document.getElementById('type-rect'),
+        typeSpiral: document.getElementById('type-spiral'),
+        fieldW: document.getElementById('field-w'),
+        fieldH: document.getElementById('field-h'),
+        fieldD: document.getElementById('field-d'),
         inW: document.getElementById('in-w'),
         inH: document.getElementById('in-h'),
+        inD: document.getElementById('in-d'),
         inL: document.getElementById('in-l'),
         inQty: document.getElementById('in-qty'),
+        spiralPresetBar: document.getElementById('spiral-preset-bar'),
+        spiralDiaPresets: document.getElementById('spiral-dia-presets'),
+        optGaugeAuto: document.getElementById('opt-gauge-auto'),
         selGauge: document.getElementById('sel-gauge'),
         inNote: document.getElementById('in-note'),
         chkInsulated: document.getElementById('chk-insulated'),
@@ -616,6 +713,7 @@
         resInsulWasteLbl: document.getElementById('res-insul-waste-lbl'),
         resInsulCeil: document.getElementById('res-insul-ceil'),
         resAreaM2: document.getElementById('res-area-m2'),
+        svgTitle: document.getElementById('svg-title'),
         svgDimSummary: document.getElementById('svg-dim-summary'),
         ductSvg: document.getElementById('duct-svg'),
         bomSummaryGrid: document.getElementById('bom-summary-grid'),
@@ -639,6 +737,7 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
+              if (parsed.ductType === 'spiral' || parsed.ductType === 'rect') state.ductType = parsed.ductType;
               if (UNIT_LABELS[parsed.unit]) state.unit = parsed.unit;
               if (SHEET_SPECS[parsed.sheetSpec]) state.sheetSpec = parsed.sheetSpec;
               if (typeof parsed.insulThickM === 'number') state.insulThickM = parsed.insulThickM;
@@ -687,7 +786,37 @@
         return val / 100;
       }
 
-      function detectGauge(w, h, unit) {
+      function fromMeters(m, u) {
+        if (u === 'cm') return Math.round(m * 100 * 10) / 10;
+        if (u === 'mm') return Math.round(m * 1000);
+        return Math.round((m / 0.0254) * 10) / 10;
+      }
+
+      function detectGauge(w, h, unit, type = 'rect', d = 0) {
+        if (type === 'spiral') {
+          const dia = Number(d) || 0;
+          if (unit === 'cm') {
+            if (dia <= 35) return '26';
+            if (dia <= 65) return '24';
+            if (dia <= 90) return '22';
+            if (dia <= 125) return '20';
+            return '18';
+          }
+          if (unit === 'mm') {
+            if (dia <= 350) return '26';
+            if (dia <= 650) return '24';
+            if (dia <= 900) return '22';
+            if (dia <= 1250) return '20';
+            return '18';
+          }
+          // inches
+          if (dia <= 14) return '26';
+          if (dia <= 26) return '24';
+          if (dia <= 36) return '22';
+          if (dia <= 50) return '20';
+          return '18';
+        }
+
         const longSide = Math.max(w, h);
         if (unit === 'cm') {
           if (longSide <= 30) return '26';
@@ -711,19 +840,22 @@
         return '18';
       }
 
-      // Core calculation for a single duct record
+      // Core calculation for a single duct record (rectangular or spiral)
       function calcDuct(item) {
+        const type = item.type === 'spiral' ? 'spiral' : 'rect';
         const w = Math.max(0, Number(item.w) || 0);
         const h = Math.max(0, Number(item.h) || 0);
+        const d = Math.max(0, Number(item.d) || 0);
         const l = Math.max(0, Number(item.l) || 0);
         const qty = Math.max(1, Math.floor(Number(item.qty) || 1));
         const unit = item.unit || state.unit;
 
         const wM = toMeters(w, unit);
         const hM = toMeters(h, unit);
+        const dM = toMeters(d, unit);
         const lM = l;
 
-        const autoGauge = detectGauge(w, h, unit);
+        const autoGauge = detectGauge(w, h, unit, type, d);
         const gauge = (item.gaugeOverride && item.gaugeOverride !== 'auto') ? item.gaugeOverride : autoGauge;
         const gMeta = GAUGE_META[gauge] || GAUGE_META['24'];
 
@@ -732,7 +864,9 @@
         const sheetWaste = Math.max(0, Number(state.sheetWastePct) || 0);
         const insulWaste = Math.max(0, Number(state.insulWastePct) || 0);
 
-        const netAreaM2 = (wM > 0 && hM > 0 && lM > 0) ? 2 * (wM + hM) * lM * qty : 0;
+        const netAreaM2 = type === 'spiral'
+          ? ((dM > 0 && lM > 0) ? Math.PI * dM * lM * qty : 0)
+          : ((wM > 0 && hM > 0 && lM > 0) ? 2 * (wM + hM) * lM * qty : 0);
         const netSheets = netAreaM2 / sheetSpec.areaM2;
         const finalSheets = netSheets * (1 + sheetWaste / 100);
         const orderSheets = finalSheets > 0 ? Math.ceil(finalSheets) : 0;
@@ -742,13 +876,16 @@
         let finalInsulCai = 0;
         if (item.insulated && netAreaM2 > 0) {
           const tM = state.insulThickM;
-          const insulAreaM2 = 2 * (wM + hM + 4 * tM) * lM * qty;
+          const insulAreaM2 = type === 'spiral'
+            ? Math.PI * (dM + 2 * tM) * lM * qty
+            : 2 * (wM + hM + 4 * tM) * lM * qty;
           netInsulCai = insulAreaM2 * caiPerM2;
           finalInsulCai = netInsulCai * (1 + insulWaste / 100);
         }
 
         return {
-          w, h, l, qty, unit,
+          type,
+          w, h, d, l, qty, unit,
           autoGauge,
           gauge,
           gMeta,
@@ -775,9 +912,51 @@
           .replace(/"/g, '&quot;');
       }
 
-      // Render cross-section SVG
+      // Render cross-section SVG (rectangular or spiral)
       function renderSvg(calc) {
         const svg = el.ductSvg;
+        const u = UNIT_LABELS[calc.unit];
+
+        if (calc.type === 'spiral') {
+          const cx = 180;
+          const cy = 76;
+          const r = 40;
+          const pad = 9;
+          const insulCircle = calc.insulated
+            ? `<circle cx="${cx}" cy="${cy}" r="${r + pad}" fill="none" stroke="var(--warning)" stroke-width="2" stroke-dasharray="5 3" opacity="0.85" />
+               <text x="${cx + r + pad + 10}" y="${cy - 18}" fill="var(--warning)" font-size="11" font-weight="600">保溫層</text>`
+            : `<text x="${cx + r + 12}" y="${cy - 14}" fill="var(--muted-foreground)" font-size="11">無保溫</text>`;
+
+          svg.innerHTML = `
+            ${insulCircle}
+            <!-- Spiral duct circle -->
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--secondary)" stroke="var(--primary)" stroke-width="2.2" />
+            <!-- Inner spiral seam hint & crosshair -->
+            <circle cx="${cx}" cy="${cy}" r="${r - 5}" fill="none" stroke="var(--primary)" stroke-width="1" stroke-dasharray="4 4" opacity="0.45" />
+            <line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="var(--muted-foreground)" stroke-width="1" opacity="0.3" />
+            <line x1="${cx}" y1="${cy - r}" x2="${cx}" y2="${cy + r}" stroke="var(--muted-foreground)" stroke-width="1" opacity="0.3" />
+            <!-- Center gauge label -->
+            <rect x="${cx - 34}" y="${cy - 11}" width="68" height="22" rx="4" fill="var(--card)" stroke="var(--border)" stroke-width="1" />
+            <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="var(--foreground)" font-size="11" font-weight="700" font-family="monospace">${calc.gMeta.label} ${calc.gMeta.mm}</text>
+
+            <!-- Diameter dimension top -->
+            <text x="${cx}" y="${cy - r - (calc.insulated ? 15 : 8)}" text-anchor="middle"
+              fill="var(--primary)" font-size="12" font-weight="700" font-family="monospace">
+              螺旋管徑 ØD = ${calc.d || 0} ${u}
+            </text>
+
+            <!-- Length note bottom -->
+            <text x="${cx}" y="${cy + r + (calc.insulated ? 23 : 17)}" text-anchor="middle"
+              fill="var(--muted-foreground)" font-size="11" font-family="monospace">
+              長度 L = ${calc.l || 0} m × ${calc.qty} 段
+            </text>
+          `;
+
+          if (el.svgTitle) el.svgTitle.textContent = '螺旋風管斷面示意（管徑決定番號）';
+          el.svgDimSummary.textContent = `Ø${calc.d || 0} ${u} · 長 ${calc.l || 0} m`;
+          return;
+        }
+
         const w = calc.w;
         const h = calc.h;
         const maxDim = Math.max(w, h, 1);
@@ -805,7 +984,6 @@
         const cy = 78;
         const x = cx - rectW / 2;
         const y = cy - rectH / 2;
-        const u = UNIT_LABELS[calc.unit];
         const wIsLong = w >= h;
         const pad = 9;
 
@@ -846,14 +1024,50 @@
           </text>
         `;
 
+        if (el.svgTitle) el.svgTitle.textContent = '矩形風管斷面示意（長邊決定番號）';
         el.svgDimSummary.textContent = `${w || 0} × ${h || 0} ${u} · 長 ${calc.l || 0} m`;
+      }
+
+      // Render quick standard spiral diameter buttons based on current unit
+      function renderSpiralPresets() {
+        if (!el.spiralDiaPresets) return;
+        const curD = Number(el.inD.value) || 0;
+        el.spiralDiaPresets.innerHTML = SPIRAL_PRESET_MM.map((mmVal) => {
+          const valInUnit = state.unit === 'mm'
+            ? mmVal
+            : (state.unit === 'cm' ? mmVal / 10 : Math.round((mmVal / 25.4) * 10) / 10);
+          const lbl = state.unit === 'in' ? `Ø${valInUnit}"` : `Ø${valInUnit}`;
+          const active = Math.abs(curD - valInUnit) < 0.05;
+          return `<button type="button" data-dia="${valInUnit}" data-active="${active ? 'true' : 'false'}"
+            class="quick-pct-btn px-2 py-1 rounded text-xs font-mono border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">${lbl}</button>`;
+        }).join('');
+      }
+
+      // Sync rectangular vs spiral input fields
+      function syncDuctTypeUI() {
+        const isSpiral = state.ductType === 'spiral';
+        if (el.typeRect) el.typeRect.checked = !isSpiral;
+        if (el.typeSpiral) el.typeSpiral.checked = isSpiral;
+        if (el.fieldW) el.fieldW.classList.toggle('hidden', isSpiral);
+        if (el.fieldH) el.fieldH.classList.toggle('hidden', isSpiral);
+        if (el.fieldD) el.fieldD.classList.toggle('hidden', !isSpiral);
+        if (el.spiralPresetBar) el.spiralPresetBar.classList.toggle('hidden', !isSpiral);
+        if (el.optGaugeAuto) {
+          el.optGaugeAuto.textContent = isSpiral ? '自動依管徑判定（推薦）' : '自動依長邊判定（推薦）';
+        }
+        if (el.inNote && !el.inNote.value) {
+          el.inNote.placeholder = isSpiral ? '例：1F 螺旋支管 Ø30' : '例：1F 主送風管';
+        }
+        if (isSpiral) renderSpiralPresets();
       }
 
       // Render live single-duct preview
       function renderLivePreview() {
         const draft = {
+          type: state.ductType,
           w: el.inW.value,
           h: el.inH.value,
+          d: el.inD.value,
           l: el.inL.value,
           qty: el.inQty.value,
           unit: state.unit,
@@ -893,6 +1107,7 @@
           el.resInsulCeil.textContent = '0 才';
         }
 
+        if (state.ductType === 'spiral') renderSpiralPresets();
         renderSvg(c);
       }
 
@@ -933,7 +1148,7 @@
           el.bomSummaryGrid.innerHTML = `
             <div class="col-span-full p-5 rounded-xl border border-dashed border-[var(--border)] bg-[var(--background)] text-center space-y-1.5">
               <p class="text-xs font-medium text-[var(--foreground)]">目前估料清單為空</p>
-              <p class="text-xs text-[var(--muted-foreground)]">在上方輸入風管寬、高、長後點擊「＋ 加入估料清單」，系統將自動依鐵皮番號（#26～#18）分類彙總張數與保溫總才數。</p>
+              <p class="text-xs text-[var(--muted-foreground)]">在上方選擇矩形或螺旋風管並輸入尺寸後點擊「＋ 加入估料清單」，系統將自動依鐵皮番號（#26～#18）分類彙總張數與保溫總才數。</p>
             </div>
           `;
         } else {
@@ -1028,7 +1243,12 @@
           el.bomTbody.innerHTML = computed.map(({ item, calc }, idx) => {
             const u = UNIT_LABELS[calc.unit];
             const isEditing = item.id === editingId;
-            const noteText = item.note ? escapeHtml(item.note) : `<span class="text-[var(--muted-foreground)]">風管段 ${idx + 1}</span>`;
+            const isSpiral = calc.type === 'spiral';
+            const noteText = item.note ? escapeHtml(item.note) : `<span class="text-[var(--muted-foreground)]">${isSpiral ? '螺旋風管' : '風管段'} ${idx + 1}</span>`;
+            const typeBadge = `<span class="type-pill ml-1.5" data-type="${calc.type}">${isSpiral ? '螺旋' : '矩形'}</span>`;
+            const dimText = isSpiral
+              ? `Ø${calc.d} ${u} × ${calc.l} m`
+              : `${calc.w} × ${calc.h} ${u} × ${calc.l} m`;
             const manualTag = (item.gaugeOverride && item.gaugeOverride !== 'auto')
               ? `<span class="text-[var(--muted-foreground)] ml-1">(手動)</span>` : '';
             const editingBadge = isEditing
@@ -1037,10 +1257,10 @@
               <tr class="${isEditing ? 'bg-[var(--secondary)]' : 'hover:bg-[var(--background)]'} transition-colors">
                 <td class="py-2.5 px-3 font-mono text-[var(--muted-foreground)]">${idx + 1}</td>
                 <td class="py-2.5 px-3 font-medium text-[var(--foreground)]">
-                  ${noteText}${editingBadge}
+                  ${noteText}${typeBadge}${editingBadge}
                   ${!calc.insulated ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] text-xs">無保溫</span>' : ''}
                 </td>
-                <td class="py-2.5 px-3 font-mono">${calc.w} × ${calc.h} ${u} × ${calc.l} m</td>
+                <td class="py-2.5 px-3 font-mono">${dimText}</td>
                 <td class="py-2.5 px-3 text-right font-mono">${calc.qty}</td>
                 <td class="py-2.5 px-3"><span class="gauge-pill">${calc.gMeta.label} (${calc.gMeta.mm})</span>${manualTag}</td>
                 <td class="py-2.5 px-3 text-right font-mono text-[var(--muted-foreground)]">${fmt(calc.netSheets, 2)}</td>
@@ -1076,6 +1296,7 @@
 
       // Sync UI controls from state
       function syncControls() {
+        syncDuctTypeUI();
         document.querySelectorAll('#unit-group button').forEach((btn) => {
           btn.dataset.active = btn.dataset.unit === state.unit ? 'true' : 'false';
         });
@@ -1107,19 +1328,28 @@
 
       // Add new item or save edited item in BOM list
       function addCurrentItem() {
+        const type = state.ductType === 'spiral' ? 'spiral' : 'rect';
         const w = Number(el.inW.value);
         const h = Number(el.inH.value);
+        const d = Number(el.inD.value);
         const l = Number(el.inL.value);
         const qty = Math.max(1, Math.floor(Number(el.inQty.value) || 1));
 
-        if (!(w > 0 && h > 0 && l > 0)) {
+        if (type === 'spiral') {
+          if (!(d > 0 && l > 0)) {
+            showToast('請輸入大於 0 的螺旋風管直徑與長度數值');
+            return;
+          }
+        } else if (!(w > 0 && h > 0 && l > 0)) {
           showToast('請輸入大於 0 的風管寬、高、長數值');
           return;
         }
 
         const payload = {
-          w,
-          h,
+          type,
+          w: type === 'spiral' ? 0 : w,
+          h: type === 'spiral' ? 0 : h,
+          d: type === 'spiral' ? d : 0,
           l,
           qty,
           unit: state.unit,
@@ -1187,9 +1417,12 @@
         lines.push('■ 風管明細：');
         computed.forEach(({ item, calc }, i) => {
           const u = UNIT_LABELS[calc.unit];
-          const label = item.note || `風管段${i + 1}`;
+          const label = item.note || `${calc.type === 'spiral' ? '螺旋風管' : '風管段'}${i + 1}`;
+          const dimTxt = calc.type === 'spiral'
+            ? `螺旋 Ø${calc.d}${u}×${calc.l}m`
+            : `${calc.w}×${calc.h}${u}×${calc.l}m`;
           const insulTxt = calc.insulated ? `保溫 ${fmt(calc.finalInsulCai, 1)} 才` : '無保溫';
-          lines.push(`  ${i + 1}. ${label}｜${calc.w}×${calc.h}${u}×${calc.l}m (×${calc.qty})｜${calc.gMeta.label} ${fmt(calc.finalSheets, 2)}張｜${insulTxt}`);
+          lines.push(`  ${i + 1}. ${label}｜${dimTxt} (×${calc.qty})｜${calc.gMeta.label} ${fmt(calc.finalSheets, 2)}張｜${insulTxt}`);
         });
         return lines.join('\n');
       }
@@ -1214,14 +1447,17 @@
         }
         const computed = state.items.map((item) => ({ item, calc: calcDuct(item) }));
         const rows = [
-          ['序號', '備註/段別', '寬度', '高度', '寬高單位', '長度(m)', '數量', '鐵皮番號', '板厚', '板材規格', '鐵皮損耗%', '鐵皮淨張數', '鐵皮最終張數', '預估鐵皮重(kg)', '是否保溫', '保溫損耗%', '保溫淨才數', '保溫最終才數']
+          ['序號', '備註/段別', '風管型式', '寬度', '高度', '直徑(ØD)', '斷面單位', '長度(m)', '數量', '鐵皮番號', '板厚', '板材規格', '鐵皮損耗%', '鐵皮淨張數', '鐵皮最終張數', '預估鐵皮重(kg)', '是否保溫', '保溫損耗%', '保溫淨才數', '保溫最終才數']
         ];
         computed.forEach(({ item, calc }, i) => {
+          const isSpiral = calc.type === 'spiral';
           rows.push([
             i + 1,
-            item.note || `風管段${i + 1}`,
-            calc.w,
-            calc.h,
+            item.note || `${isSpiral ? '螺旋風管' : '風管段'}${i + 1}`,
+            isSpiral ? '螺旋' : '矩形',
+            isSpiral ? '' : calc.w,
+            isSpiral ? '' : calc.h,
+            isSpiral ? calc.d : '',
             UNIT_LABELS[calc.unit],
             calc.l,
             calc.qty,
@@ -1252,9 +1488,10 @@
         }
         const payload = {
           app: 'tw_hvac_duct_calc',
-          version: 2,
+          version: 3,
           exportedAt: new Date().toISOString(),
           settings: {
+            ductType: state.ductType,
             unit: state.unit,
             sheetSpec: state.sheetSpec,
             insulThickM: state.insulThickM,
@@ -1271,20 +1508,35 @@
       // Download blank Excel-ready CSV template
       function downloadTemplateCsv() {
         const rows = [
-          ['備註/段別', '寬度', '高度', '寬高單位', '長度(m)', '數量', '鐵皮番號', '是否保溫'],
-          ['1F 主送風管', '100', '50', 'cm', '12', '1', '自動', '是'],
-          ['1F 支管', '45', '30', 'cm', '8', '2', '自動', '是'],
-          ['廁所排風管', '35', '25', 'cm', '10', '1', '自動', '否']
+          ['備註/段別', '風管型式', '寬度', '高度', '直徑(ØD)', '斷面單位', '長度(m)', '數量', '鐵皮番號', '是否保溫'],
+          ['1F 主送風管', '矩形', '100', '50', '', 'cm', '12', '1', '自動', '是'],
+          ['1F 支管', '矩形', '45', '30', '', 'cm', '8', '2', '自動', '是'],
+          ['1F 螺旋支管', '螺旋', '', '', '30', 'cm', '10', '2', '自動', '是'],
+          ['廁所排風管', '螺旋', '', '', '20', 'cm', '8', '1', '自動', '否']
         ];
         const csvContent = '\uFEFF' + rows.map((r) => r.map((cell) => `"${cell}"`).join(',')).join('\r\n');
         triggerDownload(csvContent, '台灣風管匯入範本.csv', 'text/csv;charset=utf-8;');
-        showToast('已下載空白 Excel 匯入範本');
+        showToast('已下載空白 Excel 匯入範本（含矩形與螺旋範例）');
       }
 
       // ---- Import Engine (CSV / TSV / JSON, UTF-8 + Big5 fallback) ----
       function getImportMode() {
         const checked = document.querySelector('input[name="import-mode"]:checked');
         return checked ? checked.value : 'replace';
+      }
+
+      function normalizeDuctType(raw) {
+        const s = String(raw || '').trim().toLowerCase();
+        if (s.includes('螺旋') || s.includes('圓') || s === 'spiral' || s === 'round' || s.startsWith('ø') || s.startsWith('φ')) {
+          return 'spiral';
+        }
+        return 'rect';
+      }
+
+      function parseSpiralDiameterToken(raw) {
+        const s = String(raw || '').trim();
+        const m = s.match(/^[øØφΦdD]\s*([0-9]+(?:\.[0-9]+)?)$/);
+        return m ? Number(m[1]) : NaN;
       }
 
       function normalizeUnit(raw) {
@@ -1302,14 +1554,14 @@
         return true;
       }
 
-      function normalizeGauge(raw, w, h, unit) {
+      function normalizeGauge(raw, w, h, unit, type = 'rect', d = 0) {
         const s = String(raw || '').trim();
         if (!s || s.includes('自動') || s.toLowerCase() === 'auto') return 'auto';
         const m = s.match(/(26|24|22|20|18)/);
         if (!m) return 'auto';
         const g = m[1];
         // If imported gauge matches auto-detected gauge, keep 'auto' so future dimension edits stay automatic
-        return g === detectGauge(w, h, unit) ? 'auto' : g;
+        return g === detectGauge(w, h, unit, type, d) ? 'auto' : g;
       }
 
       function normalizeSheetSpec(raw) {
@@ -1382,13 +1634,16 @@
 
       function applyImportedData(newItems, importedSettings, sourceLabel) {
         if (!newItems || newItems.length === 0) {
-          showToast('找不到有效的風管資料列（需包含大於 0 的寬、高、長）');
+          showToast('找不到有效的風管資料列（需包含大於 0 的尺寸與長度）');
           return false;
         }
         const mode = getImportMode();
         const applySettings = el.chkImportSettings.checked;
 
         if (applySettings && importedSettings) {
+          if (importedSettings.ductType === 'spiral' || importedSettings.ductType === 'rect') {
+            state.ductType = importedSettings.ductType;
+          }
           if (importedSettings.unit && UNIT_LABELS[importedSettings.unit]) state.unit = importedSettings.unit;
           if (importedSettings.sheetSpec && SHEET_SPECS[importedSettings.sheetSpec]) state.sheetSpec = importedSettings.sheetSpec;
           if (typeof importedSettings.insulThickM === 'number' && !Number.isNaN(importedSettings.insulThickM)) {
@@ -1431,19 +1686,27 @@
             const rawItems = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
             const validItems = rawItems
               .map((it) => {
-                const w = parseNum(it.w);
-                const h = parseNum(it.h);
+                const type = normalizeDuctType(it.type);
+                const w = parseNum(it.w) || 0;
+                const h = parseNum(it.h) || 0;
+                const d = parseNum(it.d) || 0;
                 const l = parseNum(it.l);
-                if (!(w > 0 && h > 0 && l > 0)) return null;
+                if (type === 'spiral') {
+                  if (!(d > 0 && l > 0)) return null;
+                } else {
+                  if (!(w > 0 && h > 0 && l > 0)) return null;
+                }
                 const unit = normalizeUnit(it.unit);
                 return {
                   id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-                  w,
-                  h,
+                  type,
+                  w: type === 'spiral' ? 0 : w,
+                  h: type === 'spiral' ? 0 : h,
+                  d: type === 'spiral' ? d : 0,
                   l,
                   qty: Math.max(1, Math.floor(parseNum(it.qty) || 1)),
                   unit,
-                  gaugeOverride: normalizeGauge(it.gaugeOverride, w, h, unit),
+                  gaugeOverride: normalizeGauge(it.gaugeOverride, w, h, unit, type, d),
                   insulated: it.insulated !== false,
                   note: String(it.note || '').trim()
                 };
@@ -1466,13 +1729,15 @@
         const firstRow = grid[0].map((c) => c.toLowerCase());
         const findCol = (patterns) => firstRow.findIndex((cell) => patterns.some((p) => cell === p || cell.includes(p)));
 
+        const colType = findCol(['風管型式', '型式', '類型', '形狀', 'type']);
         const colW = findCol(['寬度', '寬', 'width']);
         const colH = findCol(['高度', '高', 'height']);
+        const colD = findCol(['直徑', '管徑', 'ø', 'diameter']);
         const colL = findCol(['長度', '米數', '長', 'length']);
-        const hasHeader = (colW !== -1 && colH !== -1 && colL !== -1);
+        const hasHeader = (colL !== -1 && ((colW !== -1 && colH !== -1) || colD !== -1));
 
         const colNote = hasHeader ? findCol(['備註', '段別', '名稱', '項目', 'note', 'name']) : -1;
-        const colUnit = hasHeader ? findCol(['寬高單位', '單位', 'unit']) : -1;
+        const colUnit = hasHeader ? findCol(['斷面單位', '寬高單位', '單位', 'unit']) : -1;
         const colQty = hasHeader ? findCol(['數量', '組數', '段數', 'qty']) : -1;
         const colGauge = hasHeader ? findCol(['鐵皮番號', '番號', 'gauge']) : -1;
         const colInsul = hasHeader ? findCol(['是否保溫', '保溫', 'insulated']) : -1;
@@ -1485,11 +1750,22 @@
         let extractedSettings = null;
 
         dataRows.forEach((r) => {
-          let w, h, l, qty = 1, unit = state.unit, gaugeRaw = 'auto', insulRaw = '是', note = '';
+          let type = 'rect', w = 0, h = 0, d = 0, l = 0, qty = 1, unit = state.unit, gaugeRaw = 'auto', insulRaw = '是', note = '';
 
           if (hasHeader) {
-            w = parseNum(r[colW]);
-            h = parseNum(r[colH]);
+            if (colType !== -1 && r[colType]) type = normalizeDuctType(r[colType]);
+            if (colW !== -1) w = parseNum(r[colW]) || 0;
+            if (colH !== -1) h = parseNum(r[colH]) || 0;
+            if (colD !== -1) d = parseNum(r[colD]) || 0;
+            // Allow diameter written as Ø30 in width column if type is spiral or height is empty
+            if (d <= 0 && colW !== -1) {
+              const tokenDia = parseSpiralDiameterToken(r[colW]);
+              if (tokenDia > 0) {
+                type = 'spiral';
+                d = tokenDia;
+              }
+            }
+            if (d > 0 && (w <= 0 || h <= 0)) type = 'spiral';
             l = parseNum(r[colL]);
             if (colQty !== -1) qty = Math.max(1, Math.floor(parseNum(r[colQty]) || 1));
             if (colUnit !== -1 && r[colUnit]) unit = normalizeUnit(r[colUnit]);
@@ -1514,14 +1790,31 @@
             }
           } else {
             // Headerless paste from Excel:
-            // Format A: [note, w, h, l, qty?, insul?]  (col 0 non-numeric, cols 1-3 numeric)
-            // Format B: [w, h, l, qty?, note?]         (cols 0-2 numeric)
+            // Spiral Format S1: [note, ØD, l, qty?, insul?]
+            // Spiral Format S2: [ØD, l, qty?, note?]
+            // Rect Format A:    [note, w, h, l, qty?, insul?]
+            // Rect Format B:    [w, h, l, qty?, note?]
+            const d0 = parseSpiralDiameterToken(r[0]);
+            const d1 = parseSpiralDiameterToken(r[1]);
             const n0 = parseNum(r[0]);
             const n1 = parseNum(r[1]);
             const n2 = parseNum(r[2]);
             const n3 = parseNum(r[3]);
 
-            if (Number.isNaN(n0) && n1 > 0 && n2 > 0 && n3 > 0) {
+            if (d1 > 0 && n2 > 0) {
+              type = 'spiral';
+              note = String(r[0] || '').trim();
+              d = d1;
+              l = n2;
+              if (r[3] !== undefined && parseNum(r[3]) > 0) qty = Math.max(1, Math.floor(parseNum(r[3])));
+              if (r[4] !== undefined) insulRaw = r[4];
+            } else if (d0 > 0 && n1 > 0) {
+              type = 'spiral';
+              d = d0;
+              l = n1;
+              if (r[2] !== undefined && parseNum(r[2]) > 0) qty = Math.max(1, Math.floor(parseNum(r[2])));
+              if (r[3] !== undefined) note = String(r[3] || '').trim();
+            } else if (Number.isNaN(n0) && n1 > 0 && n2 > 0 && n3 > 0) {
               note = String(r[0] || '').trim();
               w = n1;
               h = n2;
@@ -1539,16 +1832,22 @@
             }
           }
 
-          if (!(w > 0 && h > 0 && l > 0)) return;
+          if (type === 'spiral') {
+            if (!(d > 0 && l > 0)) return;
+          } else if (!(w > 0 && h > 0 && l > 0)) {
+            return;
+          }
 
           importedItems.push({
             id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-            w,
-            h,
+            type,
+            w: type === 'spiral' ? 0 : w,
+            h: type === 'spiral' ? 0 : h,
+            d: type === 'spiral' ? d : 0,
             l,
             qty,
             unit,
-            gaugeOverride: normalizeGauge(gaugeRaw, w, h, unit),
+            gaugeOverride: normalizeGauge(gaugeRaw, w, h, unit, type, d),
             insulated: normalizeInsulated(insulRaw),
             note
           });
@@ -1581,27 +1880,40 @@
       }
 
       // Event Listeners
+      document.getElementById('duct-type-group').addEventListener('change', (e) => {
+        const radio = e.target.closest('input[name="duct-type"]');
+        if (!radio) return;
+        state.ductType = radio.value === 'spiral' ? 'spiral' : 'rect';
+        syncDuctTypeUI();
+        saveState();
+        renderLivePreview();
+      });
+
+      el.spiralDiaPresets.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-dia]');
+        if (!btn) return;
+        el.inD.value = btn.dataset.dia;
+        renderLivePreview();
+      });
+
       document.getElementById('unit-group').addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-unit]');
         if (!btn) return;
         const nextUnit = btn.dataset.unit;
         if (nextUnit === state.unit) return;
 
-        // Convert current W & H gracefully for convenience
+        // Convert current W, H & D gracefully for convenience
         const curW = Number(el.inW.value) || 0;
         const curH = Number(el.inH.value) || 0;
+        const curD = Number(el.inD.value) || 0;
         const wM = toMeters(curW, state.unit);
         const hM = toMeters(curH, state.unit);
-
-        const fromMeters = (m, u) => {
-          if (u === 'cm') return Math.round(m * 100 * 10) / 10;
-          if (u === 'mm') return Math.round(m * 1000);
-          return Math.round((m / 0.0254) * 10) / 10;
-        };
+        const dM = toMeters(curD, state.unit);
 
         state.unit = nextUnit;
         if (curW > 0) el.inW.value = fromMeters(wM, nextUnit);
         if (curH > 0) el.inH.value = fromMeters(hM, nextUnit);
+        if (curD > 0) el.inD.value = fromMeters(dM, nextUnit);
 
         syncControls();
         updateAll();
@@ -1625,15 +1937,15 @@
         updateAll();
       });
 
-      [el.inW, el.inH, el.inL, el.inQty, el.selGauge, el.chkInsulated].forEach((node) => {
+      [el.inW, el.inH, el.inD, el.inL, el.inQty, el.selGauge, el.chkInsulated].forEach((node) => {
         node.addEventListener('input', renderLivePreview);
         node.addEventListener('change', renderLivePreview);
       });
 
-      // Enter key to add or save edit
-      [el.inW, el.inH, el.inL, el.inQty, el.inNote].forEach((node) => {
+      // Enter key to add or save edit (IME-safe)
+      [el.inW, el.inH, el.inD, el.inL, el.inQty, el.inNote].forEach((node) => {
         node.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
+          if (e.key === 'Enter' && !e.isComposing) {
             e.preventDefault();
             addCurrentItem();
           }
@@ -1683,6 +1995,7 @@
         setEditMode(null);
         el.inW.value = state.unit === 'mm' ? 600 : (state.unit === 'in' ? 24 : 60);
         el.inH.value = state.unit === 'mm' ? 400 : (state.unit === 'in' ? 16 : 40);
+        el.inD.value = state.unit === 'mm' ? 300 : (state.unit === 'in' ? 12 : 30);
         el.inL.value = 10;
         el.inQty.value = 1;
         el.selGauge.value = 'auto';
@@ -1706,11 +2019,16 @@
           showToast('已刪除該風管段');
         } else if (btn.dataset.action === 'edit') {
           const it = state.items[idx];
+          state.ductType = it.type === 'spiral' ? 'spiral' : 'rect';
           state.unit = it.unit || 'cm';
           setEditMode(it.id);
           syncControls();
-          el.inW.value = it.w;
-          el.inH.value = it.h;
+          if (state.ductType === 'spiral') {
+            el.inD.value = it.d;
+          } else {
+            el.inW.value = it.w;
+            el.inH.value = it.h;
+          }
           el.inL.value = it.l;
           el.inQty.value = it.qty;
           el.selGauge.value = it.gaugeOverride || 'auto';
@@ -1778,17 +2096,19 @@
         setEditMode(null);
         state.unit = 'cm';
         state.items = [
-          { id: 's1', w: 120, h: 50, l: 15, qty: 1, unit: 'cm', gaugeOverride: 'auto', insulated: true,  note: '空調箱主送風管' },
-          { id: 's2', w: 60,  h: 40, l: 18, qty: 1, unit: 'cm', gaugeOverride: 'auto', insulated: true,  note: '辦公區主幹管' },
-          { id: 's3', w: 30,  h: 20, l: 12, qty: 2, unit: 'cm', gaugeOverride: 'auto', insulated: true,  note: '會議室分支管' },
-          { id: 's4', w: 50,  h: 30, l: 10, qty: 1, unit: 'cm', gaugeOverride: 'auto', insulated: false, note: '廁所排風管 (無保溫)' }
+          { id: 's1', type: 'rect',   w: 120, h: 50, d: 0,  l: 15, qty: 1, unit: 'cm', gaugeOverride: 'auto', insulated: true,  note: '空調箱主送風管' },
+          { id: 's2', type: 'rect',   w: 60,  h: 40, d: 0,  l: 18, qty: 1, unit: 'cm', gaugeOverride: 'auto', insulated: true,  note: '辦公區主幹管' },
+          { id: 's3', type: 'spiral', w: 0,   h: 0,  d: 30, l: 12, qty: 2, unit: 'cm', gaugeOverride: 'auto', insulated: true,  note: '開放區螺旋支管' },
+          { id: 's4', type: 'rect',   w: 30,  h: 20, d: 0,  l: 12, qty: 2, unit: 'cm', gaugeOverride: 'auto', insulated: true,  note: '會議室分支管' },
+          { id: 's5', type: 'spiral', w: 0,   h: 0,  d: 20, l: 10, qty: 1, unit: 'cm', gaugeOverride: 'auto', insulated: false, note: '廁所螺旋排風管 (無保溫)' }
         ];
         syncControls();
         el.inW.value = 60;
         el.inH.value = 40;
+        el.inD.value = 30;
         el.inL.value = 10;
         updateAll();
-        showToast('已載入 4 段台灣商辦空調風管範例');
+        showToast('已載入 5 段台灣商辦空調風管範例（含矩形與螺旋）');
       });
 
       document.getElementById('btn-clear-list').addEventListener('click', () => {
