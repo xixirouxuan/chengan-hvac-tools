@@ -314,6 +314,15 @@ body {
   display: none;
 }
 
+/* 隱藏瀏覽器原生搜尋清除按鈕，統一由自訂 #btn-clear-search 控制避免雙重 × */
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 /* ==========================================================================
    工具卡片（Modern Web Guidance `card`：container-type + stretched-link）
    ========================================================================== */

@@ -102,7 +102,7 @@
 
         <!-- 中間：即時搜尋輸入框（全裝置可用） + 桌機工具快選 -->
         <div class="flex items-center gap-2 flex-1 min-w-0 lg:max-w-2xl">
-          <div class="relative flex-1 min-w-0">
+          <search class="relative flex-1 min-w-0">
             <label for="search-input" class="sr-only">搜尋空調工具</label>
             <i
               data-lucide="search"
@@ -114,7 +114,10 @@
               id="search-input"
               type="search"
               autocomplete="off"
-              placeholder="搜尋工具（如：風管、冰水、洗孔、NFB…）"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="搜尋工具（風管、冰水、NFB）"
               class="w-full h-10 pl-9 pr-9 rounded-xl text-sm font-medium focus:outline-none transition-shadow"
               style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
             />
@@ -128,7 +131,7 @@
             >
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
-          </div>
+          </search>
 
           <!-- 桌機版：工具快選下拉式選單（手機版隱藏以精簡頂部空間） -->
           <div class="hidden lg:block relative w-56 shrink-0">

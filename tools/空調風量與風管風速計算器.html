@@ -829,31 +829,31 @@
 
           <!-- Airflow + Unit + Qty -->
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div class="sm:col-span-6 space-y-1">
-              <div class="flex items-center justify-between">
-                <label for="in-airflow" class="text-xs font-medium" style="color: var(--muted);">單支設計風量</label>
-                <span id="live-airflow-converted" class="font-mono-num text-xs font-medium" style="color: var(--accent);">≈ 2,354 CFM</span>
+            <div class="sm:col-span-6 min-w-0 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <label for="in-airflow" class="text-xs font-medium shrink-0" style="color: var(--muted);">單支設計風量</label>
+                <span id="live-airflow-converted" class="font-mono-num text-xs font-medium truncate" style="color: var(--accent);">≈ 2,354 CFM</span>
               </div>
-              <div class="flex gap-1.5">
+              <div class="flex items-stretch gap-1.5 min-w-0">
                 <input id="in-airflow" type="number" inputmode="decimal" min="0" step="any" value="4000"
-                  class="field-input font-mono-num flex-1 h-11 px-3 rounded-lg text-sm font-semibold" />
+                  class="field-input font-mono-num flex-1 min-w-0 w-full h-11 px-3 rounded-lg text-sm font-semibold" />
                 <div class="grid grid-cols-2 rounded-lg p-1 shrink-0" style="background-color: var(--subtle); border: 1px solid var(--border);">
-                  <button type="button" data-airflow-unit="CMH" aria-pressed="true" class="seg-btn px-2.5 rounded-md text-xs font-mono-num cursor-pointer" style="border: 0;">CMH</button>
-                  <button type="button" data-airflow-unit="CFM" aria-pressed="false" class="seg-btn px-2.5 rounded-md text-xs font-mono-num cursor-pointer" style="border: 0;">CFM</button>
+                  <button type="button" data-airflow-unit="CMH" aria-pressed="true" class="seg-btn px-2.5 rounded-md text-xs font-mono-num whitespace-nowrap cursor-pointer" style="border: 0;">CMH</button>
+                  <button type="button" data-airflow-unit="CFM" aria-pressed="false" class="seg-btn px-2.5 rounded-md text-xs font-mono-num whitespace-nowrap cursor-pointer" style="border: 0;">CFM</button>
                 </div>
               </div>
             </div>
 
-            <div class="sm:col-span-2 space-y-1">
+            <div class="sm:col-span-2 min-w-0 space-y-1">
               <label for="in-qty" class="block text-xs font-medium" style="color: var(--muted);">數量 (支)</label>
               <input id="in-qty" type="number" inputmode="numeric" min="1" step="1" value="1"
-                class="field-input font-mono-num w-full h-11 px-3 rounded-lg text-sm font-semibold" />
+                class="field-input font-mono-num w-full min-w-0 h-11 px-3 rounded-lg text-sm font-semibold" />
             </div>
 
-            <div class="sm:col-span-4 space-y-1">
+            <div class="sm:col-span-4 min-w-0 space-y-1">
               <label for="in-note" class="block text-xs font-medium" style="color: var(--muted);">段別名稱 / 備註（選填）</label>
               <input id="in-note" type="text" placeholder="例：1F 辦公區主送風 SA-1"
-                class="field-input w-full h-11 px-3 rounded-lg text-xs" />
+                class="field-input w-full min-w-0 h-11 px-3 rounded-lg text-xs" />
             </div>
           </div>
 
@@ -1138,6 +1138,14 @@
             <div id="duct-res-benchmark" class="font-mono-num text-sm font-bold" style="color: var(--ink);">ASHRAE ε = 0.09 mm</div>
             <div id="duct-res-benchmark-sub" class="font-mono-num text-xs" style="color: var(--muted);">ρ = 1.20 kg/m³ · Colebrook-White</div>
           </div>
+        </div>
+
+        <!-- Basis Difference Notice (Velocity vs Equal Friction) -->
+        <div id="ductulator-diff-note" hidden
+          class="rounded-xl px-3.5 py-2.5 text-xs leading-relaxed flex items-start gap-2"
+          style="background-color: var(--warn-soft); border: 1px solid var(--warn); color: var(--ink-sec);">
+          <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--warn);"></i>
+          <span id="ductulator-diff-note-text"></span>
         </div>
 
         <!-- Equivalent Rectangular Sizing Table (Responsive Table) -->
@@ -1436,6 +1444,8 @@
         ductResBenchmark: document.getElementById("duct-res-benchmark"),
         ductResBenchmarkSub: document.getElementById("duct-res-benchmark-sub"),
         ductulatorTbody: document.getElementById("ductulator-tbody"),
+        ductulatorDiffNote: document.getElementById("ductulator-diff-note"),
+        ductulatorDiffNoteText: document.getElementById("ductulator-diff-note-text"),
 
         summaryGrid: document.getElementById("summary-grid"),
         scheduleTbody: document.getElementById("schedule-tbody"),
@@ -1969,6 +1979,7 @@
               </td>
             </tr>
           `;
+          if (el.ductulatorDiffNote) el.ductulatorDiffNote.hidden = true;
           return;
         }
 
@@ -2104,6 +2115,23 @@
             `;
           })
           .join("");
+
+        // Compare velocity-based suggestion vs equal-friction recommendation
+        if (el.ductulatorDiffNote && el.ductulatorDiffNoteText) {
+          const bestRow = bestIdx >= 0 ? rows[bestIdx] : null;
+          const hasDiff = lastSuggestion && (
+            lastSuggestion.roundMm !== roundMm ||
+            (bestRow && (lastSuggestion.wMm !== bestRow.wMm || lastSuggestion.hMm !== bestRow.hMm))
+          );
+          if (hasDiff) {
+            const bestRectText = bestRow ? `${bestRow.wMm}×${bestRow.hMm} mm` : "—";
+            el.ductulatorDiffNoteText.textContent =
+              `註：上方建議尺寸（矩形 ${lastSuggestion.wMm}×${lastSuggestion.hMm} mm／圓管 Ø${lastSuggestion.roundMm} mm）係依「${calc.zone.label}靜音風速基準」計算；本表推薦（矩形 ${bestRectText}／圓管 Ø${roundMm} mm）係依「等摩擦壓損 ${formatFrictionValue(targetPaM)} ${unitInfo.label} 基準」反推，兩者設計基準不同，尺寸有差異屬正常現象。`;
+            el.ductulatorDiffNote.hidden = false;
+          } else {
+            el.ductulatorDiffNote.hidden = true;
+          }
+        }
       }
 
       function renderLivePreview() {
@@ -2132,8 +2160,8 @@
         if (lastSuggestion) {
           el.sizeSuggestionText.textContent =
             state.shape === "round"
-              ? `依 ${calc.zone.label} 建議圓管：Ø${lastSuggestion.roundMm} mm（矩形參考 ${lastSuggestion.wMm}×${lastSuggestion.hMm} mm）`
-              : `依 ${calc.zone.label} 建議矩形：${lastSuggestion.wMm}×${lastSuggestion.hMm} mm（圓管參考 Ø${lastSuggestion.roundMm} mm）`;
+              ? `依 ${calc.zone.label} 靜音風速建議圓管：Ø${lastSuggestion.roundMm} mm（矩形參考 ${lastSuggestion.wMm}×${lastSuggestion.hMm} mm）`
+              : `依 ${calc.zone.label} 靜音風速建議矩形：${lastSuggestion.wMm}×${lastSuggestion.hMm} mm（圓管參考 Ø${lastSuggestion.roundMm} mm）`;
           el.btnApplySuggest.disabled = false;
         } else {
           el.sizeSuggestionText.textContent = "輸入風量後自動推薦建議尺寸";

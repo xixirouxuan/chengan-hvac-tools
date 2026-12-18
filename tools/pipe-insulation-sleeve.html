@@ -1187,6 +1187,10 @@
           let sleeveHtml = "";
           if (sleeve) {
             const actualGap = +(sleeve.id - finishOd).toFixed(1);
+            const isSpecJump = actualGap >= state.clearance + 25;
+            const jumpNote = isSpecJump
+              ? `<div class="text-[11px] mt-0.5" style="color: var(--warn);">註：PVC 規格跳級（相鄰標準管徑級距較大，淨餘偏大屬正常）</div>`
+              : "";
             sleeveHtml = `
               <div class="text-right sm:text-left">
                 <div class="font-mono-num font-bold text-sm" style="color: var(--ink);">
@@ -1195,6 +1199,7 @@
                 <div class="font-mono-num text-[11px]" style="color: var(--muted);">
                   內徑 ${sleeve.id}・外徑 ${sleeve.od}・壁厚 ${sleeve.t} mm（淨餘 +${actualGap}mm）
                 </div>
+                ${jumpNote}
               </div>
             `;
           } else {

@@ -2005,8 +2005,8 @@
           : "";
         formulaLog.textContent = [
           `1. 滿載電流 I_FL = ${res.fla.toFixed(2)} A（${phaseFormula}${params.loadType === "motor" ? `, ${params.poles}P` : ""}, PF=${params.pf}, η=${params.eff}）`,
-          `2. NFB 選型基準 = ${res.fla.toFixed(1)} × ${res.nfbMult} = ${(res.fla * res.nfbMult).toFixed(1)} A（${res.nfbRuleNote}）→ ${res.polesSwitch} ${res.nfb.af}AF/${res.nfb.at}AT`,
-          `3. 導線需求 ≥ ${res.minWireAmp.toFixed(1)} A → ${res.wireSel.meta.short} ${res.wireSel.label}（${res.wireSel.meta.table} 安全 ${res.wireSel.totalAmp}A）；接地線 G ${res.groundInfo.label}`
+          `2. NFB 選型基準 = ${res.fla.toFixed(2)} × ${res.nfbMult.toFixed(2)} ≈ ${(res.fla * res.nfbMult).toFixed(1)} A（${res.nfbRuleNote}）→ ${res.polesSwitch} ${res.nfb.af}AF/${res.nfb.at}AT`,
+          `3. 導線需求 ≥ ${res.minWireAmp.toFixed(1)} A → ${res.wireSel.meta.short} ${res.wireSel.label}（${res.wireSel.meta.table} 安全 ${res.wireSel.totalAmp}A）；接地線 (G)：${res.groundInfo.label}`
         ].join("\n") + motorNote;
       }
 

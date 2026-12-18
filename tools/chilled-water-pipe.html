@@ -2098,9 +2098,14 @@
           const reasons = [];
           if (highVel) reasons.push(`流速 ${h.velMs.toFixed(2)} m/s 超過上限 2.4 m/s`);
           if (highHf) reasons.push(`壓損 ${h.hfMmAqPerM.toFixed(1)} mmAq/m 超過上限 40 mmAq/m`);
+          const dangerLabel = highVel && highHf
+            ? "流速與壓損過高・建議放大"
+            : highVel
+              ? "流速過高・易有噪音水錘"
+              : "壓損過高・幫浦耗電偏高";
           return {
             level: "danger",
-            label: "流速過高・易有噪音水錘",
+            label: dangerLabel,
             icon: "alert-triangle",
             message: `${reasons.join("，")}。長期運轉易產生水流噪音、管件沖蝕及幫浦耗電偏高，建議放大一號管徑。`
           };

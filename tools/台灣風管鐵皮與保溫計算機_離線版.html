@@ -371,10 +371,13 @@
               <label for="in-sheet-waste" class="text-xs font-semibold text-[var(--foreground)]">風管鐵皮損耗率</label>
               <span class="text-xs text-[var(--muted-foreground)]">獨立計算鐵皮張數</span>
             </div>
-            <div class="flex items-center gap-2">
-              <input id="in-sheet-waste" type="number" min="0" max="100" step="0.5" value="20"
-                class="w-24 px-2.5 py-1.5 rounded-lg text-sm font-mono font-semibold tabular-nums border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
-              <span class="text-sm font-semibold text-[var(--muted-foreground)]">%</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative inline-flex items-center shrink-0" style="position: relative; display: inline-flex; align-items: center; flex-shrink: 0;">
+                <input id="in-sheet-waste" type="number" min="0" max="100" step="0.5" value="20"
+                  style="width: 5.75rem; padding-right: 1.75rem;"
+                  class="w-24 pl-2.5 pr-7 py-1.5 rounded-lg text-sm font-mono font-semibold tabular-nums border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+                <span class="text-sm font-semibold text-[var(--muted-foreground)]" style="position: absolute; right: 0.625rem; pointer-events: none;" aria-hidden="true">%</span>
+              </div>
               <div id="sheet-waste-presets" class="flex flex-wrap gap-1 ml-auto">
                 <button type="button" data-val="0" class="quick-pct-btn px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">0%</button>
                 <button type="button" data-val="10" class="quick-pct-btn px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">10%</button>
@@ -386,14 +389,17 @@
 
           <!-- Insulation Waste % -->
           <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2.5">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <label for="in-insul-waste" class="text-xs font-semibold text-[var(--foreground)]">保溫耗材損耗率</label>
               <span class="text-xs text-[var(--muted-foreground)]">獨立計算保溫才數</span>
             </div>
-            <div class="flex items-center gap-2">
-              <input id="in-insul-waste" type="number" min="0" max="100" step="0.5" value="10"
-                class="w-24 px-2.5 py-1.5 rounded-lg text-sm font-mono font-semibold tabular-nums border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
-              <span class="text-sm font-semibold text-[var(--muted-foreground)]">%</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative inline-flex items-center shrink-0" style="position: relative; display: inline-flex; align-items: center; flex-shrink: 0;">
+                <input id="in-insul-waste" type="number" min="0" max="100" step="0.5" value="10"
+                  style="width: 5.75rem; padding-right: 1.75rem;"
+                  class="w-24 pl-2.5 pr-7 py-1.5 rounded-lg text-sm font-mono font-semibold tabular-nums border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+                <span class="text-sm font-semibold text-[var(--muted-foreground)]" style="position: absolute; right: 0.625rem; pointer-events: none;" aria-hidden="true">%</span>
+              </div>
               <div id="insul-waste-presets" class="flex flex-wrap gap-1 ml-auto">
                 <button type="button" data-val="0" class="quick-pct-btn px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">0%</button>
                 <button type="button" data-val="5" class="quick-pct-btn px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">5%</button>
@@ -432,10 +438,10 @@
         <!-- Two Primary KPI Outputs -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <!-- Sheet Result -->
-          <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-[var(--muted-foreground)]">最終鐵皮張數</span>
-              <span id="res-gauge-badge" class="gauge-pill">#24 · 0.6mm</span>
+          <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="text-xs font-medium text-[var(--muted-foreground)] whitespace-nowrap">最終鐵皮張數</span>
+              <span id="res-gauge-badge" class="gauge-pill whitespace-nowrap shrink-0">#24 · 0.6mm</span>
             </div>
             <div class="flex items-baseline gap-1.5 pt-0.5">
               <span id="res-final-sheets" class="text-2xl font-bold font-mono tabular-nums text-[var(--foreground)]">11.79</span>
@@ -2111,8 +2117,39 @@
         showToast('已載入 5 段台灣商辦空調風管範例（含矩形與螺旋）');
       });
 
-      document.getElementById('btn-clear-list').addEventListener('click', () => {
-        if (state.items.length === 0) return;
+      const btnClearList = document.getElementById('btn-clear-list');
+      let clearConfirmTimer = null;
+      let clearConfirmArmed = false;
+
+      function resetClearBtnConfirm() {
+        clearConfirmArmed = false;
+        clearTimeout(clearConfirmTimer);
+        if (btnClearList) {
+          btnClearList.dataset.confirming = 'false';
+          btnClearList.textContent = '清空清單';
+          btnClearList.style.backgroundColor = '';
+          btnClearList.style.borderColor = '';
+          btnClearList.style.color = '';
+        }
+      }
+
+      btnClearList.addEventListener('click', () => {
+        if (state.items.length === 0) {
+          showToast('清單目前已經是空的');
+          return;
+        }
+        if (!clearConfirmArmed) {
+          clearConfirmArmed = true;
+          btnClearList.dataset.confirming = 'true';
+          btnClearList.textContent = `再按一次確認清空 (${state.items.length})`;
+          btnClearList.style.backgroundColor = 'var(--error)';
+          btnClearList.style.borderColor = 'var(--error)';
+          btnClearList.style.color = '#FFFFFF';
+          clearTimeout(clearConfirmTimer);
+          clearConfirmTimer = setTimeout(resetClearBtnConfirm, 3500);
+          return;
+        }
+        resetClearBtnConfirm();
         setEditMode(null);
         state.items = [];
         updateAll();

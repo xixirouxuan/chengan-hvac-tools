@@ -314,7 +314,7 @@ const TOOLS_DATA = [
             <i data-lucide="${cat.icon}" class="nav-icon w-4 h-4 mt-0.5 shrink-0"></i>
             <span class="flex-1 min-w-0">
               <span class="block text-sm font-semibold leading-snug">${cat.name}</span>
-              <span class="block text-[11px] leading-snug mt-0.5 truncate" style="color: var(--ink-muted);">${cat.subtitle}</span>
+              <span class="block text-[11px] leading-snug mt-0.5 break-words" style="color: var(--ink-muted);">${cat.subtitle}</span>
             </span>
             <span class="nav-count font-mono-num text-[11px] font-bold px-2 py-0.5 rounded-md shrink-0" style="background-color: var(--surface-subtle); color: var(--ink-muted);">
               ${count}
