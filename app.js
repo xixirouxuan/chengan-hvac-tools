@@ -147,6 +147,24 @@ const TOOLS_DATA = [
     tags: ["NFB 選型", "線徑與壓降", "配電盤總開關", "馬達速查表"],
     keywords: "用電 負載 無熔絲開關 NFB AF AT 電流 電壓 110V 220V 380V 440V 配電 線徑 XLPE PVC 接地線 壓降 啟動 DOL Y-Δ 變頻 VFD 配電盤 ACP TAB"
   },
+
+  // --------------------------------------------------------------------------
+  // 6. 【已上線 - 獨立子頁工具】風車效能校核＋外牆百葉面積計算器
+  // --------------------------------------------------------------------------
+  {
+    id: "fan-louver-check",
+    title: "風車效能校核＋外牆百葉面積",
+    shortTitle: "風車校核與百葉",
+    category: "calc",
+    status: "online",
+    actionType: "link",
+    url: "./tools/fan-louver-check.html",
+    openInNewTab: false,
+    icon: "fan",
+    description: "依 ASHRAE Darcy-Weisbach + Colebrook 與 Huebscher 當量徑計算鐵皮／RC 風管直管與彎頭配件壓損，執行風車靜壓單點餘裕校核與外牆吸／排口百葉淨毛面積估算。",
+    tags: ["風車靜壓校核", "外牆百葉面積", "Darcy-Weisbach", "AMCA 201"],
+    keywords: "風車 風機 效能 校核 靜壓 全壓 機外靜壓 SP ESP TP mmAq Pa 百葉 外牆 吸入口 排出口 進風 排風 開口率 淨面積 毛面積 彎頭 導流片 RC管道 鐵皮 ASHRAE AMCA Colebrook Huebscher CMS CMM CFM CMH"
+  },
   {
     id: "autocad-hvac-lisp",
     title: "AutoCAD 空調動態圖塊與 AutoLISP 指令庫",

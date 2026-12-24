@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    if (window.self !== window.top) {
+      document.documentElement.classList.add("in-workspace");
+    }
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>風車效能校核＋外牆百葉面積計算器｜呈安工程</title>
+  <meta name="description" content="呈安工程空調機電工具：依 ASHRAE Darcy-Weisbach + Colebrook 與 Huebscher 當量徑計算風管直管摩擦、彎頭配件局部壓損、外牆吸排口百葉淨/毛面積與風車靜壓餘裕校核。" />
+
+  <!-- 離線樣式備援 -->
+  <link rel="stylesheet" href="../offline-fallback.css?v=20261224" />
+
+  <!-- Google Fonts: Noto Sans TC + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN（鎖定版本） -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- Lucide Icons CDN（鎖定版本） -->
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+
+  <style>
+    /* ========================================================================
+       呈安工程｜空調機電數位工具箱 Design System
+       規範：Modern Industrial Minimalism + Glassmorphism
+       標準：Modern Web Guidance (dark-mode-toggle / responsive-table / accordion / forms)
+       ======================================================================== */
+    :root {
+      color-scheme: light dark;
+
+      --bg-light: #edf1f6;
+      --bg-dark: #0f172a;
+
+      --surface-light: #ffffff;
+      --surface-dark: #1e293b;
+
+      --surface-glass-light: rgba(255, 255, 255, 0.92);
+      --surface-glass-dark: rgba(30, 41, 59, 0.86);
+
+      --surface-subtle-light: #f8fafc;
+      --surface-subtle-dark: #162033;
+
+      --border-light: #cbd5e1;
+      --border-dark: rgba(148, 163, 184, 0.22);
+
+      --border-strong-light: #94a3b8;
+      --border-strong-dark: rgba(56, 189, 248, 0.45);
+
+      --ink-light: #0f172a;
+      --ink-dark: #f1f5f9;
+
+      --ink-sec-light: #334155;
+      --ink-sec-dark: #cbd5e1;
+
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+
+      /* 主強調色：工程冷氣藍 */
+      --accent-light: #0284c7;
+      --accent-dark: #38bdf8;
+      --accent-ink-light: #ffffff;
+      --accent-ink-dark: #082032;
+      --accent-soft-light: rgba(2, 132, 199, 0.11);
+      --accent-soft-dark: rgba(56, 189, 248, 0.15);
+
+      /* 輔助警示色：安全橘 */
+      --warn-light: #d97706;
+      --warn-dark: #f59e0b;
+      --warn-soft-light: rgba(217, 119, 6, 0.13);
+      --warn-soft-dark: rgba(245, 158, 11, 0.16);
+
+      /* 狀態綠與超標紅 */
+      --ok-light: #15803d;
+      --ok-dark: #22c55e;
+      --ok-soft-light: rgba(21, 128, 61, 0.12);
+      --ok-soft-dark: rgba(34, 197, 94, 0.16);
+
+      --danger-light: #dc2626;
+      --danger-dark: #f87171;
+      --danger-soft-light: rgba(220, 38, 38, 0.12);
+      --danger-soft-dark: rgba(248, 113, 113, 0.16);
+
+      --scrollbar-track-light: #e2e8f0;
+      --scrollbar-track-dark: #0f172a;
+      --scrollbar-thumb-light: #64748b;
+      --scrollbar-thumb-dark: #475569;
+
+      /* 舊瀏覽器退回值 */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-glass: var(--surface-glass-light);
+      --surface-subtle: var(--surface-subtle-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --ink: var(--ink-light);
+      --ink-sec: var(--ink-sec-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-ink: var(--accent-ink-light);
+      --accent-soft: var(--accent-soft-light);
+      --warn: var(--warn-light);
+      --warn-soft: var(--warn-soft-light);
+      --ok: var(--ok-light);
+      --ok-soft: var(--ok-soft-light);
+      --danger: var(--danger-light);
+      --danger-soft: var(--danger-soft-light);
+      --scrollbar-track: var(--scrollbar-track-light);
+      --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-glass: var(--surface-glass-dark);
+        --surface-subtle: var(--surface-subtle-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --ink: var(--ink-dark);
+        --ink-sec: var(--ink-sec-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-ink: var(--accent-ink-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --warn: var(--warn-dark);
+        --warn-soft: var(--warn-soft-dark);
+        --ok: var(--ok-dark);
+        --ok-soft: var(--ok-soft-dark);
+        --danger: var(--danger-dark);
+        --danger-soft: var(--danger-soft-dark);
+        --scrollbar-track: var(--scrollbar-track-dark);
+        --scrollbar-thumb: var(--scrollbar-thumb-dark);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-glass: light-dark(var(--surface-glass-light), var(--surface-glass-dark));
+        --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+        --ink: light-dark(var(--ink-light), var(--ink-dark));
+        --ink-sec: light-dark(var(--ink-sec-light), var(--ink-sec-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+        --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --warn-soft: light-dark(var(--warn-soft-light), var(--warn-soft-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --ok-soft: light-dark(var(--ok-soft-light), var(--ok-soft-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --danger-soft: light-dark(var(--danger-soft-light), var(--danger-soft-dark));
+        --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+        --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+      }
+
+      /* 讓 :root color-scheme 與 <meta name="color-scheme"> 保持同步 */
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+
+      accent-color: var(--accent);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      --font-sans: "Noto Sans TC", "Microsoft JhengHei UI", "PingFang TC", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    @supports not (color: light-dark(white, black)) {
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-glass: var(--surface-glass-dark);
+        --surface-subtle: var(--surface-subtle-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --ink: var(--ink-dark);
+        --ink-sec: var(--ink-sec-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-ink: var(--accent-ink-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --warn: var(--warn-dark);
+        --warn-soft: var(--warn-soft-dark);
+        --ok: var(--ok-dark);
+        --ok-soft: var(--ok-soft-dark);
+        --danger: var(--danger-dark);
+        --danger-soft: var(--danger-soft-dark);
+        --scrollbar-track: var(--scrollbar-track-dark);
+        --scrollbar-thumb: var(--scrollbar-thumb-dark);
+      }
+
+      :root:has(> head > meta[name="color-scheme"][content="light"]) {
+        --bg: var(--bg-light);
+        --surface: var(--surface-light);
+        --surface-glass: var(--surface-glass-light);
+        --surface-subtle: var(--surface-subtle-light);
+        --border: var(--border-light);
+        --border-strong: var(--border-strong-light);
+        --ink: var(--ink-light);
+        --ink-sec: var(--ink-sec-light);
+        --muted: var(--muted-light);
+        --accent: var(--accent-light);
+        --accent-ink: var(--accent-ink-light);
+        --accent-soft: var(--accent-soft-light);
+        --warn: var(--warn-light);
+        --warn-soft: var(--warn-soft-light);
+        --ok: var(--ok-light);
+        --ok-soft: var(--ok-soft-light);
+        --danger: var(--danger-light);
+        --danger-soft: var(--danger-soft-light);
+        --scrollbar-track: var(--scrollbar-track-light);
+        --scrollbar-thumb: var(--scrollbar-thumb-light);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: var(--ink);
+    }
+
+    .font-mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .glass-bar {
+      background-color: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px -16px rgba(15, 23, 42, 0.35);
+    }
+
+    .subtle-box {
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    /* 主題切換鈕圖示分支（不依賴 JS class） */
+    .theme-option-dark { display: inline-flex; }
+    .theme-option-light { display: none; }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-option-dark { display: none; }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-option-light { display: inline-flex; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-dark { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-light { display: inline-flex; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-option-dark { display: inline-flex; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-option-light { display: none; }
+
+    /* 內嵌工作區（iframe）於手機隱藏工具自身頂列，只留外層工作區單一返回列 */
+    @media (max-width: 767px) {
+      html.in-workspace header.tool-page-header {
+        display: none;
+      }
+    }
+
+    /* 表單控制項（遵循 Modern Web Guidance: forms） */
+    .field-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      background-color: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+      border-radius: 0.75rem;
+      font-size: max(1rem, 0.9375rem);
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .field-control:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .field-control:user-invalid,
+    .field-control[aria-invalid="true"] {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px var(--danger-soft);
+    }
+
+    @media (pointer: coarse) {
+      .field-control {
+        min-height: 48px;
+      }
+    }
+
+    /* 語意單選分段按鈕（原生 radio + 可見標籤） */
+    .radio-pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .radio-pill {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .radio-pill input[type="radio"] {
+      position: absolute;
+      clip-path: inset(50%);
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      white-space: nowrap;
+    }
+
+    .radio-pill label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 40px;
+      padding: 0.4rem 0.75rem;
+      border-radius: 0.7rem;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface-subtle);
+      color: var(--ink-sec);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .radio-pill label:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .radio-pill input[type="radio"]:checked + label {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .radio-pill input[type="radio"]:focus-visible + label {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .chip-btn {
+      min-height: 34px;
+      padding: 0.25rem 0.65rem;
+      border-radius: 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background-color: var(--surface-subtle);
+      color: var(--ink-sec);
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chip-btn[aria-pressed="true"] {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .action-btn:hover {
+      border-color: var(--accent) !important;
+    }
+
+    .action-btn:focus-visible,
+    .chip-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Fieldset 樣式 */
+    .form-fieldset {
+      border: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .form-legend {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0 0 0.65rem 0;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* 原生 <details> 手風琴（遵循 Modern Web Guidance: accordion） */
+    details.eng-accordion {
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      background-color: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    details.eng-accordion > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.75rem 0.95rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    details.eng-accordion > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.eng-accordion > summary::before {
+      content: "";
+      inline-size: 0.65rem;
+      block-size: 0.65rem;
+      flex-shrink: 0;
+      border-right: 2px solid var(--accent);
+      border-bottom: 2px solid var(--accent);
+      transform: rotate(-45deg);
+      transition: transform 0.2s ease;
+    }
+
+    details.eng-accordion[open] > summary::before {
+      transform: rotate(45deg);
+    }
+
+    details.eng-accordion > summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    details.eng-accordion::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    details.eng-accordion:not([open])::details-content {
+      block-size: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      details.eng-accordion::details-content {
+        transition: block-size 0.25s ease, content-visibility 0.25s ease;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    .accordion-body {
+      padding: 0 0.95rem 0.95rem 0.95rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.85rem;
+    }
+
+    /* ========================================================================
+       Responsive Data Table (遵循 Modern Web Guidance: responsive-table)
+       ======================================================================== */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      border-radius: 0.85rem;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.82rem;
+    }
+
+    .data-table caption {
+      text-align: left;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.74rem;
+      color: var(--muted);
+      background-color: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+
+    .data-table thead th {
+      background-color: var(--surface-subtle);
+      color: var(--ink-sec);
+      font-weight: 700;
+      font-size: 0.74rem;
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1.5px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .data-table tbody th {
+      text-align: left;
+      font-weight: 700;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      background-color: var(--surface);
+    }
+
+    .data-table tbody td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink-sec);
+      vertical-align: middle;
+    }
+
+    .data-table tbody tr:last-child th,
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* 小螢幕自動轉卡片堆疊模式（Container Query） */
+    @container (width < 520px) {
+      .data-table.stackable,
+      .data-table.stackable caption,
+      .data-table.stackable thead,
+      .data-table.stackable tbody,
+      .data-table.stackable tr,
+      .data-table.stackable th,
+      .data-table.stackable td {
+        display: block;
+        width: 100%;
+      }
+
+      .data-table.stackable thead {
+        display: none;
+      }
+
+      .data-table.stackable tbody tr {
+        padding: 0.65rem 0.8rem;
+        border-bottom: 1.5px solid var(--border);
+      }
+
+      .data-table.stackable tbody tr:last-child {
+        border-bottom: none;
+      }
+
+      .data-table.stackable tbody th {
+        padding: 0 0 0.35rem 0;
+        border-bottom: 1px dashed var(--border);
+        margin-bottom: 0.35rem;
+        font-size: 0.86rem;
+      }
+
+      .data-table.stackable tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.75rem;
+        padding: 0.25rem 0;
+        border-bottom: none;
+        text-align: right;
+      }
+
+      .data-table.stackable tbody td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        font-size: 0.74rem;
+        color: var(--muted);
+        text-align: left;
+        flex-shrink: 0;
+      }
+    }
+
+    /* 壓力組成比例條 */
+    .bar-track {
+      display: flex;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .bar-seg {
+      height: 100%;
+      transition: width 220ms ease;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 60;
+      padding: 0.7rem 1rem;
+      border-radius: 0.85rem;
+      background-color: var(--surface);
+      border: 1.5px solid var(--accent);
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .toast, .chip-btn, .field-control, .bar-seg, details.eng-accordion > summary::before {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col min-h-dvh">
+
+  <!-- =======================================================================
+       頂部工具導覽列（返回首頁 + 標題 + 複製 + 主題切換）
+       ======================================================================= -->
+  <header class="tool-page-header glass-bar sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3">
+      <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-3">
+        <a
+          href="../index.html"
+          class="order-1 action-btn inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[42px] px-2.5 sm:px-3 rounded-xl text-xs font-semibold shrink-0 whitespace-nowrap transition-colors"
+          style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+          <span>返回工具箱首頁</span>
+        </a>
+
+        <div class="order-3 sm:order-2 w-full sm:w-auto sm:flex-1 min-w-0 leading-snug">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <h1 class="text-[15px] sm:text-lg font-bold tracking-tight" style="color: var(--ink); text-wrap: balance;">
+              風車效能校核＋外牆百葉面積
+            </h1>
+            <span
+              class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono-num font-bold shrink-0"
+              style="background-color: var(--accent-soft); color: var(--accent);"
+            >
+              ASHRAE / AMCA
+            </span>
+          </div>
+          <p class="hidden sm:block text-xs mt-0.5" style="color: var(--muted);">
+            呈安工程｜風管摩擦與局部壓損估算・風車靜壓餘裕單點校核・外牆吸／排口百葉淨毛面積計算
+          </p>
+        </div>
+
+        <div class="order-2 sm:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            id="btn-copy-summary"
+            type="button"
+            class="action-btn inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[42px] px-2.5 sm:px-3 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors"
+            style="background-color: var(--accent-soft); border: 1px solid var(--border-strong); color: var(--accent);"
+            title="複製目前校核與百葉試算摘要（方便貼到 LINE 或工程備忘）"
+          >
+            <i data-lucide="copy" class="w-4 h-4 shrink-0"></i>
+            <span class="hidden sm:inline">複製摘要</span>
+            <span class="sm:hidden">複製</span>
+          </button>
+
+          <button
+            id="btn-theme-toggle"
+            type="button"
+            class="action-btn inline-flex items-center justify-center min-h-[38px] sm:min-h-[42px] px-2.5 sm:px-3 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors"
+            style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);"
+            title="切換深色（辦公室護眼）／淺色（工地強光）模式"
+          >
+            <span class="theme-option-dark items-center gap-1.5">
+              <i data-lucide="moon" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+              <span class="hidden sm:inline">深色模式</span>
+            </span>
+            <span class="theme-option-light items-center gap-1.5">
+              <i data-lucide="sun" class="w-4 h-4 shrink-0" style="color: var(--warn);"></i>
+              <span class="hidden sm:inline">淺色高對比</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       主內容區
+       ======================================================================= -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
+
+    <!-- 快速範例列 -->
+    <section class="panel-card rounded-2xl p-3 sm:p-4" aria-label="快速試算範例">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="flask-conical" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+          <span class="text-xs sm:text-sm font-bold" style="color: var(--ink);">快速帶入試算範例</span>
+          <span class="hidden md:inline text-xs" style="color: var(--muted);">（可一鍵驗證鐵皮/RC、矩形/圓形、進排氣百葉與警示）</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" class="chip-btn" data-preset="case1">案例1：鐵皮矩形＋進風百葉</button>
+          <button type="button" class="chip-btn" data-preset="case2">案例2：RC圓形＋排風百葉</button>
+          <button type="button" class="chip-btn" data-preset="case3">案例3：扁管全壓＋超標警示</button>
+          <button type="button" id="btn-reset" class="chip-btn" title="恢復預設參數">
+            <span class="inline-flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>重設</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 雙欄主版面：左輸入表單 / 右即時校核結果 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+
+      <!-- 左欄：工程參數輸入 -->
+      <form id="calc-form" class="lg:col-span-7 space-y-4" novalidate>
+
+        <!-- 區塊 1：風量與風車規格 -->
+        <section class="panel-card rounded-2xl p-4 sm:p-5">
+          <fieldset class="form-fieldset">
+            <legend class="form-legend">
+              <i data-lucide="fan" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+              <span>1. 風量與風車壓力規格</span>
+            </legend>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <!-- 風量輸入與單位 -->
+              <div class="sm:col-span-2">
+                <label for="airflow-value" class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">
+                  設計風量 Q <span style="color: var(--danger);" aria-hidden="true">*</span>
+                </label>
+                <div class="grid grid-cols-12 gap-2">
+                  <div class="col-span-6 sm:col-span-7">
+                    <input
+                      id="airflow-value"
+                      name="airflowValue"
+                      type="number"
+                      inputmode="decimal"
+                      step="any"
+                      min="0.001"
+                      value="2.0"
+                      required
+                      aria-describedby="airflow-conversions"
+                      class="field-control font-mono-num font-bold"
+                    />
+                  </div>
+                  <div class="col-span-6 sm:col-span-5">
+                    <label for="airflow-unit" class="sr-only">風量單位</label>
+                    <select id="airflow-unit" name="airflowUnit" class="field-control font-mono-num font-semibold !px-2.5 !text-sm sm:!text-base">
+                      <option value="CMS" selected>CMS (m³/s)</option>
+                      <option value="CMM">CMM (m³/min)</option>
+                      <option value="CFM">CFM (ft³/min)</option>
+                      <option value="CMH">m³/h (CMH)</option>
+                    </select>
+                  </div>
+                </div>
+                <p id="airflow-conversions" class="mt-1.5 text-[11px] font-mono-num leading-relaxed" style="color: var(--muted);">
+                  換算中…
+                </p>
+              </div>
+
+              <!-- 風車壓力與單位 -->
+              <div class="sm:col-span-2">
+                <label for="fan-pressure" class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">
+                  風車額定壓力 <span style="color: var(--danger);" aria-hidden="true">*</span>
+                </label>
+                <div class="grid grid-cols-12 gap-2">
+                  <div class="col-span-7">
+                    <input
+                      id="fan-pressure"
+                      name="fanPressure"
+                      type="number"
+                      inputmode="decimal"
+                      step="any"
+                      min="0"
+                      value="35"
+                      required
+                      aria-describedby="pressure-conversion-hint"
+                      class="field-control font-mono-num font-bold"
+                    />
+                  </div>
+                  <div class="col-span-5">
+                    <label for="pressure-unit" class="sr-only">壓力單位</label>
+                    <select id="pressure-unit" name="pressureUnit" class="field-control font-mono-num font-semibold">
+                      <option value="mmAq" selected>mmAq</option>
+                      <option value="Pa">Pa</option>
+                    </select>
+                  </div>
+                </div>
+                <p id="pressure-conversion-hint" class="mt-1.5 text-[11px] font-mono-num" style="color: var(--muted);">
+                  1 mmAq = 9.81 Pa
+                </p>
+              </div>
+
+              <!-- 壓力類型 -->
+              <div class="sm:col-span-2">
+                <span class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">風車壓力類型</span>
+                <div class="radio-pill-group" role="radiogroup" aria-label="風車壓力類型">
+                  <div class="radio-pill">
+                    <input type="radio" id="ptype-sp" name="pressureType" value="SP" checked />
+                    <label for="ptype-sp">靜壓 (SP)</label>
+                  </div>
+                  <div class="radio-pill">
+                    <input type="radio" id="ptype-esp" name="pressureType" value="ESP" />
+                    <label for="ptype-esp">機外靜壓 (ESP)</label>
+                  </div>
+                  <div class="radio-pill">
+                    <input type="radio" id="ptype-tp" name="pressureType" value="TP" />
+                    <label for="ptype-tp">全壓 (TP)</label>
+                  </div>
+                </div>
+                <p id="ptype-hint" class="mt-1.5 text-[11px] leading-relaxed" style="color: var(--muted);">
+                  靜壓 (SP)／機外靜壓 (ESP) 可直接用於克服風管與百葉阻抗；若輸入全壓 (TP)，系統將自動扣除管內動壓 P<sub>v</sub> 換算可用靜壓。
+                </p>
+              </div>
+
+              <!-- 場所噪音標準 -->
+              <div class="sm:col-span-2">
+                <span class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">場所用途（主風管噪音風速門檻）</span>
+                <div class="radio-pill-group" role="radiogroup" aria-label="場所用途">
+                  <div class="radio-pill">
+                    <input type="radio" id="usage-office" name="usageType" value="office" checked />
+                    <label for="usage-office">商辦／一般空調（&gt;10 m/s 警示）</label>
+                  </div>
+                  <div class="radio-pill">
+                    <input type="radio" id="usage-factory" name="usageType" value="factory" />
+                    <label for="usage-factory">廠房／機房排風（&gt;15 m/s 警示）</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- 區塊 2：風管規格與直管摩擦 -->
+        <section class="panel-card rounded-2xl p-4 sm:p-5">
+          <fieldset class="form-fieldset">
+            <legend class="form-legend">
+              <i data-lucide="ruler" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+              <span>2. 風管尺寸、長度與材質</span>
+            </legend>
+
+            <div class="space-y-3.5">
+              <!-- 風管形狀 -->
+              <div>
+                <span class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">風管斷面形狀</span>
+                <div class="radio-pill-group" role="radiogroup" aria-label="風管斷面形狀">
+                  <div class="radio-pill">
+                    <input type="radio" id="shape-rect" name="ductShape" value="rect" checked />
+                    <label for="shape-rect">矩形風管 (W × H)</label>
+                  </div>
+                  <div class="radio-pill">
+                    <input type="radio" id="shape-round" name="ductShape" value="round" />
+                    <label for="shape-round">圓形風管 (ØD)</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 矩形尺寸 -->
+              <div id="rect-inputs" class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="duct-w" class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">寬度 W (mm)</label>
+                  <input id="duct-w" name="ductW" type="number" inputmode="decimal" step="10" min="50" value="600" required class="field-control font-mono-num font-bold" />
+                </div>
+                <div>
+                  <label for="duct-h" class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">高度 H (mm)</label>
+                  <input id="duct-h" name="ductH" type="number" inputmode="decimal" step="10" min="50" value="400" required class="field-control font-mono-num font-bold" />
+                </div>
+              </div>
+
+              <!-- 圓形尺寸 -->
+              <div id="round-inputs" hidden>
+                <label for="duct-d" class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">圓管直徑 ØD (mm)</label>
+                <input id="duct-d" name="ductD" type="number" inputmode="decimal" step="10" min="50" value="600" class="field-control font-mono-num font-bold" />
+              </div>
+
+              <!-- 直管長度 + 材質 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="duct-length" class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">直管總長度 L (m)</label>
+                  <input id="duct-length" name="ductLength" type="number" inputmode="decimal" step="1" min="0" value="30" required class="field-control font-mono-num font-bold" />
+                </div>
+                <div>
+                  <span class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">風管材質</span>
+                  <div class="radio-pill-group" role="radiogroup" aria-label="風管材質">
+                    <div class="radio-pill">
+                      <input type="radio" id="mat-sheet" name="ductMaterial" value="sheet" checked />
+                      <label for="mat-sheet">鐵皮管道</label>
+                    </div>
+                    <div class="radio-pill">
+                      <input type="radio" id="mat-rc" name="ductMaterial" value="rc" />
+                      <label for="mat-rc">RC 管道</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 絕對粗糙度 -->
+              <div class="subtle-box rounded-xl p-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <label for="roughness" class="text-xs font-semibold" style="color: var(--ink-sec);">
+                    內壁絕對粗糙度 ε (mm)
+                  </label>
+                  <div id="rc-roughness-chips" class="flex items-center gap-1" hidden>
+                    <button type="button" class="chip-btn font-mono-num" data-eps="1.5">1.5</button>
+                    <button type="button" class="chip-btn font-mono-num" data-eps="2.0">2.0</button>
+                    <button type="button" class="chip-btn font-mono-num" data-eps="3.0">3.0</button>
+                  </div>
+                </div>
+                <input id="roughness" name="roughness" type="number" inputmode="decimal" step="0.01" min="0.001" value="0.09" required class="field-control font-mono-num font-semibold" />
+                <p id="roughness-hint" class="mt-1.5 text-[11px]" style="color: var(--muted);">
+                  ASHRAE 建議：鍍鋅鐵皮風管 0.09 mm；RC 混凝土管道 1.5 ～ 3.0 mm（視粉刷平整度調整）。
+                </p>
+              </div>
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- 區塊 3：彎頭、管件局部損失與安全餘裕 -->
+        <section class="panel-card rounded-2xl p-4 sm:p-5">
+          <fieldset class="form-fieldset">
+            <legend class="form-legend">
+              <i data-lucide="git-branch" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+              <span>3. 彎頭、配件壓損與安全餘裕</span>
+            </legend>
+
+            <div class="space-y-3.5">
+              <!-- 90度 / 45度彎頭 -->
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="elbow-90" class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">90° 彎頭數量 (個)</label>
+                  <input id="elbow-90" name="elbow90" type="number" inputmode="numeric" step="1" min="0" value="3" class="field-control font-mono-num font-bold" />
+                </div>
+                <div>
+                  <label for="elbow-45" class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">45° 彎頭數量 (個)</label>
+                  <input id="elbow-45" name="elbow45" type="number" inputmode="numeric" step="1" min="0" value="2" class="field-control font-mono-num font-bold" />
+                </div>
+              </div>
+
+              <!-- 導流片設定 -->
+              <div>
+                <span class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">彎頭導流片（Turning Vanes）</span>
+                <div class="radio-pill-group" role="radiogroup" aria-label="彎頭導流片">
+                  <div class="radio-pill">
+                    <input type="radio" id="vanes-yes" name="turningVanes" value="yes" checked />
+                    <label for="vanes-yes">有導流片（90° C≈0.20 / 45° C≈0.10）</label>
+                  </div>
+                  <div class="radio-pill">
+                    <input type="radio" id="vanes-no" name="turningVanes" value="no" />
+                    <label for="vanes-no">無導流片（90° C≈1.20 / 45° C≈0.60）</label>
+                  </div>
+                </div>
+                <div id="vane-c-row" class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                  <label for="c90-custom" style="color: var(--muted);">90° 有導流片係數 C（0.15～0.20）：</label>
+                  <input id="c90-custom" name="c90Custom" type="number" inputmode="decimal" step="0.01" min="0.1" max="0.5" value="0.20" class="field-control font-mono-num font-semibold !w-24 !min-h-[34px] !py-1 !text-xs" />
+                  <span class="text-[11px]" style="color: var(--muted);">（45° 自動取半）</span>
+                </div>
+              </div>
+
+              <!-- 可折疊配件與設備壓損 -->
+              <details class="eng-accordion" open>
+                <summary>配件局部係數（三通／變徑／風門）與設備壓損（濾網／盤管）</summary>
+                <div class="accordion-body space-y-3">
+                  <p class="text-[11px]" style="color: var(--muted);">
+                    局部管件依 ASHRAE DFDB / SMACNA 簡化估算：ΔP = C × P<sub>v</sub>；濾網與盤管可直接填寫型錄壓損。
+                  </p>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div class="p-2.5 rounded-xl" style="background-color: var(--surface); border: 1px solid var(--border);">
+                      <span class="block text-xs font-bold mb-1.5" style="color: var(--ink);">三通 (Tee)</span>
+                      <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                          <label for="tee-qty" class="block text-[10px] mb-0.5" style="color: var(--muted);">數量</label>
+                          <input id="tee-qty" type="number" inputmode="numeric" min="0" step="1" value="1" class="field-control font-mono-num !min-h-[36px] !py-1 !px-2 !text-sm" />
+                        </div>
+                        <div>
+                          <label for="tee-c" class="block text-[10px] mb-0.5" style="color: var(--muted);">單個 C</label>
+                          <input id="tee-c" type="number" inputmode="decimal" min="0" step="0.05" value="0.50" class="field-control font-mono-num !min-h-[36px] !py-1 !px-2 !text-sm" />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="p-2.5 rounded-xl" style="background-color: var(--surface); border: 1px solid var(--border);">
+                      <span class="block text-xs font-bold mb-1.5" style="color: var(--ink);">變徑 (Reducer)</span>
+                      <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                          <label for="red-qty" class="block text-[10px] mb-0.5" style="color: var(--muted);">數量</label>
+                          <input id="red-qty" type="number" inputmode="numeric" min="0" step="1" value="0" class="field-control font-mono-num !min-h-[36px] !py-1 !px-2 !text-sm" />
+                        </div>
+                        <div>
+                          <label for="red-c" class="block text-[10px] mb-0.5" style="color: var(--muted);">單個 C</label>
+                          <input id="red-c" type="number" inputmode="decimal" min="0" step="0.05" value="0.25" class="field-control font-mono-num !min-h-[36px] !py-1 !px-2 !text-sm" />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="p-2.5 rounded-xl" style="background-color: var(--surface); border: 1px solid var(--border);">
+                      <span class="block text-xs font-bold mb-1.5" style="color: var(--ink);">風門 (VD/FD)</span>
+                      <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                          <label for="dmp-qty" class="block text-[10px] mb-0.5" style="color: var(--muted);">數量</label>
+                          <input id="dmp-qty" type="number" inputmode="numeric" min="0" step="1" value="0" class="field-control font-mono-num !min-h-[36px] !py-1 !px-2 !text-sm" />
+                        </div>
+                        <div>
+                          <label for="dmp-c" class="block text-[10px] mb-0.5" style="color: var(--muted);">單個 C</label>
+                          <input id="dmp-c" type="number" inputmode="decimal" min="0" step="0.05" value="0.50" class="field-control font-mono-num !min-h-[36px] !py-1 !px-2 !text-sm" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                    <div>
+                      <label for="loss-filter" class="block text-xs font-semibold mb-1" style="color: var(--ink-sec);">
+                        濾網壓損 (<span class="unit-pressure-label font-mono-num">mmAq</span>)
+                      </label>
+                      <input id="loss-filter" type="number" inputmode="decimal" min="0" step="any" value="5" class="field-control font-mono-num !min-h-[40px]" />
+                    </div>
+                    <div>
+                      <label for="loss-coil" class="block text-xs font-semibold mb-1" style="color: var(--ink-sec);">
+                        盤管壓損 (<span class="unit-pressure-label font-mono-num">mmAq</span>)
+                      </label>
+                      <input id="loss-coil" type="number" inputmode="decimal" min="0" step="any" value="10" class="field-control font-mono-num !min-h-[40px]" />
+                    </div>
+                    <div>
+                      <label for="loss-other" class="block text-xs font-semibold mb-1" style="color: var(--ink-sec);">
+                        其他壓損 (<span class="unit-pressure-label font-mono-num">mmAq</span>)
+                      </label>
+                      <input id="loss-other" type="number" inputmode="decimal" min="0" step="any" value="0" placeholder="消音箱/風口" class="field-control font-mono-num !min-h-[40px]" />
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <!-- 安全餘裕 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                <div>
+                  <label for="safety-factor" class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">
+                    安全餘裕 Safety Factor (%)
+                  </label>
+                  <input id="safety-factor" name="safetyFactor" type="number" inputmode="decimal" min="0" max="50" step="1" value="10" class="field-control font-mono-num font-bold" />
+                </div>
+                <div class="text-xs leading-relaxed pb-1" style="color: var(--muted);">
+                  預設 <span class="font-mono-num font-bold" style="color: var(--ink);">10%</span>，建議上限 <span class="font-mono-num font-bold" style="color: var(--warn);">15%</span>；過高餘裕易造成風車選型過大與耗電增加。
+                </div>
+              </div>
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- 區塊 4：外牆吸／排口百葉面積 -->
+        <section class="panel-card rounded-2xl p-4 sm:p-5">
+          <fieldset class="form-fieldset">
+            <legend class="form-legend">
+              <i data-lucide="wind" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+              <span>4. 外牆吸／排口百葉面積與壓損</span>
+            </legend>
+
+            <div class="space-y-3.5">
+              <!-- 開口類型 -->
+              <div>
+                <span class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">外牆開口類型</span>
+                <div class="radio-pill-group" role="radiogroup" aria-label="外牆開口類型">
+                  <div class="radio-pill">
+                    <input type="radio" id="louver-intake" name="louverType" value="intake" checked />
+                    <label for="louver-intake">吸入口（進風，建議 2.0–2.3 m/s）</label>
+                  </div>
+                  <div class="radio-pill">
+                    <input type="radio" id="louver-exhaust" name="louverType" value="exhaust" />
+                    <label for="louver-exhaust">排出口（排風，建議 3.5–4.5 m/s）</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 希望風速與有效開口率 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <label for="louver-vel" class="text-xs font-semibold" style="color: var(--ink-sec);">希望淨面風速 (m/s)</label>
+                    <div id="louver-vel-chips" class="flex items-center gap-1">
+                      <button type="button" class="chip-btn font-mono-num !min-h-[26px] !px-2 !text-[11px]" data-vel="2.0">2.0</button>
+                      <button type="button" class="chip-btn font-mono-num !min-h-[26px] !px-2 !text-[11px]" data-vel="2.2">2.2</button>
+                      <button type="button" class="chip-btn font-mono-num !min-h-[26px] !px-2 !text-[11px]" data-vel="2.3">2.3</button>
+                    </div>
+                  </div>
+                  <input id="louver-vel" name="louverVel" type="number" inputmode="decimal" step="0.1" min="0.5" value="2.2" required class="field-control font-mono-num font-bold" />
+                </div>
+
+                <div>
+                  <label for="louver-ratio" class="block text-xs font-semibold mb-1.5" style="color: var(--ink-sec);">百葉有效開口率 (%)</label>
+                  <input id="louver-ratio" name="louverRatio" type="number" inputmode="decimal" step="1" min="10" max="95" value="50" required class="field-control font-mono-num font-bold" />
+                  <p class="mt-1 text-[11px]" style="color: var(--muted);">一般 45° 防雨百葉約 45%～55%，預設 50%。</p>
+                </div>
+              </div>
+
+              <!-- 百葉壓損納入與原廠覆寫 -->
+              <div class="subtle-box rounded-xl p-3 space-y-2.5">
+                <div class="flex items-start gap-2.5">
+                  <input id="include-louver-loss" type="checkbox" checked class="mt-1 w-4 h-4 shrink-0 cursor-pointer" />
+                  <label for="include-louver-loss" class="text-xs font-semibold leading-snug cursor-pointer" style="color: var(--ink);">
+                    將百葉壓損回加至風車需求靜壓（預設開啟）
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
+                  <div>
+                    <label for="louver-custom-loss" class="block text-xs font-semibold mb-1" style="color: var(--ink-sec);">
+                      原廠／AMCA 實測百葉壓損（選填，<span class="unit-pressure-label font-mono-num">mmAq</span>）
+                    </label>
+                    <input id="louver-custom-loss" type="number" inputmode="decimal" min="0" step="any" placeholder="留空則自動估算" class="field-control font-mono-num !min-h-[40px]" />
+                  </div>
+                  <p class="text-[11px] leading-relaxed" style="color: var(--muted);">
+                    留空時依淨風速動壓簡化估算（進風 C=2.5／排風 C=2.0）；<strong style="color: var(--ink);">原廠型錄／AMCA 500-L 數據優先</strong>。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- 區塊 5：進階空氣密度修正與系統效應 -->
+        <details class="eng-accordion">
+          <summary>進階設定：空氣溫度／海拔密度修正（預設 20°C、1.204 kg/m³）與系統效應檢核</summary>
+          <div class="accordion-body space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="air-temp" class="block text-xs font-semibold mb-1" style="color: var(--ink-sec);">空氣溫度 T (°C)</label>
+                <input id="air-temp" type="number" inputmode="decimal" step="1" min="-20" max="80" value="20" class="field-control font-mono-num !min-h-[40px]" />
+              </div>
+              <div>
+                <label for="air-alt" class="block text-xs font-semibold mb-1" style="color: var(--ink-sec);">海拔高度 z (m)</label>
+                <input id="air-alt" type="number" inputmode="decimal" step="50" min="0" max="4000" value="0" class="field-control font-mono-num !min-h-[40px]" />
+              </div>
+            </div>
+            <p id="air-props-display" class="text-xs font-mono-num" style="color: var(--muted);">
+              空氣密度 ρ = 1.204 kg/m³ ｜ 動力黏度 μ = 1.813×10⁻⁵ Pa·s
+            </p>
+            <div class="flex items-start gap-2.5 pt-1">
+              <input id="system-effect-flag" type="checkbox" class="mt-0.5 w-4 h-4 shrink-0 cursor-pointer" />
+              <label for="system-effect-flag" class="text-xs leading-snug cursor-pointer" style="color: var(--ink-sec);">
+                現場風車進／出口緊接彎頭或急劇變徑（直管段不足 2.5～3 倍當量徑，觸發 AMCA 201 系統效應重點警示）
+              </label>
+            </div>
+          </div>
+        </details>
+
+      </form>
+
+      <!-- 右欄：即時校核結果與外牆百葉建議 -->
+      <aside class="lg:col-span-5 space-y-4 lg:sticky lg:top-20" aria-live="polite">
+
+        <!-- 1. 主判定結果卡 -->
+        <section id="verdict-card" class="panel-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold" style="color: var(--muted);">風車靜壓單點校核判定</p>
+              <h2 id="verdict-title" class="text-xl sm:text-2xl font-bold mt-0.5 flex items-center gap-2">
+                計算中…
+              </h2>
+            </div>
+            <span id="verdict-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono-num font-bold shrink-0">
+              --
+            </span>
+          </div>
+
+          <!-- 核心三指標 -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="subtle-box rounded-xl p-2 sm:p-2.5 min-w-0">
+              <div class="text-[11px] font-semibold leading-tight" style="color: var(--muted);">需求靜壓</div>
+              <div id="kpi-req-main" class="text-[13px] sm:text-lg font-mono-num font-bold mt-0.5 leading-snug" style="color: var(--ink);">--</div>
+              <div id="kpi-req-sub" class="text-[10px] sm:text-[11px] font-mono-num" style="color: var(--muted);">--</div>
+            </div>
+            <div class="subtle-box rounded-xl p-2 sm:p-2.5 min-w-0">
+              <div class="text-[11px] font-semibold leading-tight" style="color: var(--muted);">可用靜壓</div>
+              <div id="kpi-avail-main" class="text-[13px] sm:text-lg font-mono-num font-bold mt-0.5 leading-snug" style="color: var(--accent);">--</div>
+              <div id="kpi-avail-sub" class="text-[10px] sm:text-[11px] font-mono-num" style="color: var(--muted);">--</div>
+            </div>
+            <div class="subtle-box rounded-xl p-2 sm:p-2.5 min-w-0">
+              <div class="text-[11px] font-semibold leading-tight" style="color: var(--muted);">靜壓餘裕</div>
+              <div id="kpi-margin-main" class="text-[13px] sm:text-lg font-mono-num font-bold mt-0.5 leading-snug">--</div>
+              <div id="kpi-margin-sub" class="text-[10px] sm:text-[11px] font-mono-num" style="color: var(--muted);">--</div>
+            </div>
+          </div>
+
+          <!-- 壓損組成比例條 -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span style="color: var(--muted);">需求靜壓組成比例</span>
+              <span id="duct-vel-inline" class="font-mono-num font-bold" style="color: var(--ink);">管內風速 -- m/s</span>
+            </div>
+            <div class="bar-track" aria-hidden="true">
+              <div id="bar-straight" class="bar-seg" style="background-color: var(--accent); width: 25%;"></div>
+              <div id="bar-local" class="bar-seg" style="background-color: var(--warn); width: 55%;"></div>
+              <div id="bar-louver" class="bar-seg" style="background-color: #8b5cf6; width: 10%;"></div>
+              <div id="bar-sf" class="bar-seg" style="background-color: var(--muted); width: 10%;"></div>
+            </div>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px]" style="color: var(--muted);">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background-color: var(--accent);"></span>直管</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background-color: var(--warn);"></span>局部＋設備</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background-color: #8b5cf6;"></span>百葉</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background-color: var(--muted);"></span>安全餘裕</span>
+            </div>
+          </div>
+
+          <!-- 動態工程警示清單 -->
+          <div id="alerts-box" class="space-y-2" role="status"></div>
+        </section>
+
+        <!-- 2. 外牆百葉面積與建議尺寸卡 -->
+        <section class="panel-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold flex items-center gap-1.5" style="color: var(--ink);">
+              <i data-lucide="grid-2x2" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+              <span>外牆百葉面積與建議尺寸</span>
+            </h2>
+            <span id="louver-type-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold" style="background-color: var(--accent-soft); color: var(--accent);">
+              吸入口
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="subtle-box rounded-xl p-3">
+              <div class="text-[11px] font-semibold" style="color: var(--muted);">所需淨面積（有效開口）</div>
+              <div id="louver-net-area" class="text-lg font-mono-num font-bold mt-0.5" style="color: var(--ink);">-- m²</div>
+              <div id="louver-net-formula" class="text-[11px] font-mono-num" style="color: var(--muted);">Q / v</div>
+            </div>
+            <div class="subtle-box rounded-xl p-3">
+              <div class="text-[11px] font-semibold" style="color: var(--muted);">所需毛面積（百葉外框）</div>
+              <div id="louver-gross-area" class="text-lg font-mono-num font-bold mt-0.5" style="color: var(--accent);">-- m²</div>
+              <div id="louver-gross-formula" class="text-[11px] font-mono-num" style="color: var(--muted);">淨面積 / 開口率</div>
+            </div>
+          </div>
+
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="louver-size-caption">
+            <table class="data-table stackable">
+              <caption id="louver-size-caption">建議外牆百葉外框毛尺寸（進位至 50 mm 模數，實際採購請以原廠標準規格為準）</caption>
+              <thead>
+                <tr>
+                  <th scope="col">配置比例</th>
+                  <th scope="col">建議寬 × 高 (mm)</th>
+                  <th scope="col">實際毛面積</th>
+                  <th scope="col">實際淨風速</th>
+                </tr>
+              </thead>
+              <tbody id="louver-size-tbody"></tbody>
+            </table>
+          </div>
+
+          <p class="text-[11px] leading-relaxed" style="color: var(--muted);">
+            百葉壓損：<strong id="louver-loss-inline" class="font-mono-num" style="color: var(--ink);">--</strong>。估算值僅供初期檢核，正式送審與防雨性能（水穿透點）請以<strong>原廠型錄／AMCA 500-L 測試數據</strong>為準。
+          </p>
+        </section>
+
+        <!-- 3. 系統壓損明細表 -->
+        <section class="panel-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <h2 class="text-sm font-bold flex items-center gap-1.5" style="color: var(--ink);">
+            <i data-lucide="list-checks" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+            <span>壓損分解與流體參數明細</span>
+          </h2>
+
+          <div id="fluid-params-bar" class="subtle-box rounded-xl p-2.5 text-[11px] font-mono-num leading-relaxed" style="color: var(--ink-sec);">
+            --
+          </div>
+
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="loss-breakdown-caption">
+            <table class="data-table stackable">
+              <caption id="loss-breakdown-caption">壓損計算明細（換算基準：1 mmAq = 9.81 Pa）</caption>
+              <thead>
+                <tr>
+                  <th scope="col">項目</th>
+                  <th scope="col">mmAq</th>
+                  <th scope="col">Pa</th>
+                  <th scope="col">備註／依據</th>
+                </tr>
+              </thead>
+              <tbody id="loss-breakdown-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+
+    <!-- =====================================================================
+         底部工程專業說明：風車類型比較 + 公式來源與單點校核限制
+         ===================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+
+      <!-- 不同風車類型比較 -->
+      <div class="lg:col-span-7 panel-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-sm sm:text-base font-bold flex items-center gap-2" style="color: var(--ink);">
+          <i data-lucide="info" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+          <span>不同風車類型對效率、耗電、噪音與失速曲線之影響</span>
+        </h2>
+
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="fan-types-caption">
+          <table class="data-table stackable">
+            <caption id="fan-types-caption">空調常見風車型式工程選型對照（實際性能曲線依原廠 AMCA 210 報告為準）</caption>
+            <thead>
+              <tr>
+                <th scope="col">風車類型</th>
+                <th scope="col">效率與耗電特性</th>
+                <th scope="col">噪音與風壓適用</th>
+                <th scope="col">曲線與失速風險</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">軸流式<br /><span class="text-[11px] font-normal" style="color: var(--muted);">Axial Fan</span></th>
+                <td data-label="效率與耗電特性">中高效率；低風量區軸功率可能上升</td>
+                <td data-label="噪音與風壓適用">中高頻噪音較明顯；適用大風量、低～中靜壓（地下室排風／穿牆）</td>
+                <td data-label="曲線與失速風險">P-Q 曲線具明顯<strong>失速鞍部（Stall）</strong>，不可選在駝峰左側不穩定區</td>
+              </tr>
+              <tr>
+                <th scope="row">離心前傾式<br /><span class="text-[11px] font-normal" style="color: var(--muted);">Forward-Curved (FC)</span></th>
+                <td data-label="效率與耗電特性">效率中偏低（約 55–68%）；屬<strong>易過載型</strong>，系統阻力低於預期時風量暴增、馬達易過載跳脫</td>
+                <td data-label="噪音與風壓適用">低轉速、噪音較低、體積小；常見於小型空調箱與低中壓送風</td>
+                <td data-label="曲線與失速風險">曲線較平緩且有鞍部，管路阻力估算偏差時風量變動幅度大</td>
+              </tr>
+              <tr>
+                <th scope="row">離心後傾／翼形<br /><span class="text-[11px] font-normal" style="color: var(--muted);">Backward-Curved / Airfoil (BC/AF)</span></th>
+                <td data-label="效率與耗電特性">效率高（約 75–85%+）；具<strong>不過載功率特性（Non-overloading）</strong>，長期運轉最省電</td>
+                <td data-label="噪音與風壓適用">噪音頻譜平滑；適用中高靜壓、大型 AHU 與長時間運轉主風車</td>
+                <td data-label="曲線與失速風險">曲線陡峭穩定，管路壓損微幅變動對風量影響小，抗失速能力較佳</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 公式來源與限制聲明 -->
+      <div class="lg:col-span-5 panel-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-sm sm:text-base font-bold flex items-center gap-2" style="color: var(--ink);">
+          <i data-lucide="shield-alert" class="w-4 h-4 shrink-0" style="color: var(--warn);"></i>
+          <span>計算依據、系統效應與單點校核限制</span>
+        </h2>
+
+        <div class="rounded-xl p-3 text-xs leading-relaxed space-y-1.5" style="background-color: var(--warn-soft); border: 1px solid var(--warn); color: var(--ink);">
+          <p class="font-bold">⚠️ 無風車特性曲線・僅為單點靜壓校核</p>
+          <p>
+            本工具僅依輸入設計點（風量 × 靜壓）檢核「可用靜壓 ≥ 系統需求靜壓」，<strong>未載入各廠牌風車 P-Q 性能曲線，不保證現場實際運轉風量</strong>。正式採購、TAB 調試與送審請以原廠 AMCA 210 性能曲線與系統阻抗曲線之交點為準。
+          </p>
+        </div>
+
+        <ul class="space-y-2 text-xs leading-relaxed" style="color: var(--ink-sec);">
+          <li>
+            <strong style="color: var(--ink);">1. 矩形當量徑（Huebscher / ASHRAE）：</strong>
+            <span class="font-mono-num">D<sub>e</sub> = 1.30 × (a·b)<sup>0.625</sup> / (a + b)<sup>0.25</sup></span>
+          </li>
+          <li>
+            <strong style="color: var(--ink);">2. 直管摩擦（Darcy-Weisbach + Colebrook）：</strong>
+            依 ASHRAE Fundamentals 迭代求解摩擦係數 <span class="font-mono-num">f</span>，預設鐵皮 ε = 0.09 mm、RC 管道 1.5–3.0 mm 可調。
+          </li>
+          <li>
+            <strong style="color: var(--ink);">3. 局部損失（ASHRAE DFDB / SMACNA 簡化估算）：</strong>
+            <span class="font-mono-num">ΔP = C × ½ρv²</span>；90° 無導流片 C≈1.2、有導流片 0.15–0.20、45° 約半。
+          </li>
+          <li>
+            <strong style="color: var(--ink);">4. 系統效應（AMCA 201）：</strong>
+            風車進出口若緊接彎頭、急劇變徑或阻礙物，將造成氣流偏斜與性能縮水，進出口建議預留 ≥ 2.5～3 倍當量徑直管段。
+          </li>
+          <li>
+            <strong style="color: var(--ink);">5. 外牆百葉（原廠／AMCA 500-L 優先）：</strong>
+            淨面積 = Q / v，毛面積 = 淨面積 / 有效開口率；進風面風速建議 2.0–2.3 m/s（&gt;2.5 m/s 易吸雨）。
+          </li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="mt-auto py-4 px-4 text-center text-xs" style="color: var(--muted); border-top: 1px solid var(--border);">
+    呈安工程｜空調機電數位工具箱 — 所有計算與輸入偏好僅儲存於本機瀏覽器，不回傳任何資料。
+  </footer>
+
+  <!-- Toast 通知 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ======================================================================
+         常數與儲存鍵
+         ====================================================================== */
+      const THEME_STORAGE_KEY = "color-scheme";
+      const STATE_STORAGE_KEY = "chengan_fan_louver_check_v1";
+      const PA_PER_MMAQ = 9.81; // 依規格 1 mmAq = 9.81 Pa
+
+      /* 3 組內建驗收範例（對應鐵皮/RC、矩形/圓形、百葉與警示） */
+      const PRESETS = {
+        case1: {
+          label: "案例1：鐵皮矩形主風管＋進風百葉（商辦 SP 足夠）",
+          airflowValue: 2.0,
+          airflowUnit: "CMS",
+          fanPressure: 35,
+          pressureUnit: "mmAq",
+          pressureType: "SP",
+          usageType: "office",
+          ductShape: "rect",
+          ductW: 600,
+          ductH: 400,
+          ductD: 600,
+          ductLength: 30,
+          ductMaterial: "sheet",
+          roughness: 0.09,
+          elbow90: 3,
+          elbow45: 2,
+          turningVanes: "yes",
+          c90Custom: 0.20,
+          teeQty: 1,
+          teeC: 0.50,
+          redQty: 0,
+          redC: 0.25,
+          dmpQty: 0,
+          dmpC: 0.50,
+          lossFilter: 5,
+          lossCoil: 10,
+          lossOther: 0,
+          safetyFactor: 10,
+          louverType: "intake",
+          louverVel: 2.2,
+          louverRatio: 50,
+          includeLouverLoss: true,
+          louverCustomLoss: "",
+          airTemp: 20,
+          airAlt: 0,
+          systemEffectFlag: false
+        },
+        case2: {
+          label: "案例2：RC 圓形排風管＋排風百葉（廠房 ESP 足夠）",
+          airflowValue: 210,
+          airflowUnit: "CMM", // = 3.5 CMS
+          fanPressure: 65,
+          pressureUnit: "mmAq",
+          pressureType: "ESP",
+          usageType: "factory",
+          ductShape: "round",
+          ductW: 600,
+          ductH: 400,
+          ductD: 600,
+          ductLength: 45,
+          ductMaterial: "rc",
+          roughness: 2.0,
+          elbow90: 2,
+          elbow45: 1,
+          turningVanes: "no",
+          c90Custom: 0.20,
+          teeQty: 1,
+          teeC: 0.50,
+          redQty: 0,
+          redC: 0.25,
+          dmpQty: 0,
+          dmpC: 0.50,
+          lossFilter: 0,
+          lossCoil: 0,
+          lossOther: 0,
+          safetyFactor: 10,
+          louverType: "exhaust",
+          louverVel: 4.0,
+          louverRatio: 50,
+          includeLouverLoss: true,
+          louverCustomLoss: "",
+          airTemp: 20,
+          airAlt: 0,
+          systemEffectFlag: false
+        },
+        case3: {
+          label: "案例3：鐵皮扁平矩形管＋全壓 TP 校核（不足＋多重警示）",
+          airflowValue: 9000,
+          airflowUnit: "CMH", // = 2.5 CMS
+          fanPressure: 55,
+          pressureUnit: "mmAq",
+          pressureType: "TP",
+          usageType: "office",
+          ductShape: "rect",
+          ductW: 1000,
+          ductH: 200,
+          ductD: 500,
+          ductLength: 40,
+          ductMaterial: "sheet",
+          roughness: 0.09,
+          elbow90: 4,
+          elbow45: 0,
+          turningVanes: "no",
+          c90Custom: 0.20,
+          teeQty: 1,
+          teeC: 0.50,
+          redQty: 1,
+          redC: 0.25,
+          dmpQty: 0,
+          dmpC: 0.50,
+          lossFilter: 10,
+          lossCoil: 0,
+          lossOther: 0,
+          safetyFactor: 18,
+          louverType: "intake",
+          louverVel: 2.8,
+          louverRatio: 45,
+          includeLouverLoss: true,
+          louverCustomLoss: "",
+          airTemp: 20,
+          airAlt: 0,
+          systemEffectFlag: true
+        }
+      };
+
+      /* ======================================================================
+         DOM 參照
+         ====================================================================== */
+      const $ = (id) => document.getElementById(id);
+      const form = $("calc-form");
+
+      const elAirflowValue = $("airflow-value");
+      const elAirflowUnit = $("airflow-unit");
+      const elAirflowConv = $("airflow-conversions");
+
+      const elFanPressure = $("fan-pressure");
+      const elPressureUnit = $("pressure-unit");
+      const elPressureConvHint = $("pressure-conversion-hint");
+
+      const elRectInputs = $("rect-inputs");
+      const elRoundInputs = $("round-inputs");
+      const elDuctW = $("duct-w");
+      const elDuctH = $("duct-h");
+      const elDuctD = $("duct-d");
+      const elDuctLength = $("duct-length");
+      const elRoughness = $("roughness");
+      const elRcChips = $("rc-roughness-chips");
+
+      const elElbow90 = $("elbow-90");
+      const elElbow45 = $("elbow-45");
+      const elVaneCRow = $("vane-c-row");
+      const elC90Custom = $("c90-custom");
+
+      const elTeeQty = $("tee-qty");
+      const elTeeC = $("tee-c");
+      const elRedQty = $("red-qty");
+      const elRedC = $("red-c");
+      const elDmpQty = $("dmp-qty");
+      const elDmpC = $("dmp-c");
+      const elLossFilter = $("loss-filter");
+      const elLossCoil = $("loss-coil");
+      const elLossOther = $("loss-other");
+      const elSafetyFactor = $("safety-factor");
+
+      const elLouverVel = $("louver-vel");
+      const elLouverVelChips = $("louver-vel-chips");
+      const elLouverRatio = $("louver-ratio");
+      const elIncludeLouver = $("include-louver-loss");
+      const elLouverCustomLoss = $("louver-custom-loss");
+
+      const elAirTemp = $("air-temp");
+      const elAirAlt = $("air-alt");
+      const elAirPropsDisplay = $("air-props-display");
+      const elSystemEffectFlag = $("system-effect-flag");
+
+      const elVerdictCard = $("verdict-card");
+      const elVerdictTitle = $("verdict-title");
+      const elVerdictBadge = $("verdict-badge");
+      const elKpiReqMain = $("kpi-req-main");
+      const elKpiReqSub = $("kpi-req-sub");
+      const elKpiAvailMain = $("kpi-avail-main");
+      const elKpiAvailSub = $("kpi-avail-sub");
+      const elKpiMarginMain = $("kpi-margin-main");
+      const elKpiMarginSub = $("kpi-margin-sub");
+      const elDuctVelInline = $("duct-vel-inline");
+      const elBarStraight = $("bar-straight");
+      const elBarLocal = $("bar-local");
+      const elBarLouver = $("bar-louver");
+      const elBarSf = $("bar-sf");
+      const elAlertsBox = $("alerts-box");
+
+      const elLouverTypeBadge = $("louver-type-badge");
+      const elLouverNetArea = $("louver-net-area");
+      const elLouverNetFormula = $("louver-net-formula");
+      const elLouverGrossArea = $("louver-gross-area");
+      const elLouverGrossFormula = $("louver-gross-formula");
+      const elLouverSizeTbody = $("louver-size-tbody");
+      const elLouverLossInline = $("louver-loss-inline");
+
+      const elFluidParamsBar = $("fluid-params-bar");
+      const elLossBreakdownTbody = $("loss-breakdown-tbody");
+      const elToast = $("toast");
+
+      let lastResult = null;
+      let prevPressureUnit = "mmAq";
+      let toastTimer = null;
+
+      /* ======================================================================
+         輔助工具函式
+         ====================================================================== */
+      function showToast(message) {
+        elToast.textContent = message;
+        elToast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => elToast.classList.remove("show"), 2600);
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.lucide.createIcons();
+        }
+      }
+
+      function getRadio(name) {
+        const checked = form.querySelector(`input[name="${name}"]:checked`);
+        return checked ? checked.value : null;
+      }
+
+      function setRadio(name, value) {
+        const target = form.querySelector(`input[name="${name}"][value="${value}"]`);
+        if (target) target.checked = true;
+      }
+
+      function num(el, fallback = 0) {
+        const v = parseFloat(el.value);
+        return Number.isFinite(v) ? v : fallback;
+      }
+
+      function fmt(n, digits = 2) {
+        if (!Number.isFinite(n)) return "--";
+        return n.toLocaleString("en-US", {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits
+        });
+      }
+
+      /* ======================================================================
+         1. 深淺色主題切換（遵循 Modern Web Guidance: dark-mode-toggle）
+         ====================================================================== */
+      const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+      const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getStoredScheme() {
+        try {
+          const value = localStorage.getItem(THEME_STORAGE_KEY);
+          return value === "light" || value === "dark" ? value : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function applyColorScheme(value) {
+        if (colorSchemeMeta) {
+          colorSchemeMeta.content = value ?? "light dark";
+        }
+      }
+
+      function toggleTheme() {
+        const system = systemDarkQuery.matches ? "dark" : "light";
+        const current = getStoredScheme() ?? system;
+        const target = current === "dark" ? "light" : "dark";
+
+        if (target === system) {
+          try { localStorage.removeItem(THEME_STORAGE_KEY); } catch {}
+          applyColorScheme(null);
+        } else {
+          try { localStorage.setItem(THEME_STORAGE_KEY, target); } catch {}
+          applyColorScheme(target);
+        }
+      }
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === THEME_STORAGE_KEY) {
+          applyColorScheme(e.newValue === "light" || e.newValue === "dark" ? e.newValue : null);
+        }
+      });
+
+      $("btn-theme-toggle").addEventListener("click", toggleTheme);
+
+      /* ======================================================================
+         2. 物理與空調工程核心公式
+         ====================================================================== */
+      /**
+       * 風量換算為 CMS (m³/s)
+       * 1 CFM = 0.028316846592 m³/min = 0.028316846592 / 60 m³/s
+       */
+      function toCMS(value, unit) {
+        if (unit === "CMS") return value;
+        if (unit === "CMM") return value / 60;
+        if (unit === "CMH") return value / 3600;
+        if (unit === "CFM") return (value * 0.028316846592) / 60;
+        return value;
+      }
+
+      /**
+       * 依溫度 (°C) 與海拔 (m) 計算空氣物性（密度 ρ、動力黏度 μ）
+       * 預設 20°C、0m => ρ = 1.2041 kg/m³
+       */
+      function calcAirProperties(tempC, altM) {
+        const T_K = tempC + 273.15;
+        const clampedAlt = Math.max(0, Math.min(4000, altM));
+        const patm = 101325 * Math.pow(1 - 2.25577e-5 * clampedAlt, 5.25588);
+        const rho = patm / (287.058 * T_K);
+        // Sutherland 動力黏度公式
+        const mu = 1.716e-5 * Math.pow(T_K / 273.15, 1.5) * ((273.15 + 110.4) / (T_K + 110.4));
+        return { patm, rho, mu };
+      }
+
+      /**
+       * Colebrook 方程式迭代求解 Darcy 摩擦係數 f（ASHRAE Fundamentals）
+       */
+      function solveColebrook(Re, epsOverD) {
+        if (Re <= 0) return 0;
+        if (Re < 2300) return 64 / Re;
+        // Haaland 初始值
+        const invSqrt0 = -1.8 * Math.log10(Math.pow(epsOverD / 3.7, 1.11) + 6.9 / Re);
+        let f = 1 / (invSqrt0 * invSqrt0);
+        for (let i = 0; i < 30; i++) {
+          const rhs = -2 * Math.log10(epsOverD / 3.7 + 2.51 / (Re * Math.sqrt(f)));
+          const nextF = 1 / (rhs * rhs);
+          if (Math.abs(nextF - f) < 1e-12) {
+            f = nextF;
+            break;
+          }
+          f = nextF;
+        }
+        return f;
+      }
+
+      /**
+       * 產生建議百葉毛尺寸（寬 × 高 mm，進位至 50 mm 模數）
+       */
+      function buildLouverSuggestions(grossAreaM2, qCms, freeRatioDec) {
+        const ratios = [
+          { label: "1 : 1（正方形）", r: 1.0 },
+          { label: "1.5 : 1（標準橫式）", r: 1.5 },
+          { label: "2 : 1（寬扁橫式）", r: 2.0 }
+        ];
+        const round50 = (mm) => Math.max(200, Math.ceil(mm / 50) * 50);
+
+        return ratios.map(({ label, r }) => {
+          const hMm = round50(Math.sqrt(grossAreaM2 / r) * 1000);
+          const wMm = round50((grossAreaM2 / (hMm / 1000)) * 1000);
+          const actualGross = (wMm / 1000) * (hMm / 1000);
+          const actualNet = actualGross * freeRatioDec;
+          const actualVel = actualNet > 0 ? qCms / actualNet : 0;
+          return { label, wMm, hMm, actualGross, actualVel };
+        });
+      }
+
+      /* ======================================================================
+         3. 主計算與介面渲染
+         ====================================================================== */
+      function updatePressureUnitLabels(unit) {
+        document.querySelectorAll(".unit-pressure-label").forEach((el) => {
+          el.textContent = unit;
+        });
+      }
+
+      function updateLouverVelChips(type) {
+        const vals = type === "intake" ? [2.0, 2.2, 2.3] : [3.5, 4.0, 4.5];
+        elLouverVelChips.innerHTML = vals
+          .map((v) => `<button type="button" class="chip-btn font-mono-num !min-h-[26px] !px-2 !text-[11px]" data-vel="${v.toFixed(1)}">${v.toFixed(1)}</button>`)
+          .join("");
+      }
+
+      function syncConditionalUI() {
+        const shape = getRadio("ductShape");
+        elRectInputs.hidden = shape !== "rect";
+        elRoundInputs.hidden = shape !== "round";
+
+        const mat = getRadio("ductMaterial");
+        elRcChips.hidden = mat !== "rc";
+
+        const vanes = getRadio("turningVanes");
+        elVaneCRow.hidden = vanes !== "yes";
+      }
+
+      function readState() {
+        return {
+          airflowValue: num(elAirflowValue, 0),
+          airflowUnit: elAirflowUnit.value,
+          fanPressure: num(elFanPressure, 0),
+          pressureUnit: elPressureUnit.value,
+          pressureType: getRadio("pressureType") || "SP",
+          usageType: getRadio("usageType") || "office",
+          ductShape: getRadio("ductShape") || "rect",
+          ductW: num(elDuctW, 0),
+          ductH: num(elDuctH, 0),
+          ductD: num(elDuctD, 0),
+          ductLength: Math.max(0, num(elDuctLength, 0)),
+          ductMaterial: getRadio("ductMaterial") || "sheet",
+          roughness: Math.max(0.001, num(elRoughness, 0.09)),
+          elbow90: Math.max(0, Math.round(num(elElbow90, 0))),
+          elbow45: Math.max(0, Math.round(num(elElbow45, 0))),
+          turningVanes: getRadio("turningVanes") || "yes",
+          c90Custom: Math.max(0.05, num(elC90Custom, 0.2)),
+          teeQty: Math.max(0, Math.round(num(elTeeQty, 0))),
+          teeC: Math.max(0, num(elTeeC, 0.5)),
+          redQty: Math.max(0, Math.round(num(elRedQty, 0))),
+          redC: Math.max(0, num(elRedC, 0.25)),
+          dmpQty: Math.max(0, Math.round(num(elDmpQty, 0))),
+          dmpC: Math.max(0, num(elDmpC, 0.5)),
+          lossFilter: Math.max(0, num(elLossFilter, 0)),
+          lossCoil: Math.max(0, num(elLossCoil, 0)),
+          lossOther: Math.max(0, num(elLossOther, 0)),
+          safetyFactor: Math.max(0, num(elSafetyFactor, 10)),
+          louverType: getRadio("louverType") || "intake",
+          louverVel: num(elLouverVel, 2.2),
+          louverRatio: num(elLouverRatio, 50),
+          includeLouverLoss: elIncludeLouver.checked,
+          louverCustomLoss: elLouverCustomLoss.value.trim(),
+          airTemp: num(elAirTemp, 20),
+          airAlt: Math.max(0, num(elAirAlt, 0)),
+          systemEffectFlag: elSystemEffectFlag.checked
+        };
+      }
+
+      function applyState(s) {
+        elAirflowValue.value = s.airflowValue;
+        elAirflowUnit.value = s.airflowUnit;
+        elFanPressure.value = s.fanPressure;
+        elPressureUnit.value = s.pressureUnit;
+        prevPressureUnit = s.pressureUnit;
+        updatePressureUnitLabels(s.pressureUnit);
+
+        setRadio("pressureType", s.pressureType);
+        setRadio("usageType", s.usageType);
+        setRadio("ductShape", s.ductShape);
+        elDuctW.value = s.ductW;
+        elDuctH.value = s.ductH;
+        elDuctD.value = s.ductD;
+        elDuctLength.value = s.ductLength;
+        setRadio("ductMaterial", s.ductMaterial);
+        elRoughness.value = s.roughness;
+
+        elElbow90.value = s.elbow90;
+        elElbow45.value = s.elbow45;
+        setRadio("turningVanes", s.turningVanes);
+        elC90Custom.value = s.c90Custom;
+
+        elTeeQty.value = s.teeQty;
+        elTeeC.value = s.teeC;
+        elRedQty.value = s.redQty;
+        elRedC.value = s.redC;
+        elDmpQty.value = s.dmpQty;
+        elDmpC.value = s.dmpC;
+        elLossFilter.value = s.lossFilter;
+        elLossCoil.value = s.lossCoil;
+        elLossOther.value = s.lossOther;
+        elSafetyFactor.value = s.safetyFactor;
+
+        setRadio("louverType", s.louverType);
+        updateLouverVelChips(s.louverType);
+        elLouverVel.value = s.louverVel;
+        elLouverRatio.value = s.louverRatio;
+        elIncludeLouver.checked = Boolean(s.includeLouverLoss);
+        elLouverCustomLoss.value = s.louverCustomLoss ?? "";
+
+        elAirTemp.value = s.airTemp;
+        elAirAlt.value = s.airAlt;
+        elSystemEffectFlag.checked = Boolean(s.systemEffectFlag);
+
+        syncConditionalUI();
+      }
+
+      function saveState(s) {
+        try {
+          localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(s));
+        } catch {}
+      }
+
+      function calculateAndRender() {
+        syncConditionalUI();
+        const s = readState();
+        saveState(s);
+
+        // 1. 風量四單位即時換算
+        const qCms = toCMS(Math.max(0, s.airflowValue), s.airflowUnit);
+        const qCmm = qCms * 60;
+        const qCmh = qCms * 3600;
+        const qCfm = (qCms * 60) / 0.028316846592;
+
+        elAirflowConv.textContent =
+          `= ${fmt(qCms, 3)} CMS ｜ ${fmt(qCmm, 1)} CMM ｜ ${fmt(qCmh, 0)} m³/h ｜ ${fmt(qCfm, 0)} CFM`;
+
+        // 2. 壓力單位即時換算提示
+        const fanPa = s.pressureUnit === "mmAq" ? s.fanPressure * PA_PER_MMAQ : s.fanPressure;
+        const fanMmAq = fanPa / PA_PER_MMAQ;
+        elPressureConvHint.textContent =
+          s.pressureUnit === "mmAq"
+            ? `= ${fmt(fanPa, 1)} Pa（換算基準：1 mmAq = 9.81 Pa）`
+            : `= ${fmt(fanMmAq, 2)} mmAq（換算基準：1 mmAq = 9.81 Pa）`;
+
+        // 3. 空氣物性
+        const { rho, mu } = calcAirProperties(s.airTemp, s.airAlt);
+        elAirPropsDisplay.textContent =
+          `空氣密度 ρ = ${fmt(rho, 4)} kg/m³ ｜ 動力黏度 μ = ${mu.toExponential(3)} Pa·s（${s.airTemp}°C, 海拔 ${s.airAlt} m）`;
+
+        // 防呆：基本尺寸與風量需大於 0
+        const validGeom =
+          qCms > 0 &&
+          (s.ductShape === "rect" ? s.ductW > 0 && s.ductH > 0 : s.ductD > 0) &&
+          s.louverVel > 0 &&
+          s.louverRatio > 0;
+
+        if (!validGeom) {
+          elVerdictTitle.textContent = "請輸入大於 0 的有效數值";
+          elVerdictBadge.textContent = "輸入待修正";
+          elVerdictBadge.style.backgroundColor = "var(--warn-soft)";
+          elVerdictBadge.style.color = "var(--warn)";
+          return;
+        }
+
+        // 4. 風管斷面與當量徑（Huebscher）
+        let areaM2 = 0;
+        let deM = 0;
+        let aspectRatio = 1;
+        let ductDesc = "";
+        if (s.ductShape === "rect") {
+          const a = s.ductW / 1000;
+          const b = s.ductH / 1000;
+          areaM2 = a * b;
+          deM = (1.3 * Math.pow(a * b, 0.625)) / Math.pow(a + b, 0.25);
+          aspectRatio = Math.max(s.ductW, s.ductH) / Math.min(s.ductW, s.ductH);
+          ductDesc = `矩形 ${s.ductW}×${s.ductH} mm (De=${fmt(deM * 1000, 1)} mm, 寬高比 ${fmt(aspectRatio, 2)}:1)`;
+        } else {
+          const d = s.ductD / 1000;
+          areaM2 = (Math.PI * d * d) / 4;
+          deM = d;
+          ductDesc = `圓形 Ø${s.ductD} mm`;
+        }
+
+        // 真實管內風速 & 等摩擦圓管風速
+        const vDuct = qCms / areaM2;
+        const vEq = qCms / ((Math.PI * deM * deM) / 4);
+        const pvPa = 0.5 * rho * vDuct * vDuct;
+        const pvMmAq = pvPa / PA_PER_MMAQ;
+
+        // 5. 直管摩擦壓損（Darcy-Weisbach + Colebrook）
+        const Re = (rho * vEq * deM) / mu;
+        const epsM = s.roughness / 1000;
+        const fFactor = solveColebrook(Re, epsM / deM);
+        const dpStraightPa = fFactor * (s.ductLength / deM) * (0.5 * rho * vEq * vEq);
+        const dpStraightMmAq = dpStraightPa / PA_PER_MMAQ;
+
+        // 6. 彎頭、管件局部壓損與設備壓損
+        const c90 = s.turningVanes === "yes" ? s.c90Custom : 1.2;
+        const c45 = c90 / 2;
+        const sumC =
+          s.elbow90 * c90 +
+          s.elbow45 * c45 +
+          s.teeQty * s.teeC +
+          s.redQty * s.redC +
+          s.dmpQty * s.dmpC;
+        const dpFittingPa = sumC * pvPa;
+
+        const equipRaw = s.lossFilter + s.lossCoil + s.lossOther;
+        const dpEquipPa = s.pressureUnit === "mmAq" ? equipRaw * PA_PER_MMAQ : equipRaw;
+        const dpLocalTotalPa = dpFittingPa + dpEquipPa;
+
+        // 7. 外牆百葉面積與壓損
+        const freeRatioDec = Math.min(0.95, Math.max(0.1, s.louverRatio / 100));
+        const louverNetArea = qCms / s.louverVel;
+        const louverGrossArea = louverNetArea / freeRatioDec;
+        const louverSuggestions = buildLouverSuggestions(louverGrossArea, qCms, freeRatioDec);
+
+        const cLouver = s.louverType === "intake" ? 2.5 : 2.0;
+        const hasCustomLouverLoss = s.louverCustomLoss !== "" && Number.isFinite(parseFloat(s.louverCustomLoss)) && parseFloat(s.louverCustomLoss) >= 0;
+        let dpLouverPa = 0;
+        let louverLossSource = "";
+        if (hasCustomLouverLoss) {
+          const val = parseFloat(s.louverCustomLoss);
+          dpLouverPa = s.pressureUnit === "mmAq" ? val * PA_PER_MMAQ : val;
+          louverLossSource = "原廠／AMCA 手動輸入";
+        } else {
+          dpLouverPa = cLouver * (0.5 * rho * s.louverVel * s.louverVel);
+          louverLossSource = `簡化估算 (C=${cLouver}, 原廠數據優先)`;
+        }
+
+        const dpLouverAppliedPa = s.includeLouverLoss ? dpLouverPa : 0;
+
+        // 8. 系統總壓損、安全餘裕與可用靜壓判定
+        const dpSysNetPa = dpStraightPa + dpLocalTotalPa + dpLouverAppliedPa;
+        const dpSafetyPa = dpSysNetPa * (s.safetyFactor / 100);
+        const dpReqPa = dpSysNetPa + dpSafetyPa;
+
+        const availPa = s.pressureType === "TP" ? fanPa - pvPa : fanPa;
+        const marginPa = availPa - dpReqPa;
+        const marginPct = dpReqPa > 0 ? (marginPa / dpReqPa) * 100 : 0;
+        const isPass = marginPa >= 0;
+        const isTight = isPass && dpReqPa > 0 && marginPct < 5;
+
+        const reqMmAq = dpReqPa / PA_PER_MMAQ;
+        const availMmAq = availPa / PA_PER_MMAQ;
+        const marginMmAq = marginPa / PA_PER_MMAQ;
+
+        // 9. 更新主判定卡
+        if (isPass) {
+          elVerdictTitle.innerHTML = `<i data-lucide="check-circle-2" class="w-6 h-6 shrink-0" style="color: var(--ok);"></i><span>風車靜壓足夠</span>`;
+          elVerdictTitle.style.color = "var(--ok)";
+          elVerdictBadge.textContent = isTight ? "PASS（餘裕偏緊）" : "PASS 足夠";
+          elVerdictBadge.style.backgroundColor = isTight ? "var(--warn-soft)" : "var(--ok-soft)";
+          elVerdictBadge.style.color = isTight ? "var(--warn)" : "var(--ok)";
+          elVerdictCard.style.borderColor = isTight ? "var(--warn)" : "var(--ok)";
+        } else {
+          elVerdictTitle.innerHTML = `<i data-lucide="alert-octagon" class="w-6 h-6 shrink-0" style="color: var(--danger);"></i><span>風車靜壓不足</span>`;
+          elVerdictTitle.style.color = "var(--danger)";
+          elVerdictBadge.textContent = "FAIL 不足";
+          elVerdictBadge.style.backgroundColor = "var(--danger-soft)";
+          elVerdictBadge.style.color = "var(--danger)";
+          elVerdictCard.style.borderColor = "var(--danger)";
+        }
+
+        const primaryUnit = s.pressureUnit;
+        const fmtPair = (paVal) => {
+          const mm = paVal / PA_PER_MMAQ;
+          return primaryUnit === "mmAq"
+            ? { main: `${fmt(mm, 2)} mmAq`, sub: `${fmt(paVal, 1)} Pa` }
+            : { main: `${fmt(paVal, 1)} Pa`, sub: `${fmt(mm, 2)} mmAq` };
+        };
+
+        const reqP = fmtPair(dpReqPa);
+        const availP = fmtPair(availPa);
+        const marginSign = marginPa >= 0 ? "+" : "";
+        const marginP = fmtPair(marginPa);
+
+        elKpiReqMain.textContent = reqP.main;
+        elKpiReqSub.textContent = reqP.sub;
+        elKpiAvailMain.textContent = availP.main;
+        elKpiAvailSub.textContent =
+          s.pressureType === "TP"
+            ? `TP − Pv(${fmt(pvMmAq, 2)} mmAq)`
+            : `${s.pressureType}｜${availP.sub}`;
+        elKpiMarginMain.textContent = `${marginSign}${marginP.main}`;
+        elKpiMarginMain.style.color = isPass ? (isTight ? "var(--warn)" : "var(--ok)") : "var(--danger)";
+        elKpiMarginSub.textContent = `${marginSign}${fmt(marginPct, 1)}%`;
+
+        elDuctVelInline.textContent = `管內風速 ${fmt(vDuct, 2)} m/s`;
+
+        // 壓損組成比例條
+        const totalForBar = Math.max(dpReqPa, 0.001);
+        elBarStraight.style.width = `${(dpStraightPa / totalForBar) * 100}%`;
+        elBarLocal.style.width = `${(dpLocalTotalPa / totalForBar) * 100}%`;
+        elBarLouver.style.width = `${(dpLouverAppliedPa / totalForBar) * 100}%`;
+        elBarSf.style.width = `${(dpSafetyPa / totalForBar) * 100}%`;
+
+        // 10. 動態工程警示清單
+        const alerts = [];
+
+        if (!isPass) {
+          alerts.push({
+            level: "danger",
+            title: `靜壓短缺 ${fmt(Math.abs(marginMmAq), 2)} mmAq（${fmt(Math.abs(marginPa), 1)} Pa）`,
+            text: "建議加大風管尺寸降低風速、90° 彎頭加裝導流片、減少急彎，或重新選型較高靜壓風車。"
+          });
+        } else if (isTight) {
+          alerts.push({
+            level: "warn",
+            title: `靜壓餘裕偏緊（僅 +${fmt(marginPct, 1)}%）`,
+            text: "現場管路改道或系統效應可能吃掉微幅餘裕，建議複核實測壓損與原廠曲線。"
+          });
+        }
+
+        if (s.ductShape === "rect" && aspectRatio > 4) {
+          alerts.push({
+            level: "warn",
+            title: `矩形風管寬高比 ${fmt(aspectRatio, 2)} : 1（超過 4:1 建議上限）`,
+            text: "寬高比過大將顯著增加摩擦壓損與鐵皮耗料，建議調整斷面比例至 4:1 以內。"
+          });
+        }
+
+        if (s.usageType === "office" && vDuct > 10) {
+          alerts.push({
+            level: "danger",
+            title: `主風管風速 ${fmt(vDuct, 2)} m/s（超過商辦噪音建議上限 10 m/s）`,
+            text: "高速氣流易於彎頭與風口產生風切噪音並拉高壓損，建議擴大風管斷面。"
+          });
+        } else if (s.usageType === "factory" && vDuct > 15) {
+          alerts.push({
+            level: "danger",
+            title: `主風管風速 ${fmt(vDuct, 2)} m/s（超過廠房噪音建議上限 15 m/s）`,
+            text: "風速過高將導致顯著壓損與噪音，建議擴大風管尺寸或分流。"
+          });
+        } else if (s.usageType === "factory" && vDuct > 10) {
+          alerts.push({
+            level: "info",
+            title: `管內風速 ${fmt(vDuct, 2)} m/s（符合廠房 ≤15 m/s，超過商辦 10 m/s 標準）`,
+            text: "若鄰近辦公或安靜區域，建議加裝消音器或降至 10 m/s 以下。"
+          });
+        }
+
+        if (s.louverType === "intake" && s.louverVel > 2.5) {
+          alerts.push({
+            level: "danger",
+            title: `外牆進風百葉淨面風速 ${fmt(s.louverVel, 2)} m/s（> 2.5 m/s 吸雨警示）`,
+            text: "進風面速超過 2.5 m/s 易吸入雨水造成機房積水或濾網受潮，建議降至 2.0–2.3 m/s 並查原廠防雨測試數據。"
+          });
+        }
+
+        if (s.safetyFactor > 15) {
+          alerts.push({
+            level: "warn",
+            title: `安全餘裕 ${s.safetyFactor}% 超過建議上限 15%`,
+            text: "過高的安全餘裕容易導致風車選型過大、初期設備費與長期耗電同步增加。"
+          });
+        }
+
+        // AMCA 201 系統效應提示（常駐；若勾選現場緊接彎頭則升級為安全橘重點提醒）
+        alerts.push({
+          level: s.systemEffectFlag ? "warn" : "info",
+          title: s.systemEffectFlag
+            ? "AMCA 201 系統效應重點警示：進出口緊接彎頭／變徑"
+            : "系統效應提醒（AMCA 201）",
+          text: s.systemEffectFlag
+            ? "已勾選風車進／出口直管不足，實務上系統效應可能使風車性能縮水 10%～30%，請務必額外預留系統效應壓損或修正管路配置。"
+            : "風車進出口若緊接彎頭或急劇變徑（直管段未達 2.5～3 倍當量徑），將產生系統效應導致實際靜壓與風量縮水。"
+        });
+
+        elAlertsBox.innerHTML = alerts
+          .map((a) => {
+            const styles = {
+              danger: "background-color: var(--danger-soft); border-color: var(--danger); color: var(--ink);",
+              warn: "background-color: var(--warn-soft); border-color: var(--warn); color: var(--ink);",
+              info: "background-color: var(--surface-subtle); border-color: var(--border); color: var(--ink-sec);"
+            };
+            const iconName = a.level === "danger" ? "alert-triangle" : a.level === "warn" ? "alert-circle" : "info";
+            const iconColor = a.level === "danger" ? "var(--danger)" : a.level === "warn" ? "var(--warn)" : "var(--accent)";
+            return `
+              <div class="rounded-xl p-2.5 border text-xs leading-relaxed flex items-start gap-2" style="${styles[a.level]}">
+                <i data-lucide="${iconName}" class="w-4 h-4 shrink-0 mt-0.5" style="color: ${iconColor};"></i>
+                <div class="min-w-0">
+                  <div class="font-bold">${a.title}</div>
+                  <div class="mt-0.5 opacity-90">${a.text}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        // 11. 更新外牆百葉卡片
+        elLouverTypeBadge.textContent = s.louverType === "intake" ? "吸入口（進風）" : "排出口（排風）";
+        elLouverNetArea.textContent = `${fmt(louverNetArea, 3)} m²`;
+        elLouverNetFormula.textContent = `${fmt(qCms, 3)} ÷ ${fmt(s.louverVel, 2)} m/s`;
+        elLouverGrossArea.textContent = `${fmt(louverGrossArea, 3)} m²`;
+        elLouverGrossFormula.textContent = `${fmt(louverNetArea, 3)} ÷ ${fmt(s.louverRatio, 0)}%`;
+        elLouverLossInline.textContent =
+          `${fmt(dpLouverPa / PA_PER_MMAQ, 2)} mmAq（${fmt(dpLouverPa, 1)} Pa）｜${louverLossSource}${s.includeLouverLoss ? "（已回加）" : "（未納入）"}`;
+
+        elLouverSizeTbody.innerHTML = louverSuggestions
+          .map((row) => `
+            <tr>
+              <th scope="row">${row.label}</th>
+              <td data-label="建議寬 × 高 (mm)" class="font-mono-num font-bold" style="color: var(--ink);">${row.wMm} × ${row.hMm}</td>
+              <td data-label="實際毛面積" class="font-mono-num">${fmt(row.actualGross, 3)} m²</td>
+              <td data-label="實際淨風速" class="font-mono-num">${fmt(row.actualVel, 2)} m/s</td>
+            </tr>
+          `)
+          .join("");
+
+        // 12. 更新流體參數與壓損分解明細表
+        elFluidParamsBar.innerHTML =
+          `斷面：${ductDesc} ｜ 管內風速 v = ${fmt(vDuct, 2)} m/s ｜ 動壓 P<sub>v</sub> = ${fmt(pvPa, 2)} Pa (${fmt(pvMmAq, 2)} mmAq) ｜ Re = ${Math.round(Re).toLocaleString("en-US")} ｜ f = ${fmt(fFactor, 5)} ｜ ρ = ${fmt(rho, 4)} kg/m³`;
+
+        const breakdownRows = [
+          {
+            name: "直管摩擦損失",
+            pa: dpStraightPa,
+            note: `Darcy-Weisbach + Colebrook (L=${s.ductLength}m, ε=${s.roughness}mm)`
+          },
+          {
+            name: "彎頭與管件局部損失",
+            pa: dpFittingPa,
+            note: `ΣC = ${fmt(sumC, 2)} × Pv (${s.elbow90}×90°, ${s.elbow45}×45°${s.turningVanes === "yes" ? "有導流片" : "無導流片"})`
+          },
+          {
+            name: "設備壓損（濾網／盤管／其他）",
+            pa: dpEquipPa,
+            note: `濾網 ${s.lossFilter} + 盤管 ${s.lossCoil} + 其他 ${s.lossOther} ${s.pressureUnit}`
+          },
+          {
+            name: "外牆百葉壓損",
+            pa: dpLouverAppliedPa,
+            note: s.includeLouverLoss ? louverLossSource : "未勾選回加（僅獨立試算）"
+          },
+          {
+            name: "系統淨壓損小計",
+            pa: dpSysNetPa,
+            note: "未含安全餘裕",
+            bold: true
+          },
+          {
+            name: `安全餘裕 (+${s.safetyFactor}%)`,
+            pa: dpSafetyPa,
+            note: s.safetyFactor > 15 ? "超過建議上限 15%" : "設計餘裕"
+          },
+          {
+            name: "總需求靜壓（含餘裕）",
+            pa: dpReqPa,
+            note: "校核基準值",
+            highlight: true
+          }
+        ];
+
+        elLossBreakdownTbody.innerHTML = breakdownRows
+          .map((r) => {
+            const rowStyle = r.highlight
+              ? "background-color: var(--accent-soft); font-weight: 700;"
+              : r.bold
+              ? "background-color: var(--surface-subtle); font-weight: 700;"
+              : "";
+            return `
+              <tr style="${rowStyle}">
+                <th scope="row" style="${rowStyle}">${r.name}</th>
+                <td data-label="mmAq" class="font-mono-num">${fmt(r.pa / PA_PER_MMAQ, 2)}</td>
+                <td data-label="Pa" class="font-mono-num">${fmt(r.pa, 1)}</td>
+                <td data-label="備註／依據" class="text-[11px]">${r.note}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        lastResult = {
+          state: s,
+          qCms, qCmm, qCmh, qCfm,
+          ductDesc, vDuct, pvPa, pvMmAq, Re, fFactor, rho,
+          dpStraightPa, dpFittingPa, dpEquipPa, dpLocalTotalPa, dpLouverPa, dpLouverAppliedPa,
+          dpSysNetPa, dpSafetyPa, dpReqPa, availPa, marginPa, marginPct, isPass,
+          louverNetArea, louverGrossArea, louverSuggestions, sumC
+        };
+
+        refreshIcons();
+      }
+
+      /* ======================================================================
+         4. 事件綁定
+         ====================================================================== */
+      // 壓力單位切換時自動換算已填數值，避免使用者混淆
+      elPressureUnit.addEventListener("change", () => {
+        const nextUnit = elPressureUnit.value;
+        if (nextUnit === prevPressureUnit) return;
+        const factor = nextUnit === "Pa" ? PA_PER_MMAQ : 1 / PA_PER_MMAQ;
+        const digits = nextUnit === "Pa" ? 1 : 2;
+        [elFanPressure, elLossFilter, elLossCoil, elLossOther, elLouverCustomLoss].forEach((input) => {
+          if (input.value !== "" && Number.isFinite(parseFloat(input.value))) {
+            input.value = +(parseFloat(input.value) * factor).toFixed(digits);
+          }
+        });
+        prevPressureUnit = nextUnit;
+        updatePressureUnitLabels(nextUnit);
+        calculateAndRender();
+      });
+
+      // 材質切換時自動帶入對應粗糙度
+      form.querySelectorAll('input[name="ductMaterial"]').forEach((radio) => {
+        radio.addEventListener("change", () => {
+          if (radio.checked) {
+            elRoughness.value = radio.value === "rc" ? "2.0" : "0.09";
+            calculateAndRender();
+          }
+        });
+      });
+
+      // RC 粗糙度快捷按鈕
+      elRcChips.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-eps]");
+        if (!btn) return;
+        elRoughness.value = btn.dataset.eps;
+        calculateAndRender();
+      });
+
+      // 外牆百葉類型切換時自動帶入建議風速與快捷鍵
+      form.querySelectorAll('input[name="louverType"]').forEach((radio) => {
+        radio.addEventListener("change", () => {
+          if (radio.checked) {
+            updateLouverVelChips(radio.value);
+            elLouverVel.value = radio.value === "intake" ? "2.2" : "4.0";
+            calculateAndRender();
+          }
+        });
+      });
+
+      // 百葉風速快捷鍵
+      elLouverVelChips.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-vel]");
+        if (!btn) return;
+        elLouverVel.value = btn.dataset.vel;
+        calculateAndRender();
+      });
+
+      // 所有輸入即時重算
+      form.addEventListener("input", calculateAndRender);
+      form.addEventListener("change", calculateAndRender);
+      form.addEventListener("submit", (e) => e.preventDefault());
+
+      // 快速範例按鈕
+      document.querySelectorAll("button[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const preset = PRESETS[btn.dataset.preset];
+          if (!preset) return;
+          applyState(preset);
+          calculateAndRender();
+          showToast(`已載入：${preset.label}`);
+        });
+      });
+
+      // 重設預設值
+      $("btn-reset").addEventListener("click", () => {
+        applyState(PRESETS.case1);
+        calculateAndRender();
+        showToast("已恢復預設試算參數");
+      });
+
+      // 複製文字摘要
+      $("btn-copy-summary").addEventListener("click", async () => {
+        if (!lastResult) return;
+        const r = lastResult;
+        const s = r.state;
+        const topSize = r.louverSuggestions[1];
+        const lines = [
+          "【呈安工程｜風車效能校核＋外牆百葉面積試算】",
+          `設計風量：${fmt(r.qCms, 3)} CMS (${fmt(r.qCmm, 1)} CMM / ${fmt(r.qCmh, 0)} m³/h / ${fmt(r.qCfm, 0)} CFM)`,
+          `風管規格：${r.ductDesc}，直管 ${s.ductLength} m，${s.ductMaterial === "rc" ? "RC管道" : "鐵皮管道"} (ε=${s.roughness} mm)`,
+          `管內風速：${fmt(r.vDuct, 2)} m/s ｜ 動壓 Pv=${fmt(r.pvPa, 2)} Pa (${fmt(r.pvMmAq, 2)} mmAq)`,
+          `壓損分解：直管 ${fmt(r.dpStraightPa / PA_PER_MMAQ, 2)} + 局部與設備 ${fmt(r.dpLocalTotalPa / PA_PER_MMAQ, 2)} + 百葉 ${fmt(r.dpLouverAppliedPa / PA_PER_MMAQ, 2)} = 淨壓損 ${fmt(r.dpSysNetPa / PA_PER_MMAQ, 2)} mmAq`,
+          `需求靜壓(含${s.safetyFactor}%餘裕)：${fmt(r.dpReqPa / PA_PER_MMAQ, 2)} mmAq (${fmt(r.dpReqPa, 1)} Pa)`,
+          `可用靜壓(${s.pressureType})：${fmt(r.availPa / PA_PER_MMAQ, 2)} mmAq ｜ 餘裕：${r.marginPa >= 0 ? "+" : ""}${fmt(r.marginPa / PA_PER_MMAQ, 2)} mmAq (${r.isPass ? "足夠 PASS" : "不足 FAIL"})`,
+          `外牆百葉(${s.louverType === "intake" ? "吸入口" : "排出口"}, ${s.louverVel} m/s, 開口率${s.louverRatio}%)：淨面積 ${fmt(r.louverNetArea, 3)} m² / 毛面積 ${fmt(r.louverGrossArea, 3)} m²，建議尺寸 ${topSize.wMm}×${topSize.hMm} mm`,
+          "※ 註：無風車P-Q曲線僅單點校核；百葉與風車最終選型請以原廠/AMCA數據為準。"
+        ];
+        const text = lines.join("\n");
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("已複製試算摘要至剪貼簿");
+        } catch {
+          showToast("剪貼簿權限受限，請手動選取複製");
+        }
+      });
+
+      /* ======================================================================
+         5. 初始化
+         ====================================================================== */
+      let initial = PRESETS.case1;
+      try {
+        const raw = localStorage.getItem(STATE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object" && Number.isFinite(parsed.airflowValue)) {
+            initial = { ...PRESETS.case1, ...parsed };
+          }
+        }
+      } catch {}
+
+      applyState(initial);
+      calculateAndRender();
+      window.addEventListener("DOMContentLoaded", refreshIcons);
+    })();
+  </script>
+</body>
+</html>
